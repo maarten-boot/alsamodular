@@ -4690,7 +4690,7 @@ Save changes?</source>
     </message>
     <message>
         <location filename="../modularsynth.cpp" line="335"/>
-        <source>Alsa MIDI wont work!</source>
+        <source>Alsa MIDI won&apos;t work!</source>
         <translation>ALSA MIDI ne fonctionnera pas!</translation>
     </message>
     <message>

@@ -4634,6 +4634,11 @@ Save changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../modularsynth.cpp" line="335"/>
+        <source>Alsa MIDI won&apos;t work!</source>
+        <translation>Alsa MIDI wird nicht funktionieren!</translation>
+    </message>
+    <message>
         <location filename="../modularsynth.cpp" line="387"/>
         <source>Error opening ALSA sequencer.</source>
         <translation type="unfinished"></translation>
@@ -4741,11 +4746,6 @@ Save changes?</source>
     <message>
         <location filename="../mainwindow.cpp" line="415"/>
         <source>Could not unlock preferences file.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../modularsynth.cpp" line="335"/>
-        <source>Alsa MIDI wont work!</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
