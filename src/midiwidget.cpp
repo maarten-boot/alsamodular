@@ -106,7 +106,7 @@ QModelIndex MidiControllerModel::parent(const QModelIndex &child) const
             (const MidiController *)child.internalPointer();
 
         QList<MidiController>::const_iterator it =
-            qBinaryFind(rMidiControllers.constBegin(),
+            std::lower_bound(rMidiControllers.constBegin(),
                     rMidiControllers.constEnd(), *mc);
         int row = it - rMidiControllers.begin();
         return index(row, 0);
@@ -426,7 +426,7 @@ void MidiWidget::addMidiControllable(MidiControllerKey mck,
         MidiControllableBase *mcAble)
 {
     QList<MidiController>::const_iterator it =
-        qBinaryFind(midiControllers.constBegin(),
+        std::lower_bound(midiControllers.constBegin(),
                 midiControllers.constEnd(), mck);
 
     if (it == midiControllers.end()) {
@@ -450,7 +450,7 @@ void MidiWidget::removeMidiControllable(MidiControllerKey mck,
 					bool *updateActiveMidiControllers)
 {
     QList<MidiController>::const_iterator it =
-        qBinaryFind(midiControllers.constBegin(),
+        std::lower_bound(midiControllers.constBegin(),
                 midiControllers.constEnd(), mck);
     if (it == midiControllers.end()) {
         StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << endl;
@@ -476,7 +476,7 @@ void MidiWidget::clearClicked()
 {
     if (selectedController.isValid() && selectedMcAbleIndex.isValid()) {
         QList<MidiController>::const_iterator it =
-            qBinaryFind(midiControllers.constBegin(),
+            std::lower_bound(midiControllers.constBegin(),
                     midiControllers.constEnd(), selectedController);
         if (it == midiControllers.end()) {
             StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << endl;
@@ -782,15 +782,6 @@ void MidiWidget::setActiveMidiControllers()
 
   delete oldList;
 }
-
-
-// const MidiController* MidiWidget::midiController(MidiControllerKey mck)
-// {
-//     typeof(midiControllers.constEnd()) c =
-//         qBinaryFind(midiControllers.constBegin(),
-// 		    midiControllers.constEnd(), mck);
-//     return c == midiControllers.constEnd() ? NULL : &*c;
-// }
 
 
 const MidiControllerKey MidiWidget::getSelectedController()

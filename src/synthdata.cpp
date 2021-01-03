@@ -947,7 +947,7 @@ MidiControllerContext* SynthData::getMidiControllerContext(snd_seq_event_t *ev)
     MidiControllerKey mcK(ev);
 
     QList<MidiController>::const_iterator it =
-        qBinaryFind(activeMidiControllers->constBegin(),
+        std::lower_bound(activeMidiControllers->constBegin(),
                 activeMidiControllers->constEnd(), mcK);
     if (it != activeMidiControllers->constEnd())
         result = it->context;
