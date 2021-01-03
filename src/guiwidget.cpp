@@ -120,7 +120,7 @@ int GuiWidget::addParameter(MidiControllableBase *mcAble,
     }
 
     if (mcAble == NULL) {
-        qWarning("No MIDI controlable item found.");
+        qWarning("No MIDI controllable item found.");
         return -1;
     }
 
@@ -130,7 +130,7 @@ int GuiWidget::addParameter(MidiControllableBase *mcAble,
             mcAble->mcws.at(0))->createTwin();
 
     if (mgc == NULL) {
-        qWarning("No GUI component for MIDI controlable item found.");
+        qWarning("No GUI component for MIDI controllable item found.");
         return -1;
     }
 

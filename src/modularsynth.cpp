@@ -332,7 +332,7 @@ int ModularSynth::go(bool forceJack, bool forceAlsa)
     if ((synthdata->seq_handle = open_seq()))
         initSeqNotifier();
     else
-        qWarning("%s", QObject::tr("Alsa MIDI wont work!").toUtf8().constData());
+        qWarning("%s", QObject::tr("Alsa MIDI won't work!").toUtf8().constData());
 
     midiWidget->setActiveMidiControllers();
 
@@ -2301,13 +2301,13 @@ void ModularSynth::load(QTextStream& ts)
 
   if (restartSynth)
     startSynth();
-  
+
   if (verbose) {
     StdOut << "synthdata->periodsize = " << synthdata->periodsize << endl;
     StdOut << "synthdata->cyclesize = " << synthdata->cyclesize << endl;
     StdOut << "Module::portmemAllocated = " << Module::portmemAllocated << endl;
   }
-  
+
   midiWidget->setFollowConfig(followConfig);
   guiWidget->refreshGui();
   modified = false;
