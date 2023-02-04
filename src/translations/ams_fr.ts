@@ -38,7 +38,7 @@ and effect processor.</source>
 <context>
     <name>ConfigDialog</name>
     <message>
-        <location filename="../configdialog.cpp" line="34"/>
+        <location filename="../configdialog.cpp" line="35"/>
         <source>&amp;Remove Module</source>
         <translation>&amp;Supprimer le Module</translation>
     </message>
@@ -268,77 +268,77 @@ and effect processor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="58"/>
+        <location filename="../m_advenv.cpp" line="59"/>
         <source>Ti&amp;me Scale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="60"/>
+        <location filename="../m_advenv.cpp" line="61"/>
         <source>S&amp;ustain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="62"/>
+        <location filename="../m_advenv.cpp" line="63"/>
         <source>Dela&amp;y</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="64"/>
+        <location filename="../m_advenv.cpp" line="67"/>
         <source>Attack Time &amp;0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="66"/>
+        <location filename="../m_advenv.cpp" line="76"/>
         <source>Attack Level &amp;0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="68"/>
+        <location filename="../m_advenv.cpp" line="69"/>
         <source>Attack Time &amp;1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="70"/>
+        <location filename="../m_advenv.cpp" line="78"/>
         <source>Attack Level &amp;1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="72"/>
+        <location filename="../m_advenv.cpp" line="71"/>
         <source>Attack Time &amp;2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="74"/>
+        <location filename="../m_advenv.cpp" line="80"/>
         <source>Attack Level &amp;2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="76"/>
+        <location filename="../m_advenv.cpp" line="73"/>
         <source>Attack Time &amp;3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="78"/>
+        <location filename="../m_advenv.cpp" line="84"/>
         <source>Release Time &amp;0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="80"/>
+        <location filename="../m_advenv.cpp" line="92"/>
         <source>Release Level &amp;0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="82"/>
+        <location filename="../m_advenv.cpp" line="86"/>
         <source>Release Time &amp;1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="84"/>
+        <location filename="../m_advenv.cpp" line="94"/>
         <source>Release Level &amp;1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_advenv.cpp" line="86"/>
+        <location filename="../m_advenv.cpp" line="88"/>
         <source>Release Time &amp;2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -707,122 +707,122 @@ and effect processor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="85"/>
+        <location filename="../m_dynamicwaves.cpp" line="86"/>
         <source>Mi&amp;xer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="87"/>
+        <location filename="../m_dynamicwaves.cpp" line="88"/>
         <source>Volume &amp;%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="93"/>
+        <location filename="../m_dynamicwaves.cpp" line="94"/>
         <source>Osc &amp;%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="95"/>
+        <location filename="../m_dynamicwaves.cpp" line="96"/>
         <source>Wave &amp;form %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="97"/>
+        <location filename="../m_dynamicwaves.cpp" line="98"/>
         <source>&amp;Octave %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="99"/>
+        <location filename="../m_dynamicwaves.cpp" line="100"/>
         <source>&amp;Tune %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="101"/>
+        <location filename="../m_dynamicwaves.cpp" line="102"/>
         <source>&amp;Harmonic %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="103"/>
+        <location filename="../m_dynamicwaves.cpp" line="104"/>
         <source>&amp;Subharmonic %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="105"/>
+        <location filename="../m_dynamicwaves.cpp" line="106"/>
         <source>&amp;Phi0 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="111"/>
+        <location filename="../m_dynamicwaves.cpp" line="112"/>
         <source>&amp;Envelope %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="113"/>
+        <location filename="../m_dynamicwaves.cpp" line="114"/>
         <source>&amp;Delay %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="115"/>
+        <location filename="../m_dynamicwaves.cpp" line="116"/>
         <source>Attack &amp;Time 0 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="117"/>
+        <location filename="../m_dynamicwaves.cpp" line="118"/>
         <source>Attack &amp;Level 0 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="119"/>
+        <location filename="../m_dynamicwaves.cpp" line="120"/>
         <source>Attack T&amp;ime 1 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="121"/>
+        <location filename="../m_dynamicwaves.cpp" line="122"/>
         <source>Attack Le&amp;vel 1 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="123"/>
+        <location filename="../m_dynamicwaves.cpp" line="124"/>
         <source>Attack Ti&amp;me 2 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="125"/>
+        <location filename="../m_dynamicwaves.cpp" line="126"/>
         <source>Att&amp;ack Level 2 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="127"/>
+        <location filename="../m_dynamicwaves.cpp" line="128"/>
         <source>Atta&amp;ck Time 3 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="129"/>
+        <location filename="../m_dynamicwaves.cpp" line="130"/>
         <source>Susta&amp;in %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="131"/>
+        <location filename="../m_dynamicwaves.cpp" line="132"/>
         <source>Re&amp;lease Time 0 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="133"/>
+        <location filename="../m_dynamicwaves.cpp" line="134"/>
         <source>R&amp;elease &amp;Level 0 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="135"/>
+        <location filename="../m_dynamicwaves.cpp" line="136"/>
         <source>Release &amp;Time 1 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="137"/>
+        <location filename="../m_dynamicwaves.cpp" line="138"/>
         <source>Release &amp;Level 1 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_dynamicwaves.cpp" line="139"/>
+        <location filename="../m_dynamicwaves.cpp" line="140"/>
         <source>Release &amp;Time 2 %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -835,67 +835,67 @@ and effect processor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="28"/>
+        <location filename="../m_env.cpp" line="26"/>
         <source>Gate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="29"/>
+        <location filename="../m_env.cpp" line="27"/>
         <source>Retrigger</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="31"/>
+        <location filename="../m_env.cpp" line="29"/>
         <source>Out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="32"/>
+        <location filename="../m_env.cpp" line="30"/>
         <source>Inverse Out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="35"/>
+        <location filename="../m_env.cpp" line="34"/>
         <source>&amp;ADSR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="37"/>
+        <location filename="../m_env.cpp" line="36"/>
         <source>&amp;Delay/Hold/Time Scale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="38"/>
+        <location filename="../m_env.cpp" line="43"/>
         <source>De&amp;lay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="39"/>
+        <location filename="../m_env.cpp" line="38"/>
         <source>At&amp;tack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="40"/>
+        <location filename="../m_env.cpp" line="44"/>
         <source>H&amp;old</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="41"/>
+        <location filename="../m_env.cpp" line="39"/>
         <source>De&amp;cay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="42"/>
+        <location filename="../m_env.cpp" line="40"/>
         <source>&amp;Sustain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="43"/>
+        <location filename="../m_env.cpp" line="41"/>
         <source>&amp;Release</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../m_env.cpp" line="44"/>
+        <location filename="../m_env.cpp" line="45"/>
         <source>T&amp;ime Scale</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4552,7 +4552,7 @@ Save changes?</source>
 <context>
     <name>Module</name>
     <message>
-        <location filename="../module.cpp" line="228"/>
+        <location filename="../module.cpp" line="260"/>
         <source>ID %1</source>
         <translation>ID %1</translation>
     </message>
@@ -4573,12 +4573,12 @@ Save changes?</source>
 <context>
     <name>MultiEnvelope</name>
     <message>
-        <location filename="../multi_envelope.cpp" line="23"/>
+        <location filename="../multi_envelope.cpp" line="24"/>
         <source>Multi Envelope</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../multi_envelope.cpp" line="91"/>
+        <location filename="../multi_envelope.cpp" line="92"/>
         <source>Env. %1</source>
         <translation></translation>
     </message>
