@@ -22,7 +22,7 @@
 #include "m_wavout.h"
 #include "m_midiout.h"
 #include "m_scope.h"
-#include "resources.h
+#include "resources.h"
 
 
 union uf {
