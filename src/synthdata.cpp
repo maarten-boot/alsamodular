@@ -22,6 +22,7 @@
 #include "m_wavout.h"
 #include "m_midiout.h"
 #include "m_scope.h"
+#include "resources.h
 
 
 union uf {
@@ -57,11 +58,11 @@ SynthData::SynthData(QObject* parent, const ModularSynthOptions& mso)
 {
   setObjectName("SynthData");
   if (pthread_mutex_init(&rtMutex, NULL) < 0) {
-    StdErr << __PRETTY_FUNCTION__ << ": pthread_mutex_init() failed" << endl;
+    StdErr << __PRETTY_FUNCTION__ << ": pthread_mutex_init() failed" << QT_ENDL;
     exit(-1);
   }
   if (pipe(pipeFd) < 0) {
-    StdErr << __PRETTY_FUNCTION__ << ": pipe() failed" << endl;
+    StdErr << __PRETTY_FUNCTION__ << ": pipe() failed" << QT_ENDL;
     exit(-1);
   }
 
@@ -107,7 +108,7 @@ SynthData::SynthData(QObject* parent, const ModularSynthOptions& mso)
       exp2_data[u++] = e.f;
     }
     if (u != EXP2_BUF_LEN) {
-      StdErr << __PRETTY_FUNCTION__ << ": exp2_data initialisation failed" << endl;
+      StdErr << __PRETTY_FUNCTION__ << ": exp2_data initialisation failed" << QT_ENDL;
       exit(-1);
     }
   }

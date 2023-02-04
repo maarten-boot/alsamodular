@@ -12,6 +12,7 @@
 #include "midicombobox.h"
 #include "midicheckbox.h"
 #include "midipushbutton.h"
+#include "resources.h"
 
 
 GuiWidget::GuiWidget(QWidget* parent, const char *name)
@@ -332,13 +333,13 @@ void GuiWidget::save(QTextStream& ts)
 
     // save MIDI controller window configuration
     for (int i = 0; i < tabList.count(); ++i)
-        ts << "Tab \"" << tabNameList.at(i) << "\"" << endl;
+        ts << "Tab \"" << tabNameList.at(i) << "\"" << QT_ENDL;
 
     for (int i = 0; i < frameBoxList.count(); ++i) {
         ts << "Frame \""
             << frameBoxList.at(i)->frameBox->parentWidget()
             ->objectName() << "\" "
-            << frameBoxList.at(i)->tabIndex << endl;
+            << frameBoxList.at(i)->tabIndex << QT_ENDL;
 
         for (int j = 0; j < parameterList.count(); ++j)
             if (mgcs.at(j)->parent() ==
@@ -352,18 +353,18 @@ void GuiWidget::save(QTextStream& ts)
                 if (mcAbleF)
                     ts << ' ' << mcAbleF->sliderMin() << ' '
                         << mcAbleF->sliderMax() << ' '
-                        << mcAbleF->getLog() << endl;
+                        << mcAbleF->getLog() << QT_ENDL;
                 else
-                    ts << endl;
+                    ts << QT_ENDL;
             }
     }
 
     for (int i = 0; i < presetCount; ++i)
         for (int p = 0; p < presetList[i].count(); p++)
-            ts << "Program " << i << ' ' << presetList[i][p] << endl;
+            ts << "Program " << i << ' ' << presetList[i][p] << QT_ENDL;
 
     for (presetit = presetNameList.begin();
             presetit != presetNameList.end(); ++presetit) {
-        ts << "PresetName \"" << (*presetit).mid(3) << "\"" << endl;
+        ts << "PresetName \"" << (*presetit).mid(3) << "\"" << QT_ENDL;
     }
 }

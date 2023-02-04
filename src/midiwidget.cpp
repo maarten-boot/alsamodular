@@ -14,6 +14,7 @@
 #include "midislider.h"
 #include "midiwidget.h"
 #include "module.h"
+#include "resources.h"
 #include "synthdata.h"
 
 
@@ -850,16 +851,16 @@ void MidiWidget::loadPreference(QString& line)
 
 void MidiWidget::savePreferences(QTextStream& ts)
 {
-    ts << CF_MIDIENABLENOTEEVENTS << ' ' << enableNoteEventsCb->isChecked() << endl;
-    ts << CF_MIDIFOLLOWCONFIGDIALOG << ' ' << configCheck->isChecked() << endl;
-    ts << CF_MIDIFOLLOWMIDI << ' ' << follwoMidiCb->isChecked() << endl;
-    ts << CF_MIDICHANNEL << ' ' << midiChannelCb->currentIndex() << endl;
+    ts << CF_MIDIENABLENOTEEVENTS << ' ' << enableNoteEventsCb->isChecked() << QT_ENDL;
+    ts << CF_MIDIFOLLOWCONFIGDIALOG << ' ' << configCheck->isChecked() << QT_ENDL;
+    ts << CF_MIDIFOLLOWMIDI << ' ' << follwoMidiCb->isChecked() << QT_ENDL;
+    ts << CF_MIDICHANNEL << ' ' << midiChannelCb->currentIndex() << QT_ENDL;
     ts << CF_MIDIWIDGETGEOMETRY << ' '
         << isVisible() << ' '
         << geometry().x() << ' '
         << geometry().y() << ' '
         << geometry().width() << ' '
-        << geometry().height() << endl;
+        << geometry().height() << QT_ENDL;
 }
 
 bool MidiWidget::noteControllerEnabled()
