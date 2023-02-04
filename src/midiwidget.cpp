@@ -398,7 +398,7 @@ void MidiWidget::addMidiController(MidiControllerKey mck)
     QList<MidiController>::const_iterator it = midiControllers.end();
 
     if (!midiControllers.empty()) {
-        it = qLowerBound(midiControllers.begin(),
+        it = std::lower_bound(midiControllers.begin(),
 			midiControllers.end(), mck);
         if (it != midiControllers.end()) {
             if (*it == mc) {
