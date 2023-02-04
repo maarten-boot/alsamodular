@@ -254,6 +254,7 @@ int main(int argc, char *argv[])
         printf("  -v, --verbose 		verbose warning messages\n");
         printf("  -V, --version			Display program version information\n");
         printf("  -N, --name <name>             ALSA/JACK clientname, windowtitle\n\n");
+
         exit(EXIT_SUCCESS);
         break;
     }

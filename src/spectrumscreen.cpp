@@ -103,7 +103,7 @@ void SpectrumScreen::paintEvent(QPaintEvent *) {
       {
         y = height() + int(yscale * (g - min));
         p.drawLine(0, y, width(), y);
-        qs.sprintf("%3d", g);
+        qs = QString("%1").arg(g, 3);
         p.drawText(width() - 27, y - 2, qs);
         g += 10;
       }

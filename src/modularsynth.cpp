@@ -2283,7 +2283,7 @@ void ModularSynth::load(QTextStream& ts)
             continue;
         }
 
-      qs2.sprintf("%3d", guiWidget->presetNameList.count());
+      qs2 = QString("%1%").arg(guiWidget->presetNameList.count(), 3);
       guiWidget->presetNameList.append(qs2+qs);
     }
     /*For debugging only, 'Module' and 'Comment' will also apear
@@ -2303,9 +2303,9 @@ void ModularSynth::load(QTextStream& ts)
     startSynth();
 
   if (verbose) {
-    StdOut << "synthdata->periodsize = " << synthdata->periodsize << endl;
-    StdOut << "synthdata->cyclesize = " << synthdata->cyclesize << endl;
-    StdOut << "Module::portmemAllocated = " << Module::portmemAllocated << endl;
+    StdOut << "synthdata->periodsize = " << synthdata->periodsize << "\n";
+    StdOut << "synthdata->cyclesize = " << synthdata->cyclesize << "\n";
+    StdOut << "Module::portmemAllocated = " << Module::portmemAllocated << "\n";
   }
 
   midiWidget->setFollowConfig(followConfig);

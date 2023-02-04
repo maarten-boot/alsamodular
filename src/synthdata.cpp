@@ -232,8 +232,8 @@ int SynthData::getLadspaIDs(QString setName, QString pluginName, int *index, int
       QList<const LADSPA_Descriptor *>::const_iterator di =
 	li->desc.constBegin();
       for (int l2 = 0; di < li->desc.constEnd(); ++di, ++l2) {
-        qsl.sprintf("%s", (*di)->Label);
-        qsn.sprintf("%s", (*di)->Name);
+        qsl = (*di)->Label;
+        qsn = (*di)->Name;
         if (pluginName == qsl.trimmed()) {
           subID2Label = l2;
           break;
@@ -552,14 +552,14 @@ int SynthData::initJack (int ncapt, int nplay)
 
     for (int i = 0; i < play_ports; i++)
     {
-        qs.sprintf("out_%d", i);
+        qs = QString("out_%1").arg(i);
         jack_out [i] = jack_port_register(jack_handle,
                 qs.toLatin1().constData(), JACK_DEFAULT_AUDIO_TYPE,
                 JackPortIsOutput, 0);
     }
     for (int i = 0; i < capt_ports; i++)
     {
-        qs.sprintf("in_%d", i);
+        qs = QString("in_%1").arg(i);
         jack_in [i] = jack_port_register (jack_handle,
                 qs.toLatin1().constData(), JACK_DEFAULT_AUDIO_TYPE,
                 JackPortIsInput, 0);

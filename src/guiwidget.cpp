@@ -219,13 +219,11 @@ void GuiWidget::presetInc()
 
 void GuiWidget::addPreset()
 {
-    QString qs;
-
     if (presetCount) {
         setPresetCount(presetCount + 1);
         setCurrentPreset(presetCount - 1);
     }
-    qs.sprintf("%3d", currentPreset);
+    QString qs = QString("%1").arg(currentPreset, 3);
     presetNameList.append(qs + presetName->text());
     overwritePreset();
 }
@@ -248,7 +246,7 @@ void GuiWidget::overwritePreset()
             it != presetNameList.end(); it++) {
         qs = (*it).mid(0, 3);
         if (qs.toInt() == currentPreset) {
-            qs.sprintf("%3d", currentPreset);
+            qs = QString("%1").arg(currentPreset, 3);
             *it = qs + presetName->text();
         }
     }

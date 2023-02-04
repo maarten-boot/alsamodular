@@ -56,7 +56,7 @@ M_scquantizer::M_scquantizer(QWidget* parent, QString *p_sclname, int id)
   scale_lut_isRatio[12] = true;
   scale_lut[12] = 2.0;
   scale_lut_length = 12;
-  dirpath.sprintf("%s", getenv("SCALA_PATH"));
+  dirpath = getenv("SCALA_PATH");
   if (dirpath.length() < 1) {
     qWarning("\nSCALA_PATH not set, assuming SCALA_PATH=/usr/share/scala");
     dirpath = "/usr/share/scala";

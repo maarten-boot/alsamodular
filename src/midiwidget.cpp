@@ -294,7 +294,7 @@ MidiWidget::MidiWidget(QWidget* parent, const char *name)
     channelNames << tr("Omni");
     //TODO: remove obsolete empty spaces
     for (l1 = 1; l1 < 17; l1++) {
-        qs.sprintf("%4d", l1);
+        qs = QString("%1").arg(l1,4);
         channelNames << qs;
     }
 
@@ -430,7 +430,7 @@ void MidiWidget::addMidiControllable(MidiControllerKey mck,
                 midiControllers.constEnd(), mck);
 
     if (it == midiControllers.end()) {
-        StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << endl;
+        StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << "\n";
         return;
     }
 
@@ -453,7 +453,7 @@ void MidiWidget::removeMidiControllable(MidiControllerKey mck,
         std::lower_bound(midiControllers.constBegin(),
                 midiControllers.constEnd(), mck);
     if (it == midiControllers.end()) {
-        StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << endl;
+        StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << "\n";
         return;
     }
 
@@ -479,7 +479,7 @@ void MidiWidget::clearClicked()
             std::lower_bound(midiControllers.constBegin(),
                     midiControllers.constEnd(), selectedController);
         if (it == midiControllers.end()) {
-            StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << endl;
+            StdErr  << __PRETTY_FUNCTION__ << ":" << __LINE__ << "\n";
             return;
         }
 
