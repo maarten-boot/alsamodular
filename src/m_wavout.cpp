@@ -263,8 +263,8 @@ void M_wavout::timerProc() {
     minutes = (seconds % 3600) / 60;
     displaySeconds = seconds % 60;
     qs1 = QString("%1").arg(seconds / 3600);
-    qs2 = QString("%1").arg(minutes, 2, 10, '0');
-    qs3 = QString("%1").arg(displaySeconds, 2, 10, '0');
+    qs2 = QString("%1").arg(minutes, 2, 10, QChar('0'));
+    qs3 = QString("%1").arg(displaySeconds, 2, 10, QChar('0'));
     configDialog->labelList.at(0)->setText(
             tr("Time: %1:%2:%3 ").arg(qs1).arg(qs2).arg(qs3));
   }
