@@ -110,6 +110,15 @@ LDFLAGS="$saved_libs"
 AC_LANG_POP(C++)
 fi
 
+# If macro PKG_PROG_PKG_CONFIG is not available, Autoconf generates
+# a misleading error message, so check for existence first, and
+# otherwise provide helpful advice.
+#
+m4_ifndef([PKG_PROG_PKG_CONFIG], [m4_fatal(
+    [Macro PKG_PROG_PKG_CONFIG is not available. It is usually
+defined in file pkg.m4 provided by package pkg-config.]
+)])
+
 dnl option to enable Qt4 instead of default Qt5 library 
 AC_ARG_ENABLE(qt4, AC_HELP_STRING([--enable-qt4],
                           [enable Qt4 instead of Qt5 library]),,
