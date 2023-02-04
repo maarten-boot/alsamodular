@@ -67,7 +67,7 @@ M_wavout::M_wavout(QWidget* parent, int id)
   configDialog->addSlider(tr("&Volume 1"), mixer_gain[0], 0, 1, false, gainTab);
   configDialog->addSlider(tr("V&olume 2"), mixer_gain[1], 0, 1, false, gainTab);
   QStringList agcNames;
-  agcNames << tr("Disbled") << tr("Enabled");
+  agcNames << tr("Disabled") << tr("Enabled");
   configDialog->addComboBox(tr("&Automatic Gain Control"), agc,
           agcNames, gainTab);
 
