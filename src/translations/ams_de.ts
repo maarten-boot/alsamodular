@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1">
+<TS version="2.1" language="de_DE">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -48,7 +48,7 @@ and effect processor.</source>
     <message>
         <location filename="../function.cpp" line="69"/>
         <source>Out %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus %1</translation>
     </message>
 </context>
 <context>
@@ -135,7 +135,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_ad.cpp" line="48"/>
         <source>&amp;Parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Parameter</translation>
     </message>
     <message>
         <location filename="../m_ad.cpp" line="50"/>
@@ -204,12 +204,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_ad.cpp" line="23"/>
         <source>CV In</source>
-        <translation type="unfinished"></translation>
+        <translation>CV Ein</translation>
     </message>
     <message>
         <location filename="../m_ad.cpp" line="27"/>
         <source>CV Out %1</source>
-        <translation type="unfinished"></translation>
+        <translation>CV Aus %1</translation>
     </message>
 </context>
 <context>
@@ -350,7 +350,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_advmcv.cpp" line="29"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_advmcv.cpp" line="30"/>
@@ -403,12 +403,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_amp.cpp" line="28"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_amp.cpp" line="30"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_amp.cpp" line="32"/>
@@ -504,7 +504,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_bitgrind.cpp" line="46"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_bitgrind.cpp" line="47"/>
@@ -519,7 +519,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_bitgrind.cpp" line="50"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_bitgrind.cpp" line="53"/>
@@ -593,12 +593,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_delay.cpp" line="29"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_delay.cpp" line="31"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_delay.cpp" line="33"/>
@@ -616,7 +616,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="60"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="61"/>
@@ -641,17 +641,17 @@ and effect processor.</source>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="66"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="70"/>
         <source>Sine</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinus</translation>
     </message>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="70"/>
         <source>Saw</source>
-        <translation type="unfinished"></translation>
+        <translation>Sägezahn</translation>
     </message>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="70"/>
@@ -661,7 +661,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="70"/>
         <source>Rect</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechteck</translation>
     </message>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="71"/>
@@ -676,7 +676,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="76"/>
         <source>&amp;Octave</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Oktave</translation>
     </message>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="77"/>
@@ -701,7 +701,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="85"/>
         <source>Mi&amp;xer</source>
-        <translation type="unfinished"></translation>
+        <translation>Mi&amp;scher</translation>
     </message>
     <message>
         <location filename="../m_dynamicwaves.cpp" line="87"/>
@@ -729,7 +729,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_env.cpp" line="31"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_env.cpp" line="32"/>
@@ -792,12 +792,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_function.cpp" line="32"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_function.cpp" line="45"/>
         <source>Out %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus %1</translation>
     </message>
     <message>
         <location filename="../m_function.cpp" line="50"/>
@@ -870,12 +870,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_hysteresis.cpp" line="49"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_hysteresis.cpp" line="51"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_hysteresis.cpp" line="56"/>
@@ -954,12 +954,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_lfo.cpp" line="58"/>
         <source>Sine</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinus</translation>
     </message>
     <message>
         <location filename="../m_lfo.cpp" line="59"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Dreieck</translation>
     </message>
     <message>
         <location filename="../m_lfo.cpp" line="60"/>
@@ -974,7 +974,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_lfo.cpp" line="62"/>
         <source>Rectangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechteck</translation>
     </message>
     <message>
         <location filename="../m_lfo.cpp" line="63"/>
@@ -984,7 +984,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_lfo.cpp" line="65"/>
         <source>&amp;Frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Frequenz</translation>
     </message>
     <message>
         <location filename="../m_lfo.cpp" line="66"/>
@@ -1007,7 +1007,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_mcv.cpp" line="31"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_mcv.cpp" line="32"/>
@@ -1035,17 +1035,17 @@ and effect processor.</source>
     <message>
         <location filename="../m_midiout.cpp" line="24"/>
         <source>Midi Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Midi Aus</translation>
     </message>
     <message>
         <location filename="../m_midiout.cpp" line="38"/>
         <source>In 0</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 0</translation>
     </message>
     <message>
         <location filename="../m_midiout.cpp" line="39"/>
         <source>In 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 1</translation>
     </message>
     <message>
         <location filename="../m_midiout.cpp" line="40"/>
@@ -1133,7 +1133,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_mix.cpp" line="23"/>
         <source>Mixer %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Mischer %1</translation>
     </message>
     <message>
         <location filename="../m_mix.cpp" line="32"/>
@@ -1148,12 +1148,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_mix.cpp" line="34"/>
         <source>In %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein %1</translation>
     </message>
     <message>
         <location filename="../m_mix.cpp" line="42"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
 </context>
 <context>
@@ -1166,7 +1166,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_mphlfo.cpp" line="44"/>
         <source>&amp;Frequency (Hz)</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Frequenz (Hz)</translation>
     </message>
     <message>
         <location filename="../m_mphlfo.cpp" line="45"/>
@@ -1357,7 +1357,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_quantizer.cpp" line="29"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_quantizer.cpp" line="30"/>
@@ -1445,17 +1445,17 @@ and effect processor.</source>
     <message>
         <location filename="../m_ringmod.cpp" line="29"/>
         <source>In 0</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 0</translation>
     </message>
     <message>
         <location filename="../m_ringmod.cpp" line="30"/>
         <source>In 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 1</translation>
     </message>
     <message>
         <location filename="../m_ringmod.cpp" line="32"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_ringmod.cpp" line="34"/>
@@ -1478,7 +1478,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_scmcv.cpp" line="36"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_scmcv.cpp" line="37"/>
@@ -1542,12 +1542,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_scope.cpp" line="38"/>
         <source>In 0</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 0</translation>
     </message>
     <message>
         <location filename="../m_scope.cpp" line="39"/>
         <source>In 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 1</translation>
     </message>
     <message>
         <location filename="../m_scope.cpp" line="49"/>
@@ -1620,7 +1620,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_scquantizer.cpp" line="35"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_scquantizer.cpp" line="36"/>
@@ -1635,7 +1635,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_scquantizer.cpp" line="39"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_scquantizer.cpp" line="40"/>
@@ -1685,7 +1685,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_seq.cpp" line="36"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_seq.cpp" line="37"/>
@@ -1708,7 +1708,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_sh.cpp" line="28"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_sh.cpp" line="29"/>
@@ -1718,7 +1718,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_sh.cpp" line="30"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_sh.cpp" line="31"/>
@@ -1741,7 +1741,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_slew.cpp" line="29"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_slew.cpp" line="30"/>
@@ -1751,7 +1751,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_slew.cpp" line="32"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_slew.cpp" line="35"/>
@@ -1915,7 +1915,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_stereomix.cpp" line="106"/>
         <source>Stereo Mixer %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Stereo Mischer %1</translation>
     </message>
     <message>
         <location filename="../m_stereomix.cpp" line="117"/>
@@ -2336,17 +2336,17 @@ and effect processor.</source>
     <message>
         <location filename="../m_vca.cpp" line="35"/>
         <source>In 0</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 0</translation>
     </message>
     <message>
         <location filename="../m_vca.cpp" line="36"/>
         <source>In 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein 1</translation>
     </message>
     <message>
         <location filename="../m_vca.cpp" line="38"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vca.cpp" line="40"/>
@@ -2361,17 +2361,17 @@ and effect processor.</source>
     <message>
         <location filename="../m_vca.cpp" line="42"/>
         <source>In &amp;0</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein &amp;0</translation>
     </message>
     <message>
         <location filename="../m_vca.cpp" line="43"/>
         <source>In &amp;1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein &amp;1</translation>
     </message>
     <message>
         <location filename="../m_vca.cpp" line="44"/>
         <source>&amp;Output level</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ausgangspegel</translation>
     </message>
 </context>
 <context>
@@ -2384,7 +2384,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcdelay.cpp" line="48"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_vcdelay.cpp" line="49"/>
@@ -2394,7 +2394,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcdelay.cpp" line="51"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vcdelay.cpp" line="54"/>
@@ -2452,7 +2452,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcdoubledecay.cpp" line="36"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vcdoubledecay.cpp" line="47"/>
@@ -2545,7 +2545,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcenv.cpp" line="35"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vcenv.cpp" line="46"/>
@@ -2648,7 +2648,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcenv2.cpp" line="35"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vcenv2.cpp" line="45"/>
@@ -2701,12 +2701,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcf.cpp" line="34"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_vcf.cpp" line="35"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_vcf.cpp" line="36"/>
@@ -2726,7 +2726,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcf.cpp" line="40"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vcf.cpp" line="43"/>
@@ -2814,7 +2814,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vco.cpp" line="37"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_vco.cpp" line="38"/>
@@ -2834,7 +2834,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vco.cpp" line="43"/>
         <source>Sine</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinus</translation>
     </message>
     <message>
         <location filename="../m_vco.cpp" line="44"/>
@@ -2845,7 +2845,7 @@ and effect processor.</source>
         <location filename="../m_vco.cpp" line="45"/>
         <location filename="../m_vco.cpp" line="63"/>
         <source>Saw</source>
-        <translation type="unfinished"></translation>
+        <translation>Sägezahn</translation>
     </message>
     <message>
         <location filename="../m_vco.cpp" line="46"/>
@@ -2865,7 +2865,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vco.cpp" line="51"/>
         <source>&amp;Octave</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Oktave</translation>
     </message>
     <message>
         <location filename="../m_vco.cpp" line="52"/>
@@ -2943,7 +2943,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vco2.cpp" line="34"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_vco2.cpp" line="35"/>
@@ -2963,7 +2963,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vco2.cpp" line="40"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vco2.cpp" line="49"/>
@@ -2973,12 +2973,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_vco2.cpp" line="51"/>
         <source>Sine</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinus</translation>
     </message>
     <message>
         <location filename="../m_vco2.cpp" line="52"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Dreieck</translation>
     </message>
     <message>
         <location filename="../m_vco2.cpp" line="53"/>
@@ -3013,7 +3013,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vco2.cpp" line="59"/>
         <source>&amp;Octave</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Oktave</translation>
     </message>
     <message>
         <location filename="../m_vco2.cpp" line="60"/>
@@ -3076,7 +3076,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcorgan.cpp" line="36"/>
         <source>Freq</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenz</translation>
     </message>
     <message>
         <location filename="../m_vcorgan.cpp" line="37"/>
@@ -3091,17 +3091,17 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcorgan.cpp" line="40"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vcorgan.cpp" line="45"/>
         <source>Sine</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinus</translation>
     </message>
     <message>
         <location filename="../m_vcorgan.cpp" line="46"/>
         <source>Saw</source>
-        <translation type="unfinished"></translation>
+        <translation>Sägezahn</translation>
     </message>
     <message>
         <location filename="../m_vcorgan.cpp" line="47"/>
@@ -3111,7 +3111,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcorgan.cpp" line="48"/>
         <source>Rect</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechteck</translation>
     </message>
     <message>
         <location filename="../m_vcorgan.cpp" line="49"/>
@@ -3126,7 +3126,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcorgan.cpp" line="51"/>
         <source>&amp;Octave</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Oktave</translation>
     </message>
     <message>
         <location filename="../m_vcorgan.cpp" line="52"/>
@@ -3211,7 +3211,7 @@ and effect processor.</source>
     <message>
         <location filename="../m_vcpanning.cpp" line="30"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_vcpanning.cpp" line="31"/>
@@ -3465,12 +3465,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_vquant.cpp" line="28"/>
         <source>In</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein</translation>
     </message>
     <message>
         <location filename="../m_vquant.cpp" line="30"/>
         <source>Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="../m_vquant.cpp" line="32"/>
@@ -3503,12 +3503,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_wavout.cpp" line="45"/>
         <source>&amp;Record</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Aufnahme</translation>
     </message>
     <message>
         <location filename="../m_wavout.cpp" line="59"/>
         <source>&amp;Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Stop</translation>
     </message>
     <message>
         <location filename="../m_wavout.cpp" line="46"/>
@@ -3518,12 +3518,12 @@ and effect processor.</source>
     <message>
         <location filename="../m_wavout.cpp" line="44"/>
         <source>&amp;File</source>
-        <translation type="unfinished">&amp;Datei</translation>
+        <translation>&amp;Datei</translation>
     </message>
     <message>
         <location filename="../m_wavout.cpp" line="52"/>
         <source>&amp;New file</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Neue Datei</translation>
     </message>
     <message>
         <location filename="../m_wavout.cpp" line="54"/>
@@ -3736,7 +3736,7 @@ and effect processor.</source>
     <message>
         <location filename="../mainwindow.cpp" line="154"/>
         <source>MI&amp;DI Out</source>
-        <translation type="unfinished"></translation>
+        <translation>MI&amp;DI Aus</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="168"/>
@@ -4188,12 +4188,12 @@ Save changes?</source>
     <message>
         <location filename="../midiwidget.cpp" line="85"/>
         <source>MIDI Controller / Parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI Controller / Parameter</translation>
     </message>
     <message>
         <location filename="../midiwidget.cpp" line="71"/>
         <source>Type: %1 Channel: %2 Param: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Typ: %1 Kanal: %2 Parameter: %3</translation>
     </message>
 </context>
 <context>
@@ -4376,7 +4376,7 @@ Save changes?</source>
     <message>
         <location filename="../midiwidget.cpp" line="180"/>
         <source>Module / Parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Modul / Parameter</translation>
     </message>
 </context>
 <context>
@@ -4464,7 +4464,7 @@ Save changes?</source>
     <message>
         <location filename="../prefwidget.cpp" line="288"/>
         <source>M&amp;odule</source>
-        <translation type="unfinished"></translation>
+        <translation>M&amp;odul</translation>
     </message>
     <message>
         <location filename="../prefwidget.cpp" line="305"/>
@@ -4540,12 +4540,12 @@ Save changes?</source>
     <message>
         <location filename="../prefwidget.cpp" line="205"/>
         <source>&amp;Avoid parameter jumps</source>
-        <translation type="unfinished"></translation>
+        <translation>P&amp;arametersprünge vermeiden</translation>
     </message>
     <message>
         <location filename="../prefwidget.cpp" line="210"/>
         <source>&amp;Init MIDI controller</source>
-        <translation type="unfinished"></translation>
+        <translation>M&amp;IDI-Controller initialisieren</translation>
     </message>
     <message>
         <location filename="../prefwidget.cpp" line="214"/>
@@ -4565,7 +4565,7 @@ Save changes?</source>
     <message>
         <location filename="../prefwidget.cpp" line="312"/>
         <source>M&amp;isc</source>
-        <translation type="unfinished"></translation>
+        <translation>VerSch&amp;iedenes</translation>
     </message>
     <message>
         <source>&amp;Module</source>
@@ -4594,12 +4594,12 @@ Save changes?</source>
     <message>
         <location filename="../prefwidget.cpp" line="242"/>
         <source>&amp;Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Standard</translation>
     </message>
     <message>
         <location filename="../prefwidget.cpp" line="247"/>
         <source>&amp;No topleft border</source>
-        <translation type="unfinished"></translation>
+        <translation>Kei&amp;ne Begrenzung links oben</translation>
     </message>
     <message>
         <location filename="../prefwidget.cpp" line="260"/>
