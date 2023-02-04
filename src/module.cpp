@@ -184,7 +184,11 @@ void Module::paintCablesToConnectedPorts(QPainter& painter)
 
         // paint cable
         pen.setWidth(5);
+#if QT_VERSION >= QT_VERSION_CHECK(4,3,0)
+        pen.setColor(cableColor.darker(120));
+#else
         pen.setColor(cableColor.dark(120));
+#endif
         painter.strokePath(path, pen);
 
         pen.setWidth(3);
@@ -192,22 +196,46 @@ void Module::paintCablesToConnectedPorts(QPainter& painter)
         painter.strokePath(path, pen);
 
         pen.setWidth(1);
+#if QT_VERSION >= QT_VERSION_CHECK(4,3,0)
+        pen.setColor(cableColor.lighter(120));
+#else
         pen.setColor(cableColor.light(120));
+#endif
         painter.strokePath(path, pen);
 
         // paint jack
-        painter.fillRect(inportx, inporty - 3, 11, 7,
-                QBrush(jackColor.dark(120)));
-        painter.fillRect(outportx - 11, outporty - 3, 11, 7,
-                QBrush(jackColor.dark(120)));
+        painter.fillRect(inportx, inporty - 3, 11, 7, QBrush(
+#if QT_VERSION >= QT_VERSION_CHECK(4,3,0)
+                jackColor.darker(120)
+#else
+                jackColor.dark(120)
+#endif
+                ));
+        painter.fillRect(outportx - 11, outporty - 3, 11, 7, QBrush(
+#if QT_VERSION >= QT_VERSION_CHECK(4,3,0)
+                    jackColor.darker(120)
+#else
+                    jackColor.dark(120)
+#endif
+                    ));
         painter.fillRect(inportx, inporty - 2, 11, 5,
                 QBrush(jackColor));
         painter.fillRect(outportx - 11, outporty - 2, 11, 5,
                 QBrush(jackColor));
-        painter.fillRect(inportx, inporty - 1, 11, 3,
-                QBrush(jackColor.light(120)));
-        painter.fillRect(outportx - 11, outporty - 1, 11, 3,
-                QBrush(jackColor.light(120)));
+        painter.fillRect(inportx, inporty - 1, 11, 3, QBrush(
+#if QT_VERSION >= QT_VERSION_CHECK(4,3,0)
+                    jackColor.lighter(120)
+#else
+                    jackColor.light(120)
+#endif
+                    ));
+        painter.fillRect(outportx - 11, outporty - 1, 11, 3, QBrush(
+#if QT_VERSION >= QT_VERSION_CHECK(4,3,0)
+                    jackColor.lighter(120)
+#else
+                    jackColor.light(120)
+#endif
+                    ));
     }
 }
 
@@ -218,7 +246,11 @@ void Module::paint(QPainter &p)
   p.setPen(colorBorder);
   for (int i = 0; i < 3; ++i)
   {
+#if QT_VERSION >= QT_VERSION_CHECK(4,3,0)
+      p.setPen(colorBorder.lighter(100 + 15 * i));
+#else
       p.setPen(colorBorder.light(100 + 15 * i));
+#endif
       p.drawRect(i, i, width() - 2 * i - 1, height() - 2 * i - 1);
   }
   p.setPen(colorFont);
