@@ -72,7 +72,7 @@ M_dynamicwaves::M_dynamicwaves(int p_oscCount, QWidget* parent, int id)
   QVBoxLayout *generalTab =
       configDialog->addVBoxTab(tr("Tune/&Modulation"));
   MultiEnvelope *multiEnv = configDialog->addMultiEnvelope(oscCount,
-          &timeScale, attack[0], sustain, release[0], generalTab);
+          &timeScale, attack[0], sustain, release[0]);
   configDialog->addIntSlider(tr("&Octave"), octave, 0, 6, generalTab);
   configDialog->addSlider(tr("&Tune"), tune, 0, 1, false, generalTab);
   configDialog->addSlider(tr("&Exp. FM Gain"), expFMGain, 0, 10, false,
@@ -81,6 +81,7 @@ M_dynamicwaves::M_dynamicwaves(int p_oscCount, QWidget* parent, int id)
           generalTab);
   configDialog->addSlider(tr("&Timescale"), timeScale, 0.1, 10, false,
           generalTab);
+  generalTab->addStretch();
 
   QVBoxLayout *mixTab = configDialog->addVBoxTab(tr("Mi&xer"));
   for (int l1 = 0; l1 < oscCount; l1++) {

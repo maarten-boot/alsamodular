@@ -13,6 +13,7 @@
 #include <qsizepolicy.h>
 #include <qlineedit.h>
 #include <alsa/asoundlib.h>
+
 #include "synthdata.h"
 #include "configdialog.h"
 #include "midislider.h"
@@ -165,22 +166,25 @@ MidiControllableDoOnce *ConfigDialog::addPushButton(const QString &name, QBoxLay
 
 int ConfigDialog::addEnvelope(MidiControllableFloat &delayRef, MidiControllableFloat &attackRef,
         MidiControllableFloat &holdRef, MidiControllableFloat &decayRef,
-        MidiControllableFloat &sustainRef, MidiControllableFloat &releaseRef, QBoxLayout *layout)
+        MidiControllableFloat &sustainRef, MidiControllableFloat &releaseRef)
 {
   Envelope *envelope = new Envelope(delayRef, attackRef, holdRef, decayRef, sustainRef, releaseRef);
-  insertWidget(layout, envelope, 100, 0, 0);
+
+  //insert envelope view  at top of config dialog
+  configBox->insertWidget(0, envelope, 100);
 
   envelopeList.append(envelope);
   return(0);
 }
 
 MultiEnvelope *ConfigDialog::addMultiEnvelope(int envCount, float *timeScaleRef,
-        float *attackRef, float *sustainRef, float *releaseRef, QBoxLayout *layout) {
+        float *attackRef, float *sustainRef, float *releaseRef) {
 
   MultiEnvelope *envelope;
 
   envelope = new MultiEnvelope(envCount, timeScaleRef, attackRef, sustainRef, releaseRef);
-  insertWidget(layout, envelope, 100);
+  //insert envelope view at top of config dialog
+  configBox->insertWidget(0, envelope, 100);
 
   return envelope;
 }
@@ -207,7 +211,7 @@ void ConfigDialog::removeButtonClicked() {
 int ConfigDialog::initTabWidget() {
 
   tabWidget = new QTabWidget();
-  configBox->insertWidget(configBox->count() - 1, tabWidget);
+  configBox->addWidget(tabWidget);
   return 0;
 }
 

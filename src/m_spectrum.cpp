@@ -248,7 +248,7 @@ void M_spectrum::update_f_min(int val)
   QString qs;
 
   configDialog->spectrumScreenList.at(0)->set_f_min(f_min);
-  qs = QString("%1 Hz").arg((int)rint(f_min)));
+  qs = QString("%1 Hz").arg((int)rint(f_min));
   minLabel->setText(qs);
 }
 
