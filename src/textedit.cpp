@@ -63,7 +63,11 @@ void TextEdit::mousePressEvent(QMouseEvent *ev)
 void TextEdit::mouseReleaseEvent(QMouseEvent *ev)
 {
     switch (ev->button()) {
+        #if QT_VERSION >= QT_VERSION_CHECK(4,7,0)
+        case Qt::MiddleButton:
+        #else
         case Qt::MidButton:
+        #endif
             sizeDrag = false;
             ev->accept();
         default:
