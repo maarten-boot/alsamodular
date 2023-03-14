@@ -2,7 +2,7 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.71])
-AC_INIT([ams],[2.2.0],[alsamodular-devel@lists.sourceforge.net])
+AC_INIT([ams],[2.2.1],[alsamodular-devel@lists.sourceforge.net])
 AC_CANONICAL_TARGET
 AC_CONFIG_SRCDIR([src/box.h])
 AC_CONFIG_HEADERS([src/config.h])
