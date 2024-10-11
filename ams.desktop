@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Alsa Modular Synth
+Comment=Modular Software Synth
+Exec=ams
+Icon=ams_32
+Terminal=false
+Type=Application
+X-NSM-Capable=true
+X-NSM-Exec=ams
+Categories=GNOME;AudioVideo;Audio;
+Keywords=music;synthesiser;softsynth;midi;alsa;jack;realtime;standalone;
