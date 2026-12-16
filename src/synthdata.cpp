@@ -99,18 +99,11 @@ SynthData::SynthData(QObject* parent, const ModularSynthOptions& mso)
   }
   for (l1 = 0; l1 < EXP_TABLE_LEN; l1++)
     exp_data[l1] = exp(l1 / 1000.0 - 16.0);
-  {
-    unsigned u = 0;
-    for (float f = 0; f < 1; f += 1.0/EXP2_BUF_LEN) {
-      union uf e;
-      e.f = exp2f(f);
-      e.p.exp = 0;
-      exp2_data[u++] = e.f;
-    }
-    if (u != EXP2_BUF_LEN) {
-      StdErr << __PRETTY_FUNCTION__ << ": exp2_data initialisation failed" << QT_ENDL;
-      exit(-1);
-    }
+  for (unsigned u = 0; u < EXP2_BUF_LEN; u++) {
+    union uf e;
+    e.f = exp2f((float)u / EXP2_BUF_LEN);
+    e.p.exp = 0;
+    exp2_data[u] = e.f;
   }
   dy = 2.0 / (float)(WAVE_PERIOD - decaytime);
   dyd = 2.0 / decaytime;
