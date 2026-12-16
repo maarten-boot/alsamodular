@@ -6,3 +6,8 @@
 - Plan written (Plan.md). User mentioned moving repo to own GitHub + fork for dev; meaning unclear (asked: branch / org fork / new repo). Unanswered; working on local branch `analysis/static-check`, nothing pushed.
 - No CI, no releases → CI cleanup rule N/A.
 - User: "Start the plan". Step 1 done (branch + docs). Step 2 needs user to install deps (sudo).
+- User: dev branch (not fork). User pushes to GitHub; Claude read-only via gh.
+- Deps installed by user. gcc + clang builds OK (needed workaround B1). Analyzer + clang-tidy run.
+- Findings.md written: 13 confirmed bugs (F1-F13), 5 build (B1-B5), cleanup M1-M12, FP1-FP4.
+- User: fix m_seq note_len first → F1 fixed (note_len = 0). Found B2 (lupdate rule) while rebuilding; build `make ams` only.
+- User: note all bugs in findings.

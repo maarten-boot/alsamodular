@@ -59,6 +59,7 @@ M_seq::M_seq(int p_seqLen, QWidget* parent, int id)
   triggerOut = false;
   bpm = 120;
   pitch_ofs = 32;
+  note_len = 0;   // gate time "1" (full step); was left uninitialized
   configDialog->addIntSlider(tr("&Pitch offset"), pitch_ofs, 0, 63, generalTab);
   configDialog->addIntSlider(tr("&Beats per minute"), bpm, 3, 300, generalTab);
   QStringList noteLenNames;

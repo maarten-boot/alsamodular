@@ -1,0 +1,64 @@
+# Findings — static analysis 2026-12-16
+
+Tools: g++ 15 (`-Wall -Wextra`), clang++ 21 (`-Wall -Wextra -Wshadow -Wconversion -Wnull-dereference ...`),
+clang static analyzer (analyze-build), clang-tidy 21 (bugprone, clang-analyzer, cert, performance).
+Raw counts: gcc 18 unique warnings, clang 515 unique (mostly float/int conversion), analyzer 13, clang-tidy 134.
+
+Rank: **C** = crash/UB, **L** = logic bug, **B** = build system, **M** = minor/cleanup, **FP** = false positive.
+Status: open / fixed (commit) / wontfix.
+
+## Confirmed bugs
+
+| ID | Rank | Location | Description | Source | Status |
+|----|------|----------|-------------|--------|--------|
+| F1 | L/UB | src/m_seq.cpp:66 | `note_len` read uninitialized: combo `setCurrentIndex(garbage)` shows empty, gate length `4 - note_len` random | review (analyzer area) | fixed (init 0) |
+| F2 | C | src/midicontrollable.h:37-39 | `getValue/getMin/getMax` return `*(int*)0` — UB, clang may delete instead of trap | clang, analyzer | open |
+| F3 | C | src/midicontrollable.h:52-54 | `minString/maxString/valString` return `*(QString*)NULL` — null reference UB | clang, analyzer | open |
+| F4 | C | src/modularsynth.cpp:1725 | seq length `subID1` from patch file not bounds-checked; >32 overflows `pitchTab[4]` (stack) and `pitch/gate/velocity[32]` in M_seq | review | open |
+| F5 | C | src/modularsynth.cpp (77×) | `tokens[N]` on patch-file lines with almost no `count()` check; malformed/truncated patch → out-of-range crash | review | open |
+| F6 | L | src/intmidislider.cpp:7 | `componentType = componentType;` self-assign; member `componentType` never set | clang -Wself-assign | open |
+| F7 | L | src/textedit.cpp:56,72 | missing `break` after `ev->accept()`; falls into `default: ev->ignore()` | gcc -Wimplicit-fallthrough | open |
+| F8 | L | src/modularsynth.cpp:1534 | color file load: `ColorPortFont` stored into `colorModuleFont`; then `colorPortFont = colorModuleFont` → module font overwritten by port font | clang-tidy branch-clone | open |
+| F9 | L | src/synthdata.cpp:572 | `if (jack_set_session_callback)` always true (no weak symbol) — dead check; JACK session API deprecated | gcc -Waddress, clang | open |
+| F10 | L | src/synthdata.cpp:60 | `pthread_mutex_init(...) < 0` never true (returns errno > 0); init failure not detected | clang-tidy posix-return | open |
+| F11 | L | src/scopescreen.cpp:32-39 | ctor body assigns to shadowing *parameters*, not fields → dead code; intended defaults unclear | clang -Wshadow-field-in-constructor-modified | open |
+| F12 | L | src/m_quantizer.cpp:215 | `qsig[l1] / 12` integer division in float expr — check intent (likely intentional octave floor; negative values round toward 0) | clang-tidy | open (verify) |
+| F13 | L | src/synthdata.cpp:104 | float loop counter `f += 1.0/EXP2_BUF_LEN`; rounding may give wrong iteration count → `exit(-1)` guarded | clang-tidy cert-flp30 | open |
+
+## Build system
+
+| ID | Rank | Location | Description | Status |
+|----|------|----------|-------------|--------|
+| B1 | B | src/Makefile.am | out-of-tree build: `translations/` dir not created → lrelease fails | open |
+| B2 | B | src/Makefile.am `$(translations)` rule | `.ts` depend on all sources; any source edit runs `lupdate` → rewrites tracked `.ts` in-tree, fails out-of-tree (relative paths) | open |
+| B3 | B | configure.ac | stale `-march=i486/pentium/pentium4` options; `-ffast-math` default | open |
+| B4 | B | configure.ac | Qt5 only (Qt4 option dead); no Qt6 path | open |
+| B5 | M | — | `<ccomplex>` deprecated in C++17 (included via headers) | open |
+
+## Minor / cleanup
+
+| ID | Location | Description | Source |
+|----|----------|-------------|--------|
+| M1 | src/mainwindow.cpp:107-138 | `Qt::Modifier + Qt::Key` enum arithmetic (deprecated; use `|` / QKeyCombination) | clang |
+| M2 | src/midiwidget.cpp, ringbuffer.h | `MidiControllerKey` implicit copy-assign deprecated (user copy ctor) | gcc -Wdeprecated-copy |
+| M3 | ladspadialog.cpp:40,64,105,209; midicontrollable.cpp:223; m_lfo/m_noise/m_noise2/m_stereomix/m_wavout; synthdata.cpp:370,403,411,461 | 64→32-bit truncation | clang -Wshorten-64-to-32 |
+| M4 | function.cpp:149; m_function.cpp:137,144; m_hysteresis.cpp:80; midiwidget.cpp:552; m_ladspa.cpp:56,107; scopescreen.cpp:148; synthdata.cpp:908 | variable shadowing (benign) | clang -Wshadow |
+| M5 | port.cpp:96; mainwindow.cpp:19 | unused variable / constant | clang |
+| M6 | function.cpp:26,27,86,274; midicontrollable.cpp:53; modularsynth.cpp:936 | unused parameters | gcc |
+| M7 | modularsynth.cpp:1858,2154; m_vocoder.cpp:403; midiwidget.cpp:542; ladspadialog.cpp:122 | dead stores | analyzer |
+| M8 | main.cpp:195-213 | `atoi/atof` on CLI args, no error check | clang-tidy cert-err34 |
+| M9 | modularsynth.cpp:1544-1610, synthdata.cpp:690, ladspadialog.cpp:118,123, function.cpp:185,389, m_scmcv.cpp:87, m_scquantizer.cpp:79 | ignored return values (mostly fprintf/fclose) | clang-tidy cert-err33 |
+| M10 | m_vcdelay.cpp:84 | integer division in float context (constant, harmless) | clang-tidy |
+| M11 | various | 21 switch without default, 15 assignment-in-if, 16 pass-by-value params, rand() use, multilevel ptr→void* casts | clang-tidy |
+| M12 | — | ~2000 implicit float/double/int conversions | clang -Wconversion |
+
+## False positives / accepted
+
+| ID | Location | Reason |
+|----|----------|--------|
+| FP1 | src/configdialog.cpp:335 | analyzer null `layout`; `configBox` always set in ctor |
+| FP2 | src/main.cpp:284 | `MainWindow` leak — lives for program lifetime |
+| FP3 | src/m_seq.cpp:75 | analyzer: uninitialized `gateTab[l1/8]`; loops consistent while seqLen ≤ 32 (see F4) |
+| FP4 | m_advenv.cpp:204, m_dynamicwaves.cpp:286, scopescreen.cpp:120 | identical switch branches intentional (case 4 = default; SUM/DIFF computed in calcY) |
+
+Raw reports (scratchpad, not committed): gcc/clang build logs, scan-report HTML, tidy.log.
