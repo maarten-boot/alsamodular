@@ -34,9 +34,12 @@ class MidiControllableBase {
 
         virtual void updateMGCs(MidiGUIcomponent *sender);
 
-        virtual int getValue() { return *(int*)0; }
-        virtual int getMin() { return *(int*)0; }
-        virtual int getMax() { return *(int*)0; }
+        // Neutral defaults: only MidiControllable<t> provides real values;
+        // MidiControllableDoOnce (push buttons) never calls these.
+        // Was *(int*)0 / *(QString*)NULL: undefined behaviour.
+        virtual int getValue() { return 0; }
+        virtual int getMin() { return 0; }
+        virtual int getMax() { return 0; }
 
         virtual bool setMidiValueRT(int ) = 0;
         virtual int getMidiValue() = 0;
@@ -49,9 +52,9 @@ class MidiControllableBase {
         virtual void setValRT(int ) {};
         virtual void setVal(int , MidiGUIcomponent *) {};
 
-        virtual const QString &minString() { return *(QString*)NULL;}
-        virtual const QString &maxString() { return *(QString*)NULL;}
-        virtual const QString &valString() { return *(QString*)NULL;}
+        virtual const QString &minString() { temp.clear(); return temp; }
+        virtual const QString &maxString() { temp.clear(); return temp; }
+        virtual const QString &valString() { temp.clear(); return temp; }
 
         void connectTo(MCed *mcw) {
             mcws.append(mcw);

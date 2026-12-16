@@ -11,9 +11,9 @@ Status: open / fixed (commit) / wontfix.
 
 | ID | Rank | Location | Description | Source | Status |
 |----|------|----------|-------------|--------|--------|
-| F1 | L/UB | src/m_seq.cpp:66 | `note_len` read uninitialized: combo `setCurrentIndex(garbage)` shows empty, gate length `4 - note_len` random | review (analyzer area) | fixed (init 0) |
-| F2 | C | src/midicontrollable.h:37-39 | `getValue/getMin/getMax` return `*(int*)0` — UB, clang may delete instead of trap | clang, analyzer | open |
-| F3 | C | src/midicontrollable.h:52-54 | `minString/maxString/valString` return `*(QString*)NULL` — null reference UB | clang, analyzer | open |
+| F1 | L/UB | src/m_seq.cpp:66 | `note_len` read uninitialized: combo `setCurrentIndex(garbage)` shows empty, gate length `4 - note_len` random | review (analyzer area) | fixed a7bba16 |
+| F2 | C | src/midicontrollable.h:37-39 | `getValue/getMin/getMax` return `*(int*)0` — UB, clang may delete instead of trap | clang, analyzer | fixed (return 0) |
+| F3 | C | src/midicontrollable.h:52-54 | `minString/maxString/valString` return `*(QString*)NULL` — null reference UB | clang, analyzer | fixed (empty string) |
 | F4 | C | src/modularsynth.cpp:1725 | seq length `subID1` from patch file not bounds-checked; >32 overflows `pitchTab[4]` (stack) and `pitch/gate/velocity[32]` in M_seq | review | open |
 | F5 | C | src/modularsynth.cpp (77×) | `tokens[N]` on patch-file lines with almost no `count()` check; malformed/truncated patch → out-of-range crash | review | open |
 | F6 | L | src/intmidislider.cpp:7 | `componentType = componentType;` self-assign; member `componentType` never set | clang -Wself-assign | open |

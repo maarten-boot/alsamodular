@@ -11,3 +11,4 @@
 - Findings.md written: 13 confirmed bugs (F1-F13), 5 build (B1-B5), cleanup M1-M12, FP1-FP4.
 - User: fix m_seq note_len first → F1 fixed (note_len = 0). Found B2 (lupdate rule) while rebuilding; build `make ams` only.
 - User: note all bugs in findings.
+- F2/F3 fixed: placeholders return 0 / empty temp (DoOnce lacks overrides so pure virtual not possible). CLAUDE.md now: max -j2.
