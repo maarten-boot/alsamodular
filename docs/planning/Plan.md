@@ -18,15 +18,13 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 12. [done] Crosscheck #1 + Handover.md
 
 ## Next steps
-- F6 intmidislider self-assign, F7 textedit fallthrough, F8 colour-file port font → one "logic" commit each or one batch
-- F9 dead jack_set_session_callback check, F10 pthread_mutex_init check, F11 scopescreen ctor dead code
+- Done: F6–F11 (078e435, 6ef3b5f, b6245ef), B1/B2 (21384e1)
+- Manual GUI checks pending: T15 (F1), T18 (F7), T19 (F8), T22 (F11)
 - F12 / F13 verify intent before changing
-- B1/B2 Makefile.am translations rules (out-of-tree dir, lupdate on every edit) — needs user OK (S9 build system)
-- Optional step 8: ASan/UBSan build, load all demos + testdata headless
+- Optional: ASan/UBSan build, load all demos + testdata headless
 - Then M-items only if user wants cleanup
 
 ## Open questions
-- Qt6 port: in scope later? (B4; 3 files use QRegExp etc.)
-- Build-system cleanup (B1–B4, stale -march flags, deprecated JACK session API): in scope?
-- F11 scopescreen: intended defaults for mode/edge/trigger/zoom — ctor args or the body values?
+- Qt6 port: later (user, 2026-12-16). B4; 3 files use QRegExp etc.
+- B3 (stale -march flags, -ffast-math default), deprecated JACK session API: in scope?
 - Translations/demos: out of scope (assumed)
