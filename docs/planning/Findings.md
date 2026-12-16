@@ -17,12 +17,12 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 | F3 | C | src/midicontrollable.h:52-54 | `minString/maxString/valString` return `*(QString*)NULL` — null reference UB | clang, analyzer | fixed e5ecfe9 |
 | F4 | C | src/modularsynth.cpp:1725 | seq length `subID1` from patch file not bounds-checked; >32 overflows `pitchTab[4]` (stack) and `pitch/gate/velocity[32]` in M_seq | review | fixed 9fdb07f (verified T9) |
 | F5 | C | src/modularsynth.cpp (77×) | `tokens[N]` on patch-file lines with almost no `count()` check; malformed/truncated patch → out-of-range crash | review | fixed 9fdb07f (verified T10, T13) |
-| F6 | L | src/intmidislider.cpp:7 | `componentType = componentType;` self-assign; member `componentType` never set | clang -Wself-assign | open |
-| F7 | L | src/textedit.cpp:56,72 | missing `break` after `ev->accept()`; falls into `default: ev->ignore()` | gcc -Wimplicit-fallthrough | open |
-| F8 | L | src/modularsynth.cpp:1534 | color file load: `ColorPortFont` stored into `colorModuleFont`; then `colorPortFont = colorModuleFont` → module font overwritten by port font | clang-tidy branch-clone | open |
+| F6 | L | src/intmidislider.cpp:7 | `componentType = componentType;` self-assign; member `componentType` never set | clang -Wself-assign | fixed |
+| F7 | L | src/textedit.cpp:56,72 | missing `break` after `ev->accept()`; falls into `default: ev->ignore()` | gcc -Wimplicit-fallthrough | fixed |
+| F8 | L | src/modularsynth.cpp:1534 | color file load: `ColorPortFont` stored into `colorModuleFont`; then `colorPortFont = colorModuleFont` → module font overwritten by port font | clang-tidy branch-clone | fixed |
 | F9 | L | src/synthdata.cpp:572 | `if (jack_set_session_callback)` always true (no weak symbol) — dead check; JACK session API deprecated | gcc -Waddress, clang | open |
 | F10 | L | src/synthdata.cpp:60 | `pthread_mutex_init(...) < 0` never true (returns errno > 0); init failure not detected | clang-tidy posix-return | open |
-| F11 | L | src/scopescreen.cpp:32-39 | ctor body assigns to shadowing *parameters*, not fields → dead code; intended defaults unclear | clang -Wshadow-field-in-constructor-modified | open |
+| F11 | L | src/scopescreen.cpp:32-39 | ctor body assigns via reference params (same objects as ref fields) → resets M_scope values; overrides M_scope `triggerMode = 1` with CONTINUOUS (0). Which default is intended? | clang -Wshadow-field-in-constructor-modified | open |
 | F12 | L | src/m_quantizer.cpp:215 | `qsig[l1] / 12` integer division in float expr — check intent (likely intentional octave floor; negative values round toward 0) | clang-tidy | open (verify) |
 | F13 | L | src/synthdata.cpp:104 | float loop counter `f += 1.0/EXP2_BUF_LEN`; rounding may give wrong iteration count → `exit(-1)` guarded | clang-tidy cert-flp30 | open |
 | F14 | C | src/modularsynth.cpp FSlider | optional midisign: `count() > 6` then reads `tokens[7]` → one past end on 7-field lines | review (F5 work) | fixed 9fdb07f |

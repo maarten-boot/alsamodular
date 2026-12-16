@@ -4,7 +4,7 @@
 IntMidiSlider::IntMidiSlider(GUIcomponentType componentType, MidiControllableBase &mcAble, Qt::Orientation orientation)
   : MidiSliderBase(mcAble, orientation)
 {
-  componentType = componentType;
+  this->componentType = componentType;
 
   int ps = 0;
   if (mcAble.getMax() % 12 == 0)

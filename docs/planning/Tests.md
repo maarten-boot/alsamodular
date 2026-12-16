@@ -21,3 +21,8 @@ T11 (F17). `testdata/case-c3.ams` (`Program 999 1`): old abort (134); fixed → 
 T12 (F15). `testdata/case-c4.ams` (#PARA# without #ARAP#): old hangs (killed 137); fixed → rc 124, GUI up.
 T13 (F5–F21). `testdata/malformed-patch.ams`: every bad line gives a warning, no crash.
 T14 (regression). `demos/JungleBird.ams` loads as before (stops at LADSPA-missing dialog when cmt plugin absent).
+
+## Logic fixes (S11; F6–F8)
+T17 (F6). intmidislider.cpp: no -Wself-assign in clang build; IntMidiSlider::componentType = ctor arg. PASS (build)
+T18 (F7). textedit.cpp: no -Wimplicit-fallthrough in gcc build. Manual: middle-drag resize of text edit still works, event accepted. TODO manual GUI check
+T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → both colours kept. Load old file without ColorPortFont → port font = module font. TODO manual GUI check (file dialog)

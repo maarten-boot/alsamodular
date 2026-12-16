@@ -14,3 +14,4 @@
 - F2/F3 fixed: placeholders return 0 / empty temp (DoOnce lacks overrides so pure virtual not possible). CLAUDE.md now: max -j2.
 - Patch-file input fixed (F4, F5) plus new F14–F21 found in loader. Verified old binary crash/hang vs fixed. Test patches in docs/planning/testdata.
 - User: crosscheck + handover. Crosscheck: clean clang rebuild 515→499 warnings, no new. Docs updated (commit ids, S10/S11, test status, plan status). Handover.md written.
+- After /clear: continued from Handover. Fixed F6 (self-assign), F7 (missing break), F8 (port font colour stored in module font; default copy only when file lacks ColorPortFont). gcc+clang build OK. F11 re-analysed: params are references → ctor resets M_scope values (triggerMode 1→0); intent question for user.

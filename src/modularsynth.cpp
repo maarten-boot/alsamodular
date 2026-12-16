@@ -1517,6 +1517,7 @@ void ModularSynth::loadColors() {
         /*remember last used directory for color files*/
         setColorPath(config_fn.left(config_fn.lastIndexOf('/')));
 
+        bool portFontSet = false;
         while (Fscanf(f, "%s", sc) != EOF) {
             qs = QString(sc);
             if (qs.contains(CF_BACKGROUNDCOLOR, Qt::CaseInsensitive)) {
@@ -1532,7 +1533,8 @@ void ModularSynth::loadColors() {
                 setColor(f, synthdata->colorModuleFont);
             }
             else if (qs.contains(CF_PORTFONTCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorModuleFont);
+                setColor(f, synthdata->colorPortFont);
+                portFontSet = true;
             }
             else if (qs.contains(CF_JACKCOLOR, Qt::CaseInsensitive)) {
                 setColor(f, synthdata->colorJack);
@@ -1543,8 +1545,9 @@ void ModularSynth::loadColors() {
         }
         fclose(f);
 
-        /*some defaults*/
-        synthdata->colorPortFont = synthdata->colorModuleFont;
+        /*old color files lack ColorPortFont: default to module font*/
+        if (!portFontSet)
+            synthdata->colorPortFont = synthdata->colorModuleFont;
         refreshColors();
     }
 }
