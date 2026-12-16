@@ -29,6 +29,11 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 | F14 | C | src/modularsynth.cpp FSlider | optional midisign: `count() > 6` then reads `tokens[7]` → one past end on 7-field lines | review (F5 work) | fixed 9fdb07f |
 | F15 | C | src/modularsynth.cpp `#PARA#` | comment without closing `#ARAP#` → `readLine()` at EOF forever: infinite loop, app hangs | review, verified hang | fixed 9fdb07f |
 | F16 | L | src/modularsynth.cpp MIDI tags | `qs.contains("MIDI")` matched any line, e.g. `Parameter "MIDI Vol" ...` parsed as MIDI controller | review | fixed 9fdb07f |
+| F22 | H | src/modularsynth.cpp:154 ~ModularSynth | quit: SynthData is QObject child created before modules → deleted first by deleteChildren; module dtors (Module, M_pcmout, M_vcdelay, M_analogmemory) then read freed `synthdata` → heap-use-after-free | ASan (19/107 patches at quit) | open |
+| F23 | M | src/m_v8sequencer.cpp:471 | `m_step[1l][l2]` typo (`1l` = long 1) for `m_step[l1][l2]`: gate out uses voice 1 for all voices; poly=1 → heap-buffer-overflow read in JACK thread | ASan (v8_seq_demo_1..3) | open |
+| F24 | M | src/m_vocoder.cpp:338,364,375 | `[fftsize - l2]` with l2=0 / `[fftsize - lclfrq]` with lclfrq=0 → read/write one past end of FFT buffer (RT thread) | ASan (vocoder_1) | open |
+| F25 | M | src/m_vocoder.cpp:178-182,305,346 | FFT buffers are std::vector with `reserve()` not `resize()` → size 0, every `operator[]` is UB; `modinbackward = modoutforward` copies empty vectors = no-op (comment says copy intended) | review (from F24) | open |
+| F26 | M | src/function.cpp:87 / m_function.cpp:108 | `Function::updateFunction()` body fully commented out → `f` (float_function) never filled; M_function::generateCycle uses uninitialised `f`, index `i` walks below 0 → Function module output undefined | UBSan (example_function) | open (needs design) |
 | F17 | C | src/modularsynth.cpp Program | program index from file indexes `presetList[MAX_PRESETS]` unchecked (999 / -1 → abort) | review, verified abort | fixed 9fdb07f |
 | F18 | C | src/modularsynth.cpp Frame | frame tab number → `GuiWidget::setTab` → `tabList.at()` unchecked | review | fixed 9fdb07f |
 | F19 | C | src/modularsynth.cpp Function/Point | point count (array dim, divisor `pointCount-1`) and function/point indices unchecked | review | fixed 9fdb07f |

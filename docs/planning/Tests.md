@@ -28,6 +28,13 @@ T18 (F7). textedit.cpp: no -Wimplicit-fallthrough in gcc build. Manual: middle-d
 T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → both colours kept. Load old file without ColorPortFont → port font = module font. TODO manual GUI check (file dialog)
 T20 (F9). synthdata.cpp: no -Waddress for jack_set_session_callback; headless run rc 124 (PipeWire returns -95 for session API, as before). PASS
 T21 (F10). synthdata.cpp: pthread_mutex_init checked with `!= 0`; build OK, headless run rc 124. PASS
+
+## Sanitizers (S11; F22–F26)
+T27. ASan+UBSan clang build (`-O1 -g -fsanitize=address,undefined -fno-sanitize=vptr`), headless run of no-patch + 5 testdata + 101 demos, 8 s each. Result 2961de3: 24 runs with reports → F22 (19), F23 (3), F24 (1), F26 (1). FAIL (open)
+T28 (F22). Quit with a patch loaded (SIGTERM → clean quit) under ASan → no use-after-free in module dtors. TODO
+T29 (F23). v8_seq_demo_1..3 under ASan → no heap-buffer-overflow in M_v8sequencer::generateCycle. TODO
+T30 (F24/F25). vocoder_1 under ASan → no heap-buffer-overflow in M_vocoder::generateCycle. TODO
+T31 (F26). example_function under UBSan → no out-of-bounds index in M_function::generateCycle; Function module output follows drawn points. TODO
 T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix); ScopeScreen ctor no longer writes M_scope refs; no -Wshadow-field-in-constructor-modified. Build PASS; GUI TODO manual check
 T26 (F13). exp2_data int-index loop: standalone compare vs old loop, g++/clang++ -O2 → identical; g++ -O2 -ffast-math → old 3064 entries 1 ulp off, new matches exact reference. gcc+clang build OK, headless run rc 124. PASS
 
