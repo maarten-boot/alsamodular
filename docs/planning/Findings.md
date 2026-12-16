@@ -38,8 +38,8 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 
 | ID | Rank | Location | Description | Status |
 |----|------|----------|-------------|--------|
-| B1 | B | src/Makefile.am | out-of-tree build: `translations/` dir not created → lrelease fails | open |
-| B2 | B | src/Makefile.am `$(translations)` rule | `.ts` depend on all sources; any source edit runs `lupdate` → rewrites tracked `.ts` in-tree, fails out-of-tree (relative paths) | open |
+| B1 | B | src/Makefile.am | out-of-tree build: `translations/` dir not created → lrelease fails | fixed |
+| B2 | B | src/Makefile.am `$(translations)` rule | `.ts` depend on all sources; any source edit runs `lupdate` → rewrites tracked `.ts` in-tree, fails out-of-tree (relative paths) | fixed |
 | B3 | B | configure.ac | stale `-march=i486/pentium/pentium4` options; `-ffast-math` default | open |
 | B4 | B | configure.ac | Qt5 only (Qt4 option dead); no Qt6 path | open |
 | B5 | M | — | `<ccomplex>` deprecated in C++17 (included via headers) | open |

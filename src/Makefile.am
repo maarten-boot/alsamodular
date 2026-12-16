@@ -278,11 +278,16 @@ SUFFIXES = _moc.cpp
 .h_moc.cpp:
 	$(MOC) $< -o $@
 
-# rule for translation file updates
-$(translations): $(ams_SOURCES)
-	$(LUPDATE) -verbose $(ams_SOURCES) -ts $@
+# maintainer target: refresh the .ts files from the sources.
+# Not part of the normal build: .ts files are sources, kept in git.
+update-translations:
+	cd $(srcdir) && $(LUPDATE) -verbose $(ams_SOURCES) -ts $(translations)
+
+.PHONY: update-translations
 
 # rule to generate binary translation files
+# (create translations/ first: it does not exist in an out-of-tree build)
 .ts.qm:
+	@$(MKDIR_P) $(@D)
 	$(LRELEASE) -verbose $< -qm $@
 

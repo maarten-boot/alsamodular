@@ -29,3 +29,8 @@ T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → b
 T20 (F9). synthdata.cpp: no -Waddress for jack_set_session_callback; headless run rc 124 (PipeWire returns -95 for session API, as before). PASS
 T21 (F10). synthdata.cpp: pthread_mutex_init checked with `!= 0`; build OK, headless run rc 124. PASS
 T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix); ScopeScreen ctor no longer writes M_scope refs; no -Wshadow-field-in-constructor-modified. Build PASS; GUI TODO manual check
+
+## Build system (S1; B1, B2)
+T23 (B1). Fresh out-of-tree: `autoreconf -i`, `configure`, plain `make -j2` without manual `mkdir src/translations` → rc 0, `.qm` built. PASS
+T24 (B2). After `touch src/textedit.cpp`, plain `make -j2` → rc 0, no lupdate run, tracked `.ts` unchanged. PASS
+T25 (B2). `make -C src update-translations` (out-of-tree) → rc 0, lupdate updates srcdir `.ts`. PASS (changes reverted)
