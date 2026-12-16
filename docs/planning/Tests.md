@@ -29,6 +29,7 @@ T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → b
 T20 (F9). synthdata.cpp: no -Waddress for jack_set_session_callback; headless run rc 124 (PipeWire returns -95 for session API, as before). PASS
 T21 (F10). synthdata.cpp: pthread_mutex_init checked with `!= 0`; build OK, headless run rc 124. PASS
 T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix); ScopeScreen ctor no longer writes M_scope refs; no -Wshadow-field-in-constructor-modified. Build PASS; GUI TODO manual check
+T26 (F13). exp2_data int-index loop: standalone compare vs old loop, g++/clang++ -O2 → identical; g++ -O2 -ffast-math → old 3064 entries 1 ulp off, new matches exact reference. gcc+clang build OK, headless run rc 124. PASS
 
 ## Build system (S1; B1, B2)
 T23 (B1). Fresh out-of-tree: `autoreconf -i`, `configure`, plain `make -j2` without manual `mkdir src/translations` → rc 0, `.qm` built. PASS

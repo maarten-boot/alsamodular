@@ -19,3 +19,4 @@
 - User: F11 keep continuous; fix B1/B2; Qt6 later. F11 fixed (M_scope sets TRIGGERMODE_CONTINUOUS, ctor reassignments removed). Explained B1/B2.
 - B1 fixed (MKDIR_P in .ts.qm rule), B2 fixed (no .ts→sources dep; new `make update-translations` maintainer target). Fresh out-of-tree build with plain make OK, touch+make no lupdate.
 - Crosscheck #2: clean gcc/clang rebuilds, warnings diffed vs baseline → removals only (clang 511→489, gcc 17→13). Analyzer on changed files: only pre-existing M7 dead stores. Spec/Plan/Tests/Findings updated, Handover rewritten.
+- After /clear #2: branch fully pushed. F12 analysed: +100 V offset → octave floor intended; user: close, no change. F13: user: rewrite → int index (c826b0f), verified identical (better under -ffast-math). Builds OK, headless rc 124.
