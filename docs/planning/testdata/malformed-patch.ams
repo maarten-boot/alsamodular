@@ -1,0 +1,25 @@
+Module 12 1 10 10 1000 0
+Module 8 2 10 10 999 0
+Module 36 3 10 10 99 0
+Module 12 4 10 10 16 0
+Module 1
+Module
+Comment 1
+Port 1
+ColorP 1 2 3
+FSlider 4 0 5 0 0 100
+ISlider 4
+ComboBox 4
+CheckBox 4
+Function 4 0 0 0
+Point 4 0 9 99 1 1
+FSMIDI 4
+Parameter "MIDI Vol" 4 0
+Parameter "X" 4
+Tab "T1"
+Frame "F" 7
+Program 999 1
+Program -1 1
+Program
+#PARA# 1 0 0
+unterminated comment text
