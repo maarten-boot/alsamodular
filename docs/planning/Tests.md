@@ -1,15 +1,15 @@
 # Tests
 
-Status column: PASS / FAIL / TODO (as of crosscheck 2026-12-16, HEAD 9fdb07f).
+Status column: PASS / FAIL / TODO (as of crosscheck #2 2026-12-16, HEAD 21384e1).
 
-T1 (S1). Out-of-tree: `configure CXX=g++`, `mkdir src/translations` (B1), `make -j2 -C src ams` (B2) → exit 0, `src/ams` exists. PASS
+T1 (S1). Out-of-tree: `autoreconf -i`, `configure CXX=g++`, plain `make -j2` → exit 0, `src/ams` exists (since 21384e1 no B1/B2 workaround needed; see T23). PASS
 T2 (S2). Same with `CXX=clang++ CC=clang` → exit 0. PASS
 T3 (S3). Build logs in scratchpad (`b-gcc/build.log`, `b-clang/build.log`); counts in Findings.md. PASS
 T4 (S4). `analyze-build --cdb compile_commands.json -o scan-report` completes; count in Findings.md (13). PASS
 T5 (S5). `run-clang-tidy-21 -p <build>` completes; count in Findings.md (134). PASS
 T6 (S6). Findings.md lists every finding with location, rank, source, status. PASS
 T7 (S7). Each fix commit = one category (a7bba16 uninit, e5ecfe9 UB placeholders, 9fdb07f patch input). PASS
-T8 (S8). Clean clang rebuild after fixes: 499 unique warnings vs 515 baseline, diff shows removals only. PASS (gcc: incremental only, no new warnings in changed files)
+T8 (S8). Clean rebuild after fixes, warnings diffed vs baseline build.log (file+message, line numbers stripped): clang 511→489, gcc 17→13, removals only. PASS (crosscheck #2)
 T15 (S11/F1). m_seq: combo shows "1" on new SEQ module (note_len = 0). TODO manual GUI check
 T16 (S11/F2,F3). `clang++ --analyze` on midicombobox.cpp, midisliderbase.cpp, midicontrollable.cpp → no warnings. PASS
 
