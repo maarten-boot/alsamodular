@@ -1,29 +1,32 @@
 # AMS (AlsaModularSynth 2.2.1) — coding-error hunt plan
 
-## Findings so far
-- C++/Qt app, autotools, ~85 .cpp / 20k lines in `src/`, 481 commits, tree clean on `master`
-- Existing `configure` run failed: needs Qt5 dev (only Qt6 installed)
-- Missing dev headers too: fftw3, zita-alsa-pcmi (or clalsadrv), ladspa.h
-- Available: g++, clang/clang++, clang-tidy-21, scan-build-21, run-clang-tidy; no cppcheck, no bear
-- 3 files use Qt5-only APIs (QRegExp etc.) → Qt6 port would need code changes
-- Compiler flags today: only `-Wall`, plus legacy `-march=i486/pentium` options in configure.ac
-- 94G free on /tmp
+Branch: `analysis/static-check` (dev branch on github.com/maarten-boot/alsamodular; user pushes, Claude read-only).
+Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Handover.md`.
 
-## Steps
-1. Setup: branch `analysis/static-check`, create `docs/planning/` (Plan, Spec, Tests, Conversation log)
-2. Deps: you install Qt5 + fftw3 + zita-alsa-pcmi + ladspa dev packages (I give apt line) — decision: Qt5 now, Qt6 port later?
-3. Baseline build with g++ out-of-tree (scratchpad), `-Wall -Wextra`; capture warnings
-4. Second build with clang++ same flags + `-Weverything` subset (shadow, conversion, sign-compare, unused)
-5. Generate `compile_commands.json` (via `intercept-build`/scan-build-py, bear absent)
-6. Run `scan-build-21` (clang static analyzer): null deref, leaks, uninit, dead stores
-7. Run `clang-tidy` checks: bugprone-*, clang-analyzer-*, cert-*, performance-*, selected modernize/readability
-8. Optional: ASan/UBSan build + run app with demos (needs audio/JACK; maybe headless smoke only)
-9. Triage: merge all reports, dedupe, rank (crash/UB > logic > leaks > style), write report in docs
-10. Review report with you; pick fix batches
-11. Fix in small commits per category; rebuild both compilers to verify no new warnings
-12. Crosscheck Spec/Plan/code, write Handover.md
+## Status (crosscheck 2026-12-16)
+1. [done] Branch + docs/planning
+2. [done] Deps installed system-wide by user (Qt5, fftw3, zita-alsa-pcmi, ladspa-sdk). Qt5 for now.
+3. [done] g++ out-of-tree build `-Wall -Wextra` (needs B1 workaround)
+4. [done] clang++ build with extra warnings
+5. [done] compile_commands.json via `intercept-build` (llvm-21)
+6. [done] clang static analyzer via `analyze-build` (scan-build equivalent, no -j)
+7. [done] clang-tidy (bugprone, clang-analyzer, cert, performance)
+8. [not done] ASan/UBSan build — headless run proven possible (offscreen + pw-jack), so now feasible
+9. [done] Triage → Findings.md (F1–F21, B1–B5, M1–M12, FP1–FP4)
+10. [ongoing] Review with user, pick batches
+11. [ongoing] Fixes: F1 (a7bba16), F2/F3 (e5ecfe9), F4/F5/F14–F21 (9fdb07f)
+12. [done] Crosscheck #1 + Handover.md
+
+## Next steps
+- F6 intmidislider self-assign, F7 textedit fallthrough, F8 colour-file port font → one "logic" commit each or one batch
+- F9 dead jack_set_session_callback check, F10 pthread_mutex_init check, F11 scopescreen ctor dead code
+- F12 / F13 verify intent before changing
+- B1/B2 Makefile.am translations rules (out-of-tree dir, lupdate on every edit) — needs user OK (S9 build system)
+- Optional step 8: ASan/UBSan build, load all demos + testdata headless
+- Then M-items only if user wants cleanup
 
 ## Open questions
-- Install deps system-wide OK, or prefer container?
-- Scope: bugs only, or also Qt6 port / build-system cleanup (stale -march flags, deprecated jack_client_new)?
-- Translations/demos out of scope?
+- Qt6 port: in scope later? (B4; 3 files use QRegExp etc.)
+- Build-system cleanup (B1–B4, stale -march flags, deprecated JACK session API): in scope?
+- F11 scopescreen: intended defaults for mode/edge/trigger/zoom — ctor args or the body values?
+- Translations/demos: out of scope (assumed)

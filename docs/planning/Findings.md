@@ -2,20 +2,21 @@
 
 Tools: g++ 15 (`-Wall -Wextra`), clang++ 21 (`-Wall -Wextra -Wshadow -Wconversion -Wnull-dereference ...`),
 clang static analyzer (analyze-build), clang-tidy 21 (bugprone, clang-analyzer, cert, performance).
-Raw counts: gcc 18 unique warnings, clang 515 unique (mostly float/int conversion), analyzer 13, clang-tidy 134.
+Raw counts (baseline): gcc 18 unique warnings, clang 515 unique (mostly float/int conversion), analyzer 13, clang-tidy 134.
+After fixes (clean clang rebuild, 9fdb07f): 499 unique warnings, no new ones — only the midicontrollable.h null-dereference warnings are gone.
 
 Rank: **C** = crash/UB, **L** = logic bug, **B** = build system, **M** = minor/cleanup, **FP** = false positive.
-Status: open / fixed (commit) / wontfix.
+Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a (master); modularsynth.cpp lines shifted by 9fdb07f.
 
 ## Confirmed bugs
 
 | ID | Rank | Location | Description | Source | Status |
 |----|------|----------|-------------|--------|--------|
 | F1 | L/UB | src/m_seq.cpp:66 | `note_len` read uninitialized: combo `setCurrentIndex(garbage)` shows empty, gate length `4 - note_len` random | review (analyzer area) | fixed a7bba16 |
-| F2 | C | src/midicontrollable.h:37-39 | `getValue/getMin/getMax` return `*(int*)0` — UB, clang may delete instead of trap | clang, analyzer | fixed (return 0) |
-| F3 | C | src/midicontrollable.h:52-54 | `minString/maxString/valString` return `*(QString*)NULL` — null reference UB | clang, analyzer | fixed (empty string) |
-| F4 | C | src/modularsynth.cpp:1725 | seq length `subID1` from patch file not bounds-checked; >32 overflows `pitchTab[4]` (stack) and `pitch/gate/velocity[32]` in M_seq | review | fixed (range check, verified) |
-| F5 | C | src/modularsynth.cpp (77×) | `tokens[N]` on patch-file lines with almost no `count()` check; malformed/truncated patch → out-of-range crash | review | fixed (field-count check, verified) |
+| F2 | C | src/midicontrollable.h:37-39 | `getValue/getMin/getMax` return `*(int*)0` — UB, clang may delete instead of trap | clang, analyzer | fixed e5ecfe9 |
+| F3 | C | src/midicontrollable.h:52-54 | `minString/maxString/valString` return `*(QString*)NULL` — null reference UB | clang, analyzer | fixed e5ecfe9 |
+| F4 | C | src/modularsynth.cpp:1725 | seq length `subID1` from patch file not bounds-checked; >32 overflows `pitchTab[4]` (stack) and `pitch/gate/velocity[32]` in M_seq | review | fixed 9fdb07f (verified T9) |
+| F5 | C | src/modularsynth.cpp (77×) | `tokens[N]` on patch-file lines with almost no `count()` check; malformed/truncated patch → out-of-range crash | review | fixed 9fdb07f (verified T10, T13) |
 | F6 | L | src/intmidislider.cpp:7 | `componentType = componentType;` self-assign; member `componentType` never set | clang -Wself-assign | open |
 | F7 | L | src/textedit.cpp:56,72 | missing `break` after `ev->accept()`; falls into `default: ev->ignore()` | gcc -Wimplicit-fallthrough | open |
 | F8 | L | src/modularsynth.cpp:1534 | color file load: `ColorPortFont` stored into `colorModuleFont`; then `colorPortFont = colorModuleFont` → module font overwritten by port font | clang-tidy branch-clone | open |
@@ -24,14 +25,14 @@ Status: open / fixed (commit) / wontfix.
 | F11 | L | src/scopescreen.cpp:32-39 | ctor body assigns to shadowing *parameters*, not fields → dead code; intended defaults unclear | clang -Wshadow-field-in-constructor-modified | open |
 | F12 | L | src/m_quantizer.cpp:215 | `qsig[l1] / 12` integer division in float expr — check intent (likely intentional octave floor; negative values round toward 0) | clang-tidy | open (verify) |
 | F13 | L | src/synthdata.cpp:104 | float loop counter `f += 1.0/EXP2_BUF_LEN`; rounding may give wrong iteration count → `exit(-1)` guarded | clang-tidy cert-flp30 | open |
-| F14 | C | src/modularsynth.cpp FSlider | optional midisign: `count() > 6` then reads `tokens[7]` → one past end on 7-field lines | review (F5 work) | fixed |
-| F15 | C | src/modularsynth.cpp `#PARA#` | comment without closing `#ARAP#` → `readLine()` at EOF forever: infinite loop, app hangs | review, verified hang | fixed |
-| F16 | L | src/modularsynth.cpp MIDI tags | `qs.contains("MIDI")` matched any line, e.g. `Parameter "MIDI Vol" ...` parsed as MIDI controller | review | fixed (tag match) |
-| F17 | C | src/modularsynth.cpp Program | program index from file indexes `presetList[MAX_PRESETS]` unchecked (999 / -1 → abort) | review, verified abort | fixed |
-| F18 | C | src/modularsynth.cpp Frame | frame tab number → `GuiWidget::setTab` → `tabList.at()` unchecked | review | fixed |
-| F19 | C | src/modularsynth.cpp Function/Point | point count (array dim, divisor `pointCount-1`) and function/point indices unchecked | review | fixed |
-| F20 | C | src/modularsynth.cpp Module | ad/mix/stereomix/function/vcorgan/dynamicwaves counts from file overflow fixed arrays (same as F4) | review | fixed |
-| F21 | C | src/modularsynth.cpp Parameter | `tokens.isEmpty()` never true after split; `tokens[1]` read with 1 field | review | fixed |
+| F14 | C | src/modularsynth.cpp FSlider | optional midisign: `count() > 6` then reads `tokens[7]` → one past end on 7-field lines | review (F5 work) | fixed 9fdb07f |
+| F15 | C | src/modularsynth.cpp `#PARA#` | comment without closing `#ARAP#` → `readLine()` at EOF forever: infinite loop, app hangs | review, verified hang | fixed 9fdb07f |
+| F16 | L | src/modularsynth.cpp MIDI tags | `qs.contains("MIDI")` matched any line, e.g. `Parameter "MIDI Vol" ...` parsed as MIDI controller | review | fixed 9fdb07f |
+| F17 | C | src/modularsynth.cpp Program | program index from file indexes `presetList[MAX_PRESETS]` unchecked (999 / -1 → abort) | review, verified abort | fixed 9fdb07f |
+| F18 | C | src/modularsynth.cpp Frame | frame tab number → `GuiWidget::setTab` → `tabList.at()` unchecked | review | fixed 9fdb07f |
+| F19 | C | src/modularsynth.cpp Function/Point | point count (array dim, divisor `pointCount-1`) and function/point indices unchecked | review | fixed 9fdb07f |
+| F20 | C | src/modularsynth.cpp Module | ad/mix/stereomix/function/vcorgan/dynamicwaves counts from file overflow fixed arrays (same as F4) | review | fixed 9fdb07f |
+| F21 | C | src/modularsynth.cpp Parameter | `tokens.isEmpty()` never true after split; `tokens[1]` read with 1 field | review | fixed 9fdb07f |
 
 ## Build system
 

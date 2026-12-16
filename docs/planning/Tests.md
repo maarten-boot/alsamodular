@@ -1,15 +1,19 @@
 # Tests
 
-T1 (S1). `./configure CXX=g++ && make` in out-of-tree build dir → exit 0, binary `src/ams` exists.
-T2 (S2). `./configure CXX=clang++ && make` → exit 0.
-T3 (S3). Warning logs `build-gcc.log`, `build-clang.log` exist; counts recorded in Findings.md.
-T4 (S4). `scan-build-21 make` completes; HTML report dir present; bug count recorded.
-T5 (S5). `run-clang-tidy -p <build>` completes; output saved; count per check recorded.
-T6 (S6). Findings.md lists every analyzer finding with file:line, rank, verdict.
-T7 (S7). Each fix commit touches one category; app starts (`ams --help` / headless smoke).
-T8 (S8). Rebuild with both compilers; warning count ≤ baseline, no new warning IDs.
+Status column: PASS / FAIL / TODO (as of crosscheck 2026-12-16, HEAD 9fdb07f).
 
-## Patch-file input (F4, F5, F14–F21)
+T1 (S1). Out-of-tree: `configure CXX=g++`, `mkdir src/translations` (B1), `make -j2 -C src ams` (B2) → exit 0, `src/ams` exists. PASS
+T2 (S2). Same with `CXX=clang++ CC=clang` → exit 0. PASS
+T3 (S3). Build logs in scratchpad (`b-gcc/build.log`, `b-clang/build.log`); counts in Findings.md. PASS
+T4 (S4). `analyze-build --cdb compile_commands.json -o scan-report` completes; count in Findings.md (13). PASS
+T5 (S5). `run-clang-tidy-21 -p <build>` completes; count in Findings.md (134). PASS
+T6 (S6). Findings.md lists every finding with location, rank, source, status. PASS
+T7 (S7). Each fix commit = one category (a7bba16 uninit, e5ecfe9 UB placeholders, 9fdb07f patch input). PASS
+T8 (S8). Clean clang rebuild after fixes: 499 unique warnings vs 515 baseline, diff shows removals only. PASS (gcc: incremental only, no new warnings in changed files)
+T15 (S11/F1). m_seq: combo shows "1" on new SEQ module (note_len = 0). TODO manual GUI check
+T16 (S11/F2,F3). `clang++ --analyze` on midicombobox.cpp, midisliderbase.cpp, midicontrollable.cpp → no warnings. PASS
+
+## Patch-file input (S10; F4, F5, F14–F21) — all PASS at 9fdb07f
 Run: `HOME=<tmp> QT_QPA_PLATFORM=offscreen timeout -k 2 6 pw-jack <build>/src/ams -J <patch>`; rc 124 = still running after timeout = OK.
 T9 (F4/F20). `testdata/case-c1.ams` (seq length 1000): old segfault (139); fixed → warning "sequencer length 1000 outside 1..32", rc 124.
 T10 (F5). `testdata/case-c2.ams` (`Module 1`): old Qt ASSERT abort (134); fixed → "expected 5 fields", rc 124.
