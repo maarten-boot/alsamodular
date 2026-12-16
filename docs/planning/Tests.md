@@ -26,3 +26,5 @@ T14 (regression). `demos/JungleBird.ams` loads as before (stops at LADSPA-missin
 T17 (F6). intmidislider.cpp: no -Wself-assign in clang build; IntMidiSlider::componentType = ctor arg. PASS (build)
 T18 (F7). textedit.cpp: no -Wimplicit-fallthrough in gcc build. Manual: middle-drag resize of text edit still works, event accepted. TODO manual GUI check
 T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → both colours kept. Load old file without ColorPortFont → port font = module font. TODO manual GUI check (file dialog)
+T20 (F9). synthdata.cpp: no -Waddress for jack_set_session_callback; headless run rc 124 (PipeWire returns -95 for session API, as before). PASS
+T21 (F10). synthdata.cpp: pthread_mutex_init checked with `!= 0`; build OK, headless run rc 124. PASS

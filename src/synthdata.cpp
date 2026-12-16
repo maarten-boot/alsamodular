@@ -57,7 +57,7 @@ SynthData::SynthData(QObject* parent, const ModularSynthOptions& mso)
   , framesGUIPinged(0)
 {
   setObjectName("SynthData");
-  if (pthread_mutex_init(&rtMutex, NULL) < 0) {
+  if (pthread_mutex_init(&rtMutex, NULL) != 0) {
     StdErr << __PRETTY_FUNCTION__ << ": pthread_mutex_init() failed" << QT_ENDL;
     exit(-1);
   }
@@ -568,10 +568,8 @@ int SynthData::initJack (int ncapt, int nplay)
 
 #ifdef JACK_SESSION
     /*register jack session callback*/
-    int result = 0;
-    if (jack_set_session_callback)
-        result = jack_set_session_callback(jack_handle,
-                jack_session_static_callback, (void *) this );
+    int result = jack_set_session_callback(jack_handle,
+            jack_session_static_callback, (void *) this );
     if (result != 0)
         qWarning("JACK session callback registration failed: %d", result);
     else
