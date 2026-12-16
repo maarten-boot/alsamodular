@@ -28,3 +28,4 @@ T18 (F7). textedit.cpp: no -Wimplicit-fallthrough in gcc build. Manual: middle-d
 T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → both colours kept. Load old file without ColorPortFont → port font = module font. TODO manual GUI check (file dialog)
 T20 (F9). synthdata.cpp: no -Waddress for jack_set_session_callback; headless run rc 124 (PipeWire returns -95 for session API, as before). PASS
 T21 (F10). synthdata.cpp: pthread_mutex_init checked with `!= 0`; build OK, headless run rc 124. PASS
+T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix); ScopeScreen ctor no longer writes M_scope refs; no -Wshadow-field-in-constructor-modified. Build PASS; GUI TODO manual check

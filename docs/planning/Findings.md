@@ -22,7 +22,7 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 | F8 | L | src/modularsynth.cpp:1534 | color file load: `ColorPortFont` stored into `colorModuleFont`; then `colorPortFont = colorModuleFont` → module font overwritten by port font | clang-tidy branch-clone | fixed |
 | F9 | L | src/synthdata.cpp:572 | `if (jack_set_session_callback)` always true (no weak symbol) — dead check; JACK session API deprecated | gcc -Waddress, clang | fixed |
 | F10 | L | src/synthdata.cpp:60 | `pthread_mutex_init(...) < 0` never true (returns errno > 0); init failure not detected | clang-tidy posix-return | fixed |
-| F11 | L | src/scopescreen.cpp:32-39 | ctor body assigns via reference params (same objects as ref fields) → resets M_scope values; overrides M_scope `triggerMode = 1` with CONTINUOUS (0). Which default is intended? | clang -Wshadow-field-in-constructor-modified | open |
+| F11 | L | src/scopescreen.cpp:32-39 | ctor body assigns via reference params (same objects as ref fields) → resets M_scope values; overrides M_scope `triggerMode = 1` with CONTINUOUS (0). User: keep continuous → default set once in M_scope, ctor no longer writes refs. | clang -Wshadow-field-in-constructor-modified | fixed |
 | F12 | L | src/m_quantizer.cpp:215 | `qsig[l1] / 12` integer division in float expr — check intent (likely intentional octave floor; negative values round toward 0) | clang-tidy | open (verify) |
 | F13 | L | src/synthdata.cpp:104 | float loop counter `f += 1.0/EXP2_BUF_LEN`; rounding may give wrong iteration count → `exit(-1)` guarded | clang-tidy cert-flp30 | open |
 | F14 | C | src/modularsynth.cpp FSlider | optional midisign: `count() > 6` then reads `tokens[7]` → one past end on 7-field lines | review (F5 work) | fixed 9fdb07f |

@@ -41,7 +41,7 @@ M_scope::M_scope(QWidget* parent, int id)
   configDialog->initTabWidget();
   mode = 0;
   edge = 0;
-  triggerMode = 1;
+  triggerMode = TRIGGERMODE_CONTINUOUS;
   triggerThrs = 0;
   zoom = 1;
   timeScale = 100;

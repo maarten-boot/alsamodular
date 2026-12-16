@@ -29,14 +29,9 @@ ScopeScreen::ScopeScreen(float &timeScale, int &mode, int &edge,
   scopebuf = (float *)malloc(SCOPE_BUFSIZE * sizeof(float));
   scopedata= (float *)malloc(SCOPE_BUFSIZE * sizeof(float));
   scopebufValidFrames = 0;
-  mode = MODE_NORMAL;
-  edge = EDGE_RISING;
-  triggerMode = TRIGGERMODE_CONTINUOUS;
-  triggerThrs = 0;
   triggered = false;
   ch1 = 0;
   ch2 = 1;
-  zoom = 1;
 
   readofs = 0;
   writeofs = 0;
