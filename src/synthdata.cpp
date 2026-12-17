@@ -2,6 +2,9 @@
 #include <sys/resource.h>
 #include <math.h>
 #include <pthread.h>
+#if defined(__x86_64__) || defined(__SSE__)
+#include <xmmintrin.h>
+#endif
 #include <QApplication>
 #include <qobject.h>
 #include <qstring.h>
@@ -435,6 +438,21 @@ int SynthData::closeAlsa ()
     return 0;
 }
 
+// B3: the build no longer uses -ffast-math, whose startup code set
+// flush-to-zero / denormals-are-zero for the whole process. Set them in each
+// audio thread instead: denormals in filter and reverb tails cost a lot of CPU.
+// MXCSR is per thread, so call this from the thread that runs the modules.
+static inline void setDenormalsToZero()
+{
+#if defined(__x86_64__) || defined(__SSE__)
+    unsigned int csr = _mm_getcsr() | 0x8000;   // FTZ
+#if defined(__x86_64__) || defined(__SSE3__)
+    csr |= 0x0040;                               // DAZ (not on SSE-only CPUs)
+#endif
+    _mm_setcsr(csr);
+#endif
+}
+
 void *SynthData::alsa_static_thr_main (void *arg)
 {
     return ((SynthData *) arg)->alsa_thr_main ();
@@ -447,6 +465,7 @@ void *SynthData::alsa_thr_main (void)
     M_pcmin     *C;
     M_pcmout    *P;
 
+    setDenormalsToZero();
     alsa_handle->pcm_start ();
 
     while (withAlsa)
@@ -676,6 +695,8 @@ int SynthData::jack_static_callback (jack_nframes_t nframes, void *arg)
 int SynthData::jack_callback(jack_nframes_t nframes)
 {
     int i, j;
+
+    setDenormalsToZero();   // cheap; JACK owns this thread (B3)
 
     if (nframes > MAXIMUM_PERIODSIZE) {
         fprintf(stderr, "nframes exceeds allowed value %d\n", MAXIMUM_PERIODSIZE);
