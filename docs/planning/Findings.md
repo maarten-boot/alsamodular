@@ -50,24 +50,24 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 | B2 | B | src/Makefile.am `$(translations)` rule | `.ts` depend on all sources; any source edit runs `lupdate` → rewrites tracked `.ts` in-tree, fails out-of-tree (relative paths) | fixed 21384e1 |
 | B3 | B | configure.ac | stale `-march=i486/pentium/pentium4` options; `-ffast-math` default. User: drop -ffast-math + set FTZ/DAZ per audio thread; $host_cpu, no CPU flags (32-bit x86: -msse -mfpmath=sse) | fixed 174e849 |
 | B4 | B | configure.ac | Qt5 only (Qt4 option dead); no Qt6 path | open |
-| B5 | M | — | `<ccomplex>` deprecated in C++17 (included via headers) | open |
+| B5 | M | src/m_vocoder.h | `<ccomplex>` deprecated in C++17 → `<complex>` | fixed c368de6 |
 
 ## Minor / cleanup
 
-| ID | Location | Description | Source |
-|----|----------|-------------|--------|
-| M1 | src/mainwindow.cpp:107-138 | `Qt::Modifier + Qt::Key` enum arithmetic (deprecated; use `|` / QKeyCombination) | clang |
-| M2 | src/midiwidget.cpp, ringbuffer.h | `MidiControllerKey` implicit copy-assign deprecated (user copy ctor) | gcc -Wdeprecated-copy |
-| M3 | ladspadialog.cpp:40,64,105,209; midicontrollable.cpp:223; m_lfo/m_noise/m_noise2/m_stereomix/m_wavout; synthdata.cpp:370,403,411,461 | 64→32-bit truncation | clang -Wshorten-64-to-32 |
-| M4 | function.cpp:149; m_function.cpp:137,144; m_hysteresis.cpp:80; midiwidget.cpp:552; m_ladspa.cpp:56,107; scopescreen.cpp:148; synthdata.cpp:908 | variable shadowing (benign) | clang -Wshadow |
-| M5 | port.cpp:96; mainwindow.cpp:19 | unused variable / constant | clang |
-| M6 | function.cpp:26,27,86,274; midicontrollable.cpp:53; modularsynth.cpp:936 | unused parameters | gcc |
-| M7 | modularsynth.cpp:1858,2154; m_vocoder.cpp:403; midiwidget.cpp:542; ladspadialog.cpp:122 | dead stores | analyzer |
-| M8 | main.cpp:195-213 | `atoi/atof` on CLI args, no error check | clang-tidy cert-err34 |
-| M9 | modularsynth.cpp:1544-1610, synthdata.cpp:690, ladspadialog.cpp:118,123, function.cpp:185,389, m_scmcv.cpp:87, m_scquantizer.cpp:79 | ignored return values (mostly fprintf/fclose) | clang-tidy cert-err33 |
-| M10 | m_vcdelay.cpp:84 | integer division in float context (constant, harmless) | clang-tidy |
-| M11 | various | 21 switch without default, 15 assignment-in-if, 16 pass-by-value params, rand() use, multilevel ptr→void* casts | clang-tidy |
-| M12 | — | ~2000 implicit float/double/int conversions | clang -Wconversion |
+| ID | Location | Description | Source | Status |
+|----|----------|-------------|--------|--------|
+| M1 | src/mainwindow.cpp:107-138 | `Qt::Modifier + Qt::Key` enum arithmetic (deprecated) → `QKeySequence("Ctrl+X")` | clang | fixed c368de6 |
+| M2 | src/midiwidget.cpp, ringbuffer.h | `MidiControllerKey` implicit copy-assign deprecated (user copy ctor) | gcc -Wdeprecated-copy | fixed c368de6 |
+| M3 | ladspadialog.cpp:40,64,105,209; midicontrollable.cpp:223; m_lfo/m_noise/m_noise2/m_stereomix/m_wavout; synthdata.cpp:370,403,411,461 | 64→32-bit truncation | clang -Wshorten-64-to-32 | open |
+| M4 | function.cpp:149; m_function.cpp:137,144; m_hysteresis.cpp:80; midiwidget.cpp:552; m_ladspa.cpp:56,107; scopescreen.cpp:148; synthdata.cpp:908 | variable shadowing (benign) | clang -Wshadow | open |
+| M5 | port.cpp:96; mainwindow.cpp:19 | unused variable / constant | clang | fixed c368de6 |
+| M6 | function.cpp:26,27,86,274; midicontrollable.cpp:53; modularsynth.cpp:936 | unused parameters | gcc | fixed c368de6 |
+| M7 | modularsynth.cpp:1858,2154; m_vocoder.cpp:403; midiwidget.cpp:542; ladspadialog.cpp:122 | dead stores (ladspadialog now prints dlerror() text) | analyzer | fixed c368de6 |
+| M8 | main.cpp:195-213 | `atoi/atof` on CLI args, no error check | clang-tidy cert-err34 | open |
+| M9 | modularsynth.cpp:1544-1610, synthdata.cpp:690, ladspadialog.cpp:118,123, function.cpp:185,389, m_scmcv.cpp:87, m_scquantizer.cpp:79 | ignored return values (mostly fprintf/fclose) | clang-tidy cert-err33 | open |
+| M10 | m_vcdelay.cpp:84 | integer division in float context (constant, harmless) | clang-tidy | open |
+| M11 | various | 21 switch without default, 15 assignment-in-if, 16 pass-by-value params, rand() use, multilevel ptr→void* casts | clang-tidy | open |
+| M12 | — | ~2000 implicit float/double/int conversions | clang -Wconversion | open |
 
 ## False positives / accepted
 

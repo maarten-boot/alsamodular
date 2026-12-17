@@ -48,3 +48,8 @@ T33 (B3). After `autoreconf -i`, configure on x86_64 prints "extra compiler flag
 T34 (B3). `case $host_cpu`: i?86 → `-msse -mfpmath=sse`, x86_64/aarch64/armv7l → none (shell check). PASS
 T35 (B3). FTZ/DAZ: standalone test, MXCSR 0x1f80 → 0x9fc0 in the calling thread only; FLT_MIN*0.5 = 5.9e-39 before, 0 after. Full ASan/UBSan run (107 patches) without -ffast-math: no reports. PASS 174e849
 T36 (B3). Denormal CPU load on reverb tails (GVerb etc.) not measurable here: LADSPA plugins missing. TODO (user, with plugins installed)
+
+## Cleanup (S9, S11; B5, M1, M2, M5, M6, M7)
+T37 (B5/M2/M5/M6). gcc + clang rebuild after c368de6: warnings removed (ccomplex, deprecated-copy MidiControllerKey, unused CF_HIDERECENTFILES/textRect, 6 unused params), none new vs HEAD before change. PASS c368de6
+T38 (M7). clang analyzer on modularsynth, m_vocoder, midiwidget, ladspadialog, mainwindow: 0 warnings. PASS c368de6
+T39 (M1/M7). Headless gcc + clang: analog_memory_1 (Comment/#PARA#), vocoder_1, v8_seq_demo_2 rc 124. PASS c368de6. Manual: Ctrl+N/O/D/I/S/Q/B/H shortcuts work in GUI. TODO manual GUI check

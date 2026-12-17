@@ -1,20 +1,23 @@
 # Handover — AMS static analysis & bug fixing
 
-Snapshot 2026-12-17, after crosscheck #5. Overwrite on each crosscheck.
+Snapshot 2026-12-17, after cleanup c368de6 (crosscheck #6 not yet done). Overwrite on each crosscheck.
 
 ## Current state
 - Repo: github.com/maarten-boot/alsamodular, branch `analysis/static-check` (dev branch, from master 3ad732a).
 - User pushes; Claude only commits locally and reads GitHub with `gh`.
-- Pushed up to a5ddc6b. Local, waiting for push: crosscheck #5 docs commits.
+- Pushed up to 115d808. Local, waiting for push: c368de6 (cleanup) + docs commit.
 - Fixed: F1–F11, F13–F28, B1, B2, B3 (174e849, after crosscheck #4: no -ffast-math, FTZ/DAZ per audio thread, $host_cpu). F12 closed, no change (intended). Findings.md has the commit for each.
 - Crosscheck #5 (after B3): fresh out-of-tree gcc/clang configure + build OK (no -ffast-math, 2 .qm); warnings unchanged
   vs crosscheck #4 (gcc 14→11, clang 138→121 unique vs baseline); full analyzer on fresh compile DB = baseline minus
   F2/F3, no new; full ASan/UBSan run (107 patches) without -ffast-math: no reports.
+- c368de6: B5 (<complex>), M1 (QKeySequence("Ctrl+X")), M2, M5, M6, M7. gcc/clang: warnings only removed, none new;
+  analyzer 0 on M7 files; headless demos rc 124. Fresh gcc build dir: `/tmp/claude-1000/s/575393948094/scratchpad/b-gcc`.
+- User decisions 2026-12-17: JACK session API keep; M3, M4, M8–M12 not now; Qt6 (B4) later.
 - S1–S11 met, except manual GUI/listen checks.
 
 ## Where work stopped
 - All findings F1–F28 fixed or closed. Nothing half-done.
-- Open: B4 (Qt6, later), B5, M1–M12 (cleanup).
+- Open: B4 (Qt6, later), M3, M4, M8–M12 (not now, user).
 
 ## Next steps
 1. Ask user to push.
@@ -22,11 +25,12 @@ Snapshot 2026-12-17, after crosscheck #5. Overwrite on each crosscheck.
    T22 (F11 scope Trigger tab = Continuous); listen: vocoder_1 (F25 freq shift now reaches pitch shift, F27
    fractional Bins/Channel truncated), v8_seq_demo_2/3 aux outs (F28 hold when state not ours),
    example_function (F26 outputs follow drawn curves; "Linear" mode = identity).
-3. Ask user: JACK session API removal in scope? B5? M-items cleanup?
-4. With LADSPA plugins installed: check CPU load on reverb tails (T36, B3 FTZ/DAZ).
+3. Crosscheck #6 after c368de6 (Spec/Plan/code), then Handover.
+4. Manual: GUI shortcuts Ctrl+N/O/D/I/S/Q/B/H (T39).
+5. With LADSPA plugins installed: check CPU load on reverb tails (T36, B3 FTZ/DAZ).
 
 ## Open decisions (user)
-- JACK session API. B5. Cleanup (M-items) scope. Qt6: later.
+- None pending. Qt6: later. Remaining M-items only if user asks.
 
 ## How to build / test
 - Build dirs (old session scratchpad, may be wiped on reboot): `/tmp/claude-1000/s/150068903309/scratchpad/b-gcc`, `.../b-clang`
