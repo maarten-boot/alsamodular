@@ -165,6 +165,7 @@ void CanvasFunction::setPoint(int p, QPointF &pos)
   function.point[index][p].x = pos.x() / FUNCTION_SCALE;
   function.point[index][p].y = pos.y() / FUNCTION_SCALE;
   setPoint(p);
+  function.updateTable(index);  // keep M_function lookup table in step (F26)
 }
 
 void CanvasFunction::setZ(int z)

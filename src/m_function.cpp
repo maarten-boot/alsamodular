@@ -105,9 +105,11 @@ void M_function::generateCycle()
                 l2 += k;
                 len -= k;
                 xg = inData[l1][l2];
-                while (xg < cf->f[0][l3][i[l1][l3]])
+                // stay between the sentinels even for xg = +-inf (F26)
+                while (i[l1][l3] > 0 && xg < cf->f[0][l3][i[l1][l3]])
                     i[l1][l3]--;
-                while (xg >= cf->f[0][l3][i[l1][l3] + 1])
+                while (i[l1][l3] < pointCount
+                       && xg >= cf->f[0][l3][i[l1][l3] + 1])
                     i[l1][l3]++;
                 if (i[l1][l3] < 1) {
                     y[l3][l1] = cf->f[1][l3][1];

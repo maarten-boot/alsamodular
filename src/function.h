@@ -73,6 +73,8 @@ class Function: public QGraphicsView {
     int activeFunction, activePoint;
     QPoint mousePressPos;
 
+    void updateTable(int index);
+
   public:
     float_function f;
     int pointCount;
