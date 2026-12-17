@@ -10,7 +10,7 @@ Snapshot 2026-12-17, after crosscheck #3. Overwrite on each crosscheck.
 - Fixed: F1–F11, F13–F28, B1, B2 (F26 in f2dd773, after crosscheck #3). F12 closed, no change (intended). Findings.md has the commit for each.
 - Crosscheck #3: clean gcc/clang rebuilds rc 0; unique warnings vs baseline gcc 14→12, clang 139→122, none new;
   analyzer on changed files only pre-existing M7 dead stores. ASan/UBSan run over all demos + testdata: only F26 left (since fixed, function demos clean).
-- S1–S11 met, except manual GUI/listen checks and F26 (deferred).
+- S1–S11 met, except manual GUI/listen checks; F26 output values need a manual check.
 
 ## Where work stopped
 - All agreed fixes done and committed. Nothing half-done.
