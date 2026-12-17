@@ -1,28 +1,28 @@
 # Handover — AMS static analysis & bug fixing
 
-Snapshot 2026-12-17, after crosscheck #3. Overwrite on each crosscheck.
+Snapshot 2026-12-17, after crosscheck #4. Overwrite on each crosscheck.
 
 ## Current state
 - Repo: github.com/maarten-boot/alsamodular, branch `analysis/static-check` (dev branch, from master 3ad732a).
 - User pushes; Claude only commits locally and reads GitHub with `gh`.
-- Pushed up to b0180bc. Local, waiting for push: c826b0f (F13), 9bffbf3 (F22–F25, F27, F28) + docs commits
-  (2961de3, 068cd45, ee71c65, ccad978, crosscheck #3 commit).
-- Fixed: F1–F11, F13–F28, B1, B2 (F26 in f2dd773, after crosscheck #3). F12 closed, no change (intended). Findings.md has the commit for each.
-- Crosscheck #3: clean gcc/clang rebuilds rc 0; unique warnings vs baseline gcc 14→12, clang 139→122, none new;
-  analyzer on changed files only pre-existing M7 dead stores. ASan/UBSan run over all demos + testdata: only F26 left (since fixed, function demos clean).
-- S1–S11 met, except manual GUI/listen checks; F26 output values need a manual check.
+- Pushed up to 78eb564. Local, waiting for push: crosscheck #4 docs commit.
+- Fixed: F1–F11, F13–F28, B1, B2. F12 closed, no change (intended). Findings.md has the commit for each.
+- Crosscheck #4: clean gcc/clang rebuilds rc 0; unique warnings vs baseline gcc 14→11, clang 138→121, none new;
+  analyzer clean on F26 files (elsewhere only pre-existing M7 dead stores); full ASan/UBSan run over all
+  demos + testdata (107 runs): no reports.
+- S1–S11 met, except manual GUI/listen checks.
 
 ## Where work stopped
-- All agreed fixes done and committed. Nothing half-done.
+- All findings F1–F28 fixed or closed. Nothing half-done.
 - Open: B3, B4 (Qt6, later), B5, M1–M12 (cleanup).
 
 ## Next steps
 1. Ask user to push.
 2. Manual checks by user: GUI T15 (F1 seq combo), T18 (F7 middle-drag text edit), T19 (F8 colour file port font),
    T22 (F11 scope Trigger tab = Continuous); listen: vocoder_1 (F25 freq shift now reaches pitch shift, F27
-   fractional Bins/Channel truncated), v8_seq_demo_2/3 aux outs (F28 hold when state not ours).
-3. Manual check F26: example_function, Function module outputs follow drawn curves; "Linear" mode = identity.
-4. Ask user: B3 / JACK session API removal in scope? M-items cleanup?
+   fractional Bins/Channel truncated), v8_seq_demo_2/3 aux outs (F28 hold when state not ours),
+   example_function (F26 outputs follow drawn curves; "Linear" mode = identity).
+3. Ask user: B3 / JACK session API removal in scope? B5? M-items cleanup?
 
 ## Open decisions (user)
 - B3 scope. Cleanup (M-items) scope. Qt6: later.

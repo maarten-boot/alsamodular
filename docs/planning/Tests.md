@@ -1,6 +1,6 @@
 # Tests
 
-Status column: PASS / FAIL / TODO (as of crosscheck #3 2026-12-17, HEAD ccad978).
+Status column: PASS / FAIL / TODO (as of crosscheck #4 2026-12-17, HEAD 78eb564).
 
 T1 (S1). Out-of-tree: `autoreconf -i`, `configure CXX=g++`, plain `make -j2` → exit 0, `src/ams` exists (since 21384e1 no B1/B2 workaround needed; see T23). PASS
 T2 (S2). Same with `CXX=clang++ CC=clang` → exit 0. PASS
@@ -9,7 +9,7 @@ T4 (S4). `analyze-build --cdb compile_commands.json -o scan-report` completes; c
 T5 (S5). `run-clang-tidy-21 -p <build>` completes; count in Findings.md (134). PASS
 T6 (S6). Findings.md lists every finding with location, rank, source, status. PASS
 T7 (S7). Each fix commit = one category (a7bba16 uninit, e5ecfe9 UB placeholders, 9fdb07f patch input, 9bffbf3 memory errors found by ASan/UBSan). PASS
-T8 (S8). Clean rebuild after fixes, warnings diffed vs baseline build.log (file+message, line numbers stripped, unique): crosscheck #3 gcc 14→12, clang 139→122 (total lines gcc 20→16, clang 2296→2104); no new warnings (one "new" line = two Qt-header warnings interleaved by -j2). PASS (crosscheck #3)
+T8 (S8). Clean rebuild after fixes, warnings diffed vs baseline build.log (file+message, line numbers stripped, unique): crosscheck #4 gcc 14→11, clang 138→121; no new warnings (apparent "new" lines = two warnings interleaved by -j2; checked raw counts). PASS (crosscheck #4)
 T15 (S11/F1). m_seq: combo shows "1" on new SEQ module (note_len = 0). TODO manual GUI check
 T16 (S11/F2,F3). `clang++ --analyze` on midicombobox.cpp, midisliderbase.cpp, midicontrollable.cpp → no warnings. PASS
 
@@ -32,7 +32,7 @@ T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix)
 T26 (F13). exp2_data int-index loop: standalone compare vs old loop, g++/clang++ -O2 → identical; g++ -O2 -ffast-math → old 3064 entries 1 ulp off, new matches exact reference. gcc+clang build OK, headless run rc 124. PASS
 
 ## Sanitizers (S11; F22–F28)
-T27. ASan+UBSan clang build (`-O1 -g -fsanitize=address,undefined -fno-sanitize=vptr`), headless run of no-patch + 5 testdata + 101 demos, 8 s each. Result 2961de3: 24 runs with reports → F22 (19), F23 (3), F24 (1), F26 (1). Rerun at 9bffbf3: only F26 (example_function) left, deferred by user. PASS except F26
+T27. ASan+UBSan clang build (`-O1 -g -fsanitize=address,undefined -fno-sanitize=vptr`), headless run of no-patch + 5 testdata + 101 demos, 8 s each. Result 2961de3: 24 runs with reports → F22 (19), F23 (3), F24 (1), F26 (1). Rerun at crosscheck #4 (78eb564): no sanitizer reports in 107 runs. PASS
 T28 (F22). Quit with a patch loaded (SIGTERM → clean quit) under ASan → no use-after-free in module dtors. PASS 9bffbf3
 T29 (F23). v8_seq_demo_1..3 under ASan → no heap-buffer-overflow in M_v8sequencer::generateCycle. PASS 9bffbf3
 T30 (F24/F25/F27). vocoder_1 under ASan → no heap-buffer-overflow in M_vocoder::generateCycle. PASS 9bffbf3

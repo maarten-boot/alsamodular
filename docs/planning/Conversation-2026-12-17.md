@@ -6,3 +6,4 @@
 - Peer session (Brisbane) sent a mini-daw todo by mistake; told it wrong session, it withdrew. Nothing changed.
 - Crosscheck #3: clean gcc/clang rebuilds rc 0, warnings unique gcc 14→12, clang 139→122 vs baseline, none new; analyzer on changed files only M7. Tests.md reordered (T22/T26 back in logic section), T7/T8 updated. Plan/Handover updated.
 - User pushed. F26 fixed (f2dd773): Function::updateTable fills f from points (output = −y; Linear mode = identity; old files map as Qt3), sentinel-guarded index. Builds OK, no new warnings, function demos clean under ASan/UBSan.
+- User pushed. Crosscheck #4: clean rebuilds, no new warnings (gcc 14→11, clang 138→121 unique vs baseline), analyzer clean on F26 files, full ASan/UBSan run 107 patches no reports. Findings table reordered (F22–F28 after F21). Docs + Handover updated.
