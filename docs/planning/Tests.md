@@ -36,7 +36,7 @@ T27. ASan+UBSan clang build (`-O1 -g -fsanitize=address,undefined -fno-sanitize=
 T28 (F22). Quit with a patch loaded (SIGTERM → clean quit) under ASan → no use-after-free in module dtors. PASS 9bffbf3
 T29 (F23). v8_seq_demo_1..3 under ASan → no heap-buffer-overflow in M_v8sequencer::generateCycle. PASS 9bffbf3
 T30 (F24/F25/F27). vocoder_1 under ASan → no heap-buffer-overflow in M_vocoder::generateCycle. PASS 9bffbf3
-T31 (F26). example_function under UBSan → no out-of-bounds index in M_function::generateCycle; Function module output follows drawn points. TODO
+T31 (F26). example_function under UBSan → no out-of-bounds index in M_function::generateCycle; Function module output follows drawn points. PASS f2dd773 (UBSan clean on example_function + malformed-patch; output values: manual listen/scope check TODO)
 T32 (F28). v8_seq_demo_2, v8_seq_demo_3 under UBSan → no out-of-bounds auxMap index. PASS 9bffbf3
 Note: under ASan most runs need SIGKILL after SIGTERM (slow teardown, pre-existing); normal gcc/clang builds quit on SIGTERM (rc 124).
 

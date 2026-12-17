@@ -5,3 +5,4 @@
 - Full ASan/UBSan run: only F26 left. Committed 9bffbf3.
 - Peer session (Brisbane) sent a mini-daw todo by mistake; told it wrong session, it withdrew. Nothing changed.
 - Crosscheck #3: clean gcc/clang rebuilds rc 0, warnings unique gcc 14→12, clang 139→122 vs baseline, none new; analyzer on changed files only M7. Tests.md reordered (T22/T26 back in logic section), T7/T8 updated. Plan/Handover updated.
+- User pushed. F26 fixed (f2dd773): Function::updateTable fills f from points (output = −y; Linear mode = identity; old files map as Qt3), sentinel-guarded index. Builds OK, no new warnings, function demos clean under ASan/UBSan.
