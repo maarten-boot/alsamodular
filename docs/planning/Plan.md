@@ -26,7 +26,7 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 ## Next steps
 - Manual checks pending (user): GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11); listen vocoder_1 freq/pitch shift (F25/F27) v8 sequencer aux outs (F28), example_function output follows the drawn curves (F26)
 - Push: crosscheck #6 docs commit waits for user
-- Optional (user): suppress JACK session deprecation warnings (pragma) or leave visible
+- Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
 
 ## Open questions
 - Qt6 port: later (user, 2026-12-16). B4; 3 files use QRegExp etc.

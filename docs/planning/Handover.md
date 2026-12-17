@@ -26,7 +26,7 @@ Snapshot 2026-12-17, after crosscheck #6. Overwrite on each crosscheck.
 4. Possible wrap-up: PR analysis/static-check → master (user decides), or more M-items / Qt6.
 
 ## Open decisions (user)
-- Silence JACK session deprecation warnings or leave them? PR to master when? Qt6 later.
+- PR to master when? Qt6 later. (JACK warnings: decided leave visible.)
 
 ## How to build / test
 - Build dirs (scratchpads, may be wiped on reboot):

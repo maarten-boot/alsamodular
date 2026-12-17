@@ -11,3 +11,8 @@
 - User pushed. Crosscheck #5: fresh out-of-tree gcc/clang configure+build OK; full analyzer on fresh compile DB = baseline minus F2/F3; Spec S9 now records B3 agreement; Tests T4/T23 updated. Found Plan.md item 14 lost by an earlier regex edit (\115 → "M"); restored from 6766549. Plan/Handover updated.
 - After /clear: user pushed. Decisions: JACK session API keep; B5 fix; cleanup M1, M2, M5, M6, M7. Fixed c368de6 (QKeySequence strings, defaulted MidiControllerKey copy ops, unused vars/params unnamed, dead stores removed, dlerror text printed). gcc/clang warnings only removed; analyzer clean; headless demos OK (bass.ams 137 = missing LADSPA mvclpf24, pre-existing).
 - User pushed. Crosscheck #6: clean gcc/clang rebuilds, no new warnings; only 3 JACK session deprecation warnings left per compiler (kept). Plan/Handover updated.
+
+## After /clear (crosscheck #6 handover)
+- Resumed from Handover.md. Branch 1 commit ahead of origin (9801524, crosscheck #6 docs). No CI workflows, 0 releases, 0 artifacts.
+- Agreed scope done; waiting on user: push, manual GUI/listen checks, next direction.
+- User: leave JACK deprecation warnings visible; commit log. Remote still at 2547e05 after reported push (9801524 not on origin).
