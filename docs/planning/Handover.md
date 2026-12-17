@@ -1,15 +1,15 @@
 # Handover — AMS static analysis & bug fixing
 
-Snapshot 2026-12-17, after crosscheck #4. Overwrite on each crosscheck.
+Snapshot 2026-12-17, after crosscheck #5. Overwrite on each crosscheck.
 
 ## Current state
 - Repo: github.com/maarten-boot/alsamodular, branch `analysis/static-check` (dev branch, from master 3ad732a).
 - User pushes; Claude only commits locally and reads GitHub with `gh`.
-- Pushed up to f3918fd. Local, waiting for push: 174e849 (B3) + docs commit.
+- Pushed up to a5ddc6b. Local, waiting for push: crosscheck #5 docs commits.
 - Fixed: F1–F11, F13–F28, B1, B2, B3 (174e849, after crosscheck #4: no -ffast-math, FTZ/DAZ per audio thread, $host_cpu). F12 closed, no change (intended). Findings.md has the commit for each.
-- Crosscheck #4: clean gcc/clang rebuilds rc 0; unique warnings vs baseline gcc 14→11, clang 138→121, none new;
-  analyzer clean on F26 files (elsewhere only pre-existing M7 dead stores); full ASan/UBSan run over all
-  demos + testdata (107 runs): no reports.
+- Crosscheck #5 (after B3): fresh out-of-tree gcc/clang configure + build OK (no -ffast-math, 2 .qm); warnings unchanged
+  vs crosscheck #4 (gcc 14→11, clang 138→121 unique vs baseline); full analyzer on fresh compile DB = baseline minus
+  F2/F3, no new; full ASan/UBSan run (107 patches) without -ffast-math: no reports.
 - S1–S11 met, except manual GUI/listen checks.
 
 ## Where work stopped
@@ -38,7 +38,7 @@ Snapshot 2026-12-17, after crosscheck #4. Overwrite on each crosscheck.
   `<repo>/configure CXX=clang++ CC=clang CXXFLAGS="-O1 -g -Wall -Wextra ..."` and `make -j2`.
   For compile_commands.json: `/usr/lib/llvm-21/bin/intercept-build make -j2`.
 - `make -C src update-translations` refreshes .ts (maintainer only; rewrites tracked files).
-- Analyzer one file: `/tmp/claude-1000/s/150068903309/scratchpad/analyze1.sh <file.cpp>`; full: `analyze-build --cdb compile_commands.json -o scan-report`.
+- Analyzer one file: `/tmp/claude-1000/s/359239425196/scratchpad/analyze1.sh <file.cpp>` (uses the fresh post-B3 compile DB in `fresh-clang/`; the old b-clang DB still has -ffast-math); full: `analyze-build --cdb compile_commands.json -o scan-report`.
 - clang-tidy: `run-clang-tidy-21 -p <build> -j 2 -checks='-*,bugprone-*,clang-analyzer-*,cert-*,performance-*' 'alsamodular-ams/src/'`
 - Warning diff: strip `:line:col:` from `file:line:col: warning: ...`, `LC_ALL=C sort -u`, `comm` old vs new.
 - Runtime (headless): `HOME=<tmpdir> QT_QPA_PLATFORM=offscreen timeout -k 2 6 pw-jack <build>/src/ams -J <patch>`; rc 124 = ran OK.
@@ -56,6 +56,7 @@ Snapshot 2026-12-17, after crosscheck #4. Overwrite on each crosscheck.
   `llvm-symbolizer --obj=<ams> --relative-address` offline. With ASAN and UBSAN log_path both set, ASan reports land in the UBSAN file.
   Under ASan most runs need SIGKILL after SIGTERM (slow teardown); normal builds quit fine.
 - `-j2` build logs can interleave two warnings on one line → false "new" entries in warning diff.
+- In Python re.sub replacements write `\g<1>` not `\1` before digits (`\115` = "M"; broke Plan.md once).
 - Findings line numbers for F1–F21 refer to baseline 3ad732a; files shifted since.
 
 ## Files to read first
