@@ -40,7 +40,11 @@ T31 (F26). example_function under UBSan → no out-of-bounds index in M_function
 T32 (F28). v8_seq_demo_2, v8_seq_demo_3 under UBSan → no out-of-bounds auxMap index. PASS 9bffbf3
 Note: under ASan most runs need SIGKILL after SIGTERM (slow teardown, pre-existing); normal gcc/clang builds quit on SIGTERM (rc 124).
 
-## Build system (S1; B1, B2)
+## Build system (S1; B1, B2, B3)
 T23 (B1). Fresh out-of-tree: `autoreconf -i`, `configure`, plain `make -j2` without manual `mkdir src/translations` → rc 0, `.qm` built. PASS
 T24 (B2). After `touch src/textedit.cpp`, plain `make -j2` → rc 0, no lupdate run, tracked `.ts` unchanged. PASS
 T25 (B2). `make -C src update-translations` (out-of-tree) → rc 0, lupdate updates srcdir `.ts`. PASS (changes reverted)
+T33 (B3). After `autoreconf -i`, configure on x86_64 prints "extra compiler flags for x86_64... none"; no `-ffast-math`/`-march` in compile lines; clean gcc/clang rebuild, warnings unchanged vs crosscheck #4. PASS 174e849
+T34 (B3). `case $host_cpu`: i?86 → `-msse -mfpmath=sse`, x86_64/aarch64/armv7l → none (shell check). PASS
+T35 (B3). FTZ/DAZ: standalone test, MXCSR 0x1f80 → 0x9fc0 in the calling thread only; FLT_MIN*0.5 = 5.9e-39 before, 0 after. Full ASan/UBSan run (107 patches) without -ffast-math: no reports. PASS 174e849
+T36 (B3). Denormal CPU load on reverb tails (GVerb etc.) not measurable here: LADSPA plugins missing. TODO (user, with plugins installed)
