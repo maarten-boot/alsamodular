@@ -39,6 +39,7 @@ class M_v8sequencer : public Module
     oldbackward[MAXPOLY], oldseqtrig[MAXPOLY];
   float oldout0[MAXPOLY], oldout1[MAXPOLY], 
     oldout2[MAXPOLY], oldout3[MAXPOLY];
+  float oldaux0[MAXPOLY], oldaux1[MAXPOLY];  // held while state is not ours (F28)
    
 
   

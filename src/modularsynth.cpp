@@ -161,6 +161,19 @@ ModularSynth::~ModularSynth()
   midiWidget->close();
   ladspaDialog->close();
   delete ladspaDialog;
+
+  // Modules use synthdata in their destructors. synthdata is a QObject child
+  // created before the modules, so ~QObject would delete it first (F22).
+  // Unregister and delete the modules here, while synthdata is still alive.
+  // Modules removed earlier (clearConfig, deleteModule) only got deleteLater(),
+  // which no longer runs once the event loop has ended: take all Module
+  // children, not only listModule.
+  clearConfig(false);
+  const QList<Module *> modules =
+      findChildren<Module *>(QString(), Qt::FindDirectChildrenOnly);
+  // ~Module is protected; delete through the public virtual ~QWidget.
+  for (Module *m : modules)
+    delete static_cast<QWidget *>(m);
   //synthdata is child of modularsynth => !delete synthdata;
 }
 

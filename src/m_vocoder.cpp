@@ -169,15 +169,17 @@ M_vocoder::M_vocoder(QWidget* parent, int id)
   for (l2 = 0; l2 < fftsize; l2++)
     window[l2] = windowcurve (whichwin, fftsize, l2, 0.25);
 
-  //  FFTW setup stuff
-  carrinforward.reserve(fftsize);
-  carrinbackward.reserve(fftsize);
-  carroutforward.reserve(fftsize);
-  carroutbackward.reserve(fftsize);
-  modinforward.reserve(fftsize);
-  modinbackward.reserve(fftsize);
-  modoutforward.reserve(fftsize);
-  modoutbackward.reserve(fftsize);
+  //  FFTW setup stuff. resize, not reserve: the buffers are indexed and
+  //  copied as fftsize elements (F25). Sizes never change afterwards, so the
+  //  data() pointers given to the FFTW plans stay valid.
+  carrinforward.resize(fftsize);
+  carrinbackward.resize(fftsize);
+  carroutforward.resize(fftsize);
+  carroutbackward.resize(fftsize);
+  modinforward.resize(fftsize);
+  modinbackward.resize(fftsize);
+  modoutforward.resize(fftsize);
+  modoutbackward.resize(fftsize);
 
   fftw_set_timelimit(5.0);
 
@@ -334,8 +336,10 @@ void M_vocoder::generateCycle() {
       lclfrq = lclfrq > 0 ? lclfrq : 0;
       lclfrq = lclfrq < (int)((fftsize/2)-1) ? lclfrq : (fftsize/2)-1;
       modinbackward [lclfrq] = modoutforward [l2];
-      //   Negative frequencies (second half of the fft result)
-      modinbackward [fftsize - lclfrq] = modoutforward [fftsize - l2];
+      //   Negative frequencies (second half of the fft result);
+      //   DC (l2 == 0) has no mirror bin, index fftsize is out of range (F24)
+      if (l2 > 0)
+        modinbackward [(fftsize - lclfrq) % fftsize] = modoutforward [fftsize - l2];
     }
 
     // Pitchshifting (multiplicative, harmonic-retaining) shifting.
@@ -361,7 +365,8 @@ void M_vocoder::generateCycle() {
       //   a 180 degree phase difference.
       if (rtheta == 0) {
             modinbackward[lclfrq] += modoutforward [l2];
-            modinbackward[fftsize - lclfrq] += modoutforward [ fftsize - l2];
+            if (l2 > 0)   // DC has no mirror bin (F24)
+              modinbackward[(fftsize - lclfrq) % fftsize] += modoutforward [ fftsize - l2];
       }
       else
 	{
@@ -372,10 +377,11 @@ void M_vocoder::generateCycle() {
 	    std::abs(modoutforward[l2])
 	    * std::exp (I * ( std::arg (modoutforward [l2])
 			  + (l2 * phaseshift * psfactor)));
-	  modinbackward[fftsize - lclfrq] +=
-	    std::abs (modoutforward [ fftsize - l2])
-	    * std::exp (I * ( std::arg (modoutforward [ fftsize - l2])
-			  + (l2 * phaseshift * psfactor)));
+	  if (l2 > 0)   // DC has no mirror bin (F24)
+	    modinbackward[(fftsize - lclfrq) % fftsize] +=
+	      std::abs (modoutforward [ fftsize - l2])
+	      * std::exp (I * ( std::arg (modoutforward [ fftsize - l2])
+			    + (l2 * phaseshift * psfactor)));
 	};
     }
     //     The munged modulator is now in "inbackward"
@@ -482,29 +488,35 @@ void M_vocoder::generateCycle() {
     //   Group the modulator into channels, and multipy the channels
     //   over the carrier.
 
-    unsigned int localchannels = channels + vcchannels * inChannels[l1][0];
-    if (localchannels < 1)
+    //   clamp in float: a negative value converted to unsigned is UB (F27)
+    float lcf = channels + vcchannels * inChannels[l1][0];
+    unsigned int localchannels;
+    if (lcf < 1)
         localchannels = 1;
-
-    if (localchannels > fftsize - 1)
+    else if (lcf > (float)(fftsize - 1))
         localchannels = fftsize - 1;
+    else
+        localchannels = (unsigned int) lcf;
+
+    //   window width in bins; slider minimum is 1 (F27)
+    const unsigned int nch = channels < 1 ? 1 : (unsigned int) channels;
 
     for (l2 = 0; l2 < fftsize; l2++) {
       modmap[l2] = 0;
       //       initial conditions...
       if (l2 == 0)
-	for (i = 0; i < channels; i++)
+	for (i = 0; i < nch && i < fftsize; i++)
 	  modmap[l2] += std::abs(modoutforward[l2 + i]);
       else
 	modmap [l2] = modmap[l2 - 1];
 
-      //    add the heads, subtract the tails
-      i = l2 + channels;
-      if (l2 < fftsize - 2)
-	modmap[l2] += std::abs(modoutforward[i]);
-      i = l2 - channels;
-      if (l2 >= channels)
-	modmap[l2] -= std::abs(modoutforward[i]);
+      //    add the heads, subtract the tails; indices stay inside the
+      //    buffer (F27: head index ran past fftsize, l2 - channels < 0 was
+      //    converted to unsigned)
+      if (l2 + nch < fftsize)
+	modmap[l2] += std::abs(modoutforward[l2 + nch]);
+      if (l2 >= nch)
+	modmap[l2] -= std::abs(modoutforward[l2 - nch]);
     }
 
     //   Normalize the modmap
