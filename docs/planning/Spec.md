@@ -8,6 +8,6 @@ S5. clang-tidy (bugprone, clang-analyzer, cert, performance) run with compile_co
 S6. Findings triaged and ranked: crash/UB > logic > leaks > style; stored in `docs/planning/Findings.md`.
 S7. Fixes only change behaviour where a defect is shown; one category per commit.
 S8. After fixes: no new warnings vs. baseline on both compilers.
-S9. Out of scope unless agreed: Qt6 port, build-system modernisation, translations, demos. Agreed 2026-12-16: B1/B2 Makefile.am fixes in scope; Qt6 later.
+S9. Out of scope unless agreed: Qt6 port, build-system modernisation, translations, demos. Agreed 2026-12-16: B1/B2 Makefile.am fixes in scope; Qt6 later. Agreed 2026-12-17: B3 (configure.ac CPU flags, -ffast-math) in scope.
 S10. Loading a malformed patch file never crashes or hangs; bad lines are skipped with a warning.
 S11. Each fix is verified: rebuild with both compilers, and runtime check (headless) where the bug is reachable.

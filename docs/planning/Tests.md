@@ -1,11 +1,11 @@
 # Tests
 
-Status column: PASS / FAIL / TODO (as of crosscheck #4 2026-12-17, HEAD 78eb564).
+Status column: PASS / FAIL / TODO (as of crosscheck #5 2026-12-17, HEAD a5ddc6b).
 
 T1 (S1). Out-of-tree: `autoreconf -i`, `configure CXX=g++`, plain `make -j2` → exit 0, `src/ams` exists (since 21384e1 no B1/B2 workaround needed; see T23). PASS
 T2 (S2). Same with `CXX=clang++ CC=clang` → exit 0. PASS
 T3 (S3). Build logs in scratchpad (`b-gcc/build.log`, `b-clang/build.log`); counts in Findings.md. PASS
-T4 (S4). `analyze-build --cdb compile_commands.json -o scan-report` completes; count in Findings.md (13). PASS
+T4 (S4). `analyze-build --cdb compile_commands.json -o scan-report` completes; count in Findings.md (13). PASS Crosscheck #5 (fresh compile DB, no -ffast-math): 8 reports = FP1–FP3, M7 dead stores, ladspadialog nested dead store; F2/F3 reports gone; no new. PASS
 T5 (S5). `run-clang-tidy-21 -p <build>` completes; count in Findings.md (134). PASS
 T6 (S6). Findings.md lists every finding with location, rank, source, status. PASS
 T7 (S7). Each fix commit = one category (a7bba16 uninit, e5ecfe9 UB placeholders, 9fdb07f patch input, 9bffbf3 memory errors found by ASan/UBSan). PASS
@@ -41,7 +41,7 @@ T32 (F28). v8_seq_demo_2, v8_seq_demo_3 under UBSan → no out-of-bounds auxMap 
 Note: under ASan most runs need SIGKILL after SIGTERM (slow teardown, pre-existing); normal gcc/clang builds quit on SIGTERM (rc 124).
 
 ## Build system (S1; B1, B2, B3)
-T23 (B1). Fresh out-of-tree: `autoreconf -i`, `configure`, plain `make -j2` without manual `mkdir src/translations` → rc 0, `.qm` built. PASS
+T23 (B1). Fresh out-of-tree: `autoreconf -i`, `configure`, plain `make -j2` without manual `mkdir src/translations` → rc 0, `.qm` built. PASS Re-run crosscheck #5 after B3 (configure.ac changed): fresh gcc and clang dirs, configure + plain make -j2 rc 0, 2 .qm built, "extra compiler flags for x86_64... none". PASS
 T24 (B2). After `touch src/textedit.cpp`, plain `make -j2` → rc 0, no lupdate run, tracked `.ts` unchanged. PASS
 T25 (B2). `make -C src update-translations` (out-of-tree) → rc 0, lupdate updates srcdir `.ts`. PASS (changes reverted)
 T33 (B3). After `autoreconf -i`, configure on x86_64 prints "extra compiler flags for x86_64... none"; no `-ffast-math`/`-march` in compile lines; clean gcc/clang rebuild, warnings unchanged vs crosscheck #4. PASS 174e849
