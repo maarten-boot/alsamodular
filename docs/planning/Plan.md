@@ -3,7 +3,7 @@
 Branch: `analysis/static-check` (dev branch on github.com/maarten-boot/alsamodular; user pushes, Claude read-only).
 Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Handover.md`.
 
-## Status (crosscheck #5 2026-12-17)
+## Status (crosscheck #6 2026-12-17)
 1. [done] Branch + docs/planning
 2. [done] Deps installed system-wide by user (Qt5, fftw3, zita-alsa-pcmi, ladspa-sdk). Qt5 for now.
 3. [done] g++ out-of-tree build `-Wall -Wextra` (needs B1 workaround)
@@ -21,11 +21,12 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 15. [done] Crosscheck #4 after F26: clean gcc/clang rebuilds, no new warnings, analyzer clean on F26 files, full ASan/UBSan run (107 patches) no reports; S1–S11 met except manual GUI/listen checks
 16. [done] Crosscheck #5 after B3: fresh out-of-tree gcc/clang configure + build OK; full analyzer run on fresh compile DB = baseline minus F2/F3, no new; full ASan/UBSan run without -ffast-math clean; Spec S9 records B3 agreement
 17. [done] User decisions 2026-12-17: JACK session API keep; B5 fix; cleanup M1, M2, M5, M6, M7 only. Fixed c368de6: gcc/clang warnings only removed, none new; analyzer clean on M7 files; headless demos rc 124
+18. [done] Crosscheck #6 after c368de6: clean gcc/clang rebuilds (-Wall -Wextra) rc 0, none new vs baseline; left per compiler only 3 JACK session deprecation warnings (kept, S9). S7 note: c368de6 groups B5 + M-items as one cleanup category; only output change is dlerror text in LADSPA load error
 
 ## Next steps
 - Manual checks pending (user): GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11); listen vocoder_1 freq/pitch shift (F25/F27) v8 sequencer aux outs (F28), example_function output follows the drawn curves (F26)
-- Push: c368de6 and docs wait for user
-- Crosscheck #6 after c368de6 (suggested)
+- Push: crosscheck #6 docs commit waits for user
+- Optional (user): suppress JACK session deprecation warnings (pragma) or leave visible
 
 ## Open questions
 - Qt6 port: later (user, 2026-12-16). B4; 3 files use QRegExp etc.
