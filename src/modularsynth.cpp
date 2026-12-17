@@ -946,7 +946,7 @@ void ModularSynth::newM_noise()
     modified = true;
 }
 
-void ModularSynth::add_noise2(int id)
+void ModularSynth::add_noise2(int /*id*/)
 {
     M_noise2 *m = new M_noise2(this);
     if (m != NULL)
@@ -1941,8 +1941,7 @@ void ModularSynth::load(QTextStream& ts)
         tokens = qs.split(' ');
         if (!enoughTokens(tokens, 7, qs))
             continue;
-        textEditID = tokens[1].toInt();
-        //textEditID = tokens[2].toInt();
+        // tokens[1] (id) unused: #PARA# finds comments by list position
         newBoxPos.setX(tokens[3].toInt());
         newBoxPos.setY(tokens[4].toInt());
         w = tokens[5].toInt();
@@ -2270,7 +2269,6 @@ void ModularSynth::load(QTextStream& ts)
     else if (qs.startsWith("#PARA#", Qt::CaseInsensitive)) {
         textEditID = tokens.value(1).toInt();
         //textEditID = tokens[2].toInt();
-        index = tokens.value(3).toInt();
         qs = ts.readLine();
 
         if (!qs.startsWith("#ARAP#", Qt::CaseInsensitive)) {

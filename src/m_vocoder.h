@@ -24,7 +24,7 @@
 #include "module.h"
 
 #include <vector>
-#include <ccomplex>
+#include <complex>
 #include <fftw3.h>
 
 #define MODULE_VOCODER_WIDTH                 105

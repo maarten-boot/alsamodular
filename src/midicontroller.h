@@ -63,12 +63,8 @@ class MidiControllerKey {
                             ev->type == SND_SEQ_EVENT_NOTEOFF) ?
                         ev->data.note.note : ev->data.control.param))
             {}
-        MidiControllerKey(const MidiControllerKey &other)
-            : key(other.key)
-        {} 
-        MidiControllerKey(MidiControllerKey &other)
-            : key(other.key)
-        {} 
+        MidiControllerKey(const MidiControllerKey &other) = default;
+        MidiControllerKey &operator=(const MidiControllerKey &other) = default;
         MidiControllerKey(unsigned int key)
             : key(key | 0xFFF)
         {} 

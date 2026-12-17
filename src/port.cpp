@@ -93,7 +93,6 @@ bool Port::hasConnectedPort()
 void Port::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
-    QRect textRect;
     QColor bgcolor;
 
     p.setFont(synthdata->smallFont);

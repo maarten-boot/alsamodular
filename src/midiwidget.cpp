@@ -539,7 +539,6 @@ void MidiWidget::addToParameterViewClicked()
                     tr("Add frame to tab:"), QLineEdit::Normal,
                     currentTabName, &ok);
             currentTabName = qs3;
-            tabIndex = 0;
 
             if ((l1 =synthdata->guiWidget->tabNameList.indexOf(
                             qs3.trimmed())) >= 0) {

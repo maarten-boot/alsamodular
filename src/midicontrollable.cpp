@@ -50,7 +50,7 @@ void MidiControllableBase::disconnect(bool *updateActiveMidiControllers)
 }
 
 void MidiControllableBase::disconnectController(
-        MidiControllerKey midiController, bool *updateActiveMidiControllers)
+        MidiControllerKey midiController, bool * /*updateActiveMidiControllers*/)
 {
     midiControllerList.removeAll(midiController);
     synthdata->midiWidget->removeMidiControllable(midiController, this);

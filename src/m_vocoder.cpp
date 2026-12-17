@@ -406,7 +406,6 @@ void M_vocoder::generateCycle() {
 	  data[0][l1][l2] =
               modoutbackward[l2 + fftsize/2 - synthdata->cyclesize/2].real();
 	}
-	clomatch_index = fftsize - synthdata->cyclesize;
       }
     else
       {

@@ -23,8 +23,8 @@ static const qreal SCALE = 5.0 * FUNCTION_SCALE;
 
 
 Function::Function(int p_functionCount, int *p_mode, int *p_editIndex,
-                   tFunction & point, int p_pointCount, QWidget * parent,
-                   const char *name)
+                   tFunction & point, int /*p_pointCount*/, QWidget * parent,
+                   const char * /*name*/)
 :QGraphicsView(new QGraphicsScene(), parent), point(point)
 {
     int l1;
@@ -273,7 +273,7 @@ void Function::contentsMousePressEvent(QMouseEvent * ev)
    }
 }
 
-void Function::contentsMouseReleaseEvent(QMouseEvent * ev)
+void Function::contentsMouseReleaseEvent(QMouseEvent * /*ev*/)
 {
    QPoint qp;
    int l1;

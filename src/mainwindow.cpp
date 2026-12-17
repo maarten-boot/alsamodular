@@ -16,7 +16,6 @@
 #define PATCHEXT ".ams"
 
 /*string constants for user settings file*/
-static const char CF_HIDERECENTFILES[] = "HideRecentFiles";
 static const char CF_RECENTFILE[] = "RecentFile";
 static const char CF_RESTOREGEOMETRY[] = "RestoreGeometry";
 static const char CF_GEOMETRY[] = "Geometry";
@@ -81,40 +80,42 @@ MainWindow::MainWindow(const ModularSynthOptions& mso): QMainWindow(),
 
 #ifdef NSM_SUPPORT
     fileNewAction = new QAction(tr("&New"), this);
-    fileNewAction->setShortcut(Qt::CTRL + Qt::Key_N);
+    fileNewAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+N")));
     connect(fileNewAction, SIGNAL(triggered()), this, SLOT(fileNew()));
     filePopup->addAction(fileNewAction);
 
     fileOpenAction = new QAction(tr("&Open..."), this);
-    fileOpenAction->setShortcut(Qt::CTRL + Qt::Key_O);
+    fileOpenAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+O")));
     connect(fileOpenAction, SIGNAL(triggered()), this, SLOT(fileOpen()));
     filePopup->addAction(fileOpenAction);
 
     fileOpenDemoAction = new QAction(tr("Open &demo..."), this);
-    fileOpenDemoAction->setShortcut(Qt::CTRL + Qt::Key_D);
+    fileOpenDemoAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+D")));
     connect(fileOpenDemoAction, SIGNAL(triggered()), this,
             SLOT(fileOpenDemo()));
     filePopup->addAction(fileOpenDemoAction);
 
     fileOpenDemoInstrumentAction = new QAction(
             tr("Open demo &instrument..."), this);
-    fileOpenDemoInstrumentAction->setShortcut(Qt::CTRL + Qt::Key_I);
+    fileOpenDemoInstrumentAction->setShortcut(
+            QKeySequence(QStringLiteral("Ctrl+I")));
     connect(fileOpenDemoInstrumentAction, SIGNAL(triggered()), this,
             SLOT(fileOpenDemoInstrument()));
     filePopup->addAction(fileOpenDemoInstrumentAction);
 #else
     filePopup->addAction(tr("&New"), this, SLOT(fileNew()),
-            Qt::CTRL + Qt::Key_N);
+            QKeySequence(QStringLiteral("Ctrl+N")));
     filePopup->addAction(tr("&Open..."), this, SLOT(fileOpen()),
-            Qt::CTRL + Qt::Key_O);
+            QKeySequence(QStringLiteral("Ctrl+O")));
     filePopup->addAction(tr("Open &demo..."), this, SLOT(fileOpenDemo()),
-            Qt::CTRL + Qt::Key_D);
+            QKeySequence(QStringLiteral("Ctrl+D")));
     filePopup->addAction(tr("Open demo &instrument..."), this,
-            SLOT(fileOpenDemoInstrument()), Qt::CTRL + Qt::Key_I);
+            SLOT(fileOpenDemoInstrument()),
+            QKeySequence(QStringLiteral("Ctrl+I")));
 #endif
     fileRecentlyOpenedFiles = filePopup->addMenu(tr("&Recently opened files"));
     filePopup->addAction(tr("&Save"), this, SLOT(fileSave()),
-            Qt::CTRL + Qt::Key_S);
+            QKeySequence(QStringLiteral("Ctrl+S")));
 #ifdef NSM_SUPPORT
     fileSaveAsAction = new QAction(tr("Save &as..."), this);
     connect(fileSaveAsAction, SIGNAL(triggered()), this, SLOT(fileSaveAs()));
@@ -129,13 +130,13 @@ MainWindow::MainWindow(const ModularSynthOptions& mso): QMainWindow(),
             SLOT(saveColors()));
     filePopup->addSeparator();
     filePopup->addAction(tr("&Quit"), qApp, SLOT(closeAllWindows()),
-            Qt::CTRL + Qt::Key_Q);
+            QKeySequence(QStringLiteral("Ctrl+Q")));
     connect(qApp, SIGNAL(lastWindowClosed()), qApp, SLOT(quit()));
 
     synthesisPopup->addAction(tr("&Start"), modularSynth, SLOT(startSynth()),
-            Qt::CTRL + Qt::Key_B);
+            QKeySequence(QStringLiteral("Ctrl+B")));
     synthesisPopup->addAction(tr("Sto&p"), modularSynth, SLOT(stopSynth()),
-            Qt::CTRL + Qt::Key_H);
+            QKeySequence(QStringLiteral("Ctrl+H")));
     synthesisPopup->addAction(tr("&All Voices Off"), modularSynth,
             SLOT(allVoicesOff()));
 
