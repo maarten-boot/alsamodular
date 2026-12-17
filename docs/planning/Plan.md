@@ -11,15 +11,15 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 5. [done] compile_commands.json via `intercept-build` (llvm-21)
 6. [done] clang static analyzer via `analyze-build` (scan-build equivalent, no -j)
 7. [done] clang-tidy (bugprone, clang-analyzer, cert, performance)
-8. [done] ASan/UBSan build + headless run of all demos/testdata → F22–F26 (T27)
+8. [done] ASan/UBSan build + headless run of all demos/testdata → F22–F28 (T27); F22–F25, F27, F28 fixed 9bffbf3
 9. [done] Triage → Findings.md (F1–F21, B1–B5, M1–M12, FP1–FP4)
 10. [ongoing] Review with user, pick batches
-11. [ongoing] Fixes: F1 (a7bba16), F2/F3 (e5ecfe9), F4/F5/F14–F21 (9fdb07f), F6–F8 (078e435), F9/F10 (6ef3b5f), F11 (b6245ef), B1/B2 (21384e1), F13 (c826b0f); F12 closed no change
+11. [ongoing] Fixes: F1 (a7bba16), F2/F3 (e5ecfe9), F4/F5/F14–F21 (9fdb07f), F6–F8 (078e435), F9/F10 (6ef3b5f), F11 (b6245ef), B1/B2 (21384e1), F22–F25/F27/F28 (9bffbf3), F13 (c826b0f); F12 closed no change
 12. [done] Crosscheck #1 + Handover.md
 13. [done] Crosscheck #2 + Handover.md (no new warnings; S1–S11 met except pending manual GUI checks)
 
 ## Next steps
-- Fix F22–F25 (user decision), F26 needs design (restore updateFunction from `point` data?)
+- F26 (deferred by user): Function module table never filled; design: rebuild `f` from `point` data in updateFunction
 - Sanitizer gotchas: JACK RT-thread reports only symbolize with `symbolize=0` + offline llvm-symbolizer; ASan log goes to UBSAN log_path when both set
 - Manual GUI checks pending: T15 (F1), T18 (F7), T19 (F8), T22 (F11)
 - Optional: ASan/UBSan build, load all demos + testdata headless
