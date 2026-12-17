@@ -1,6 +1,6 @@
 # Tests
 
-Status column: PASS / FAIL / TODO (as of crosscheck #2 2026-12-16, HEAD 21384e1).
+Status column: PASS / FAIL / TODO (as of crosscheck #3 2026-12-17, HEAD ccad978).
 
 T1 (S1). Out-of-tree: `autoreconf -i`, `configure CXX=g++`, plain `make -j2` → exit 0, `src/ams` exists (since 21384e1 no B1/B2 workaround needed; see T23). PASS
 T2 (S2). Same with `CXX=clang++ CC=clang` → exit 0. PASS
@@ -8,8 +8,8 @@ T3 (S3). Build logs in scratchpad (`b-gcc/build.log`, `b-clang/build.log`); coun
 T4 (S4). `analyze-build --cdb compile_commands.json -o scan-report` completes; count in Findings.md (13). PASS
 T5 (S5). `run-clang-tidy-21 -p <build>` completes; count in Findings.md (134). PASS
 T6 (S6). Findings.md lists every finding with location, rank, source, status. PASS
-T7 (S7). Each fix commit = one category (a7bba16 uninit, e5ecfe9 UB placeholders, 9fdb07f patch input). PASS
-T8 (S8). Clean rebuild after fixes, warnings diffed vs baseline build.log (file+message, line numbers stripped): clang 511→489, gcc 17→13, removals only. PASS (crosscheck #2)
+T7 (S7). Each fix commit = one category (a7bba16 uninit, e5ecfe9 UB placeholders, 9fdb07f patch input, 9bffbf3 memory errors found by ASan/UBSan). PASS
+T8 (S8). Clean rebuild after fixes, warnings diffed vs baseline build.log (file+message, line numbers stripped, unique): crosscheck #3 gcc 14→12, clang 139→122 (total lines gcc 20→16, clang 2296→2104); no new warnings (one "new" line = two Qt-header warnings interleaved by -j2). PASS (crosscheck #3)
 T15 (S11/F1). m_seq: combo shows "1" on new SEQ module (note_len = 0). TODO manual GUI check
 T16 (S11/F2,F3). `clang++ --analyze` on midicombobox.cpp, midisliderbase.cpp, midicontrollable.cpp → no warnings. PASS
 
@@ -28,6 +28,8 @@ T18 (F7). textedit.cpp: no -Wimplicit-fallthrough in gcc build. Manual: middle-d
 T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → both colours kept. Load old file without ColorPortFont → port font = module font. TODO manual GUI check (file dialog)
 T20 (F9). synthdata.cpp: no -Waddress for jack_set_session_callback; headless run rc 124 (PipeWire returns -95 for session API, as before). PASS
 T21 (F10). synthdata.cpp: pthread_mutex_init checked with `!= 0`; build OK, headless run rc 124. PASS
+T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix); ScopeScreen ctor no longer writes M_scope refs; no -Wshadow-field-in-constructor-modified. Build PASS; GUI TODO manual check
+T26 (F13). exp2_data int-index loop: standalone compare vs old loop, g++/clang++ -O2 → identical; g++ -O2 -ffast-math → old 3064 entries 1 ulp off, new matches exact reference. gcc+clang build OK, headless run rc 124. PASS
 
 ## Sanitizers (S11; F22–F28)
 T27. ASan+UBSan clang build (`-O1 -g -fsanitize=address,undefined -fno-sanitize=vptr`), headless run of no-patch + 5 testdata + 101 demos, 8 s each. Result 2961de3: 24 runs with reports → F22 (19), F23 (3), F24 (1), F26 (1). Rerun at 9bffbf3: only F26 (example_function) left, deferred by user. PASS except F26
@@ -37,8 +39,6 @@ T30 (F24/F25/F27). vocoder_1 under ASan → no heap-buffer-overflow in M_vocoder
 T31 (F26). example_function under UBSan → no out-of-bounds index in M_function::generateCycle; Function module output follows drawn points. TODO
 T32 (F28). v8_seq_demo_2, v8_seq_demo_3 under UBSan → no out-of-bounds auxMap index. PASS 9bffbf3
 Note: under ASan most runs need SIGKILL after SIGTERM (slow teardown, pre-existing); normal gcc/clang builds quit on SIGTERM (rc 124).
-T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix); ScopeScreen ctor no longer writes M_scope refs; no -Wshadow-field-in-constructor-modified. Build PASS; GUI TODO manual check
-T26 (F13). exp2_data int-index loop: standalone compare vs old loop, g++/clang++ -O2 → identical; g++ -O2 -ffast-math → old 3064 entries 1 ulp off, new matches exact reference. gcc+clang build OK, headless run rc 124. PASS
 
 ## Build system (S1; B1, B2)
 T23 (B1). Fresh out-of-tree: `autoreconf -i`, `configure`, plain `make -j2` without manual `mkdir src/translations` → rc 0, `.qm` built. PASS

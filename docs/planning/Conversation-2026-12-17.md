@@ -3,3 +3,5 @@
 - User: fix F22–F25, F26 later; commit when sanitizer run clean. First F22 fix failed to compile (protected ~Module; rc printing bug hid it) → delete via ~QWidget. Second issue: ~MainWindow clearConfig empties listModule → delete all Module children.
 - New F27 (vocoder channel map UB/overflow) found after F24 fix; fixed. New F28 (v8seq aux index −8); user: hold last aux values.
 - Full ASan/UBSan run: only F26 left. Committed 9bffbf3.
+- Peer session (Brisbane) sent a mini-daw todo by mistake; told it wrong session, it withdrew. Nothing changed.
+- Crosscheck #3: clean gcc/clang rebuilds rc 0, warnings unique gcc 14→12, clang 139→122 vs baseline, none new; analyzer on changed files only M7. Tests.md reordered (T22/T26 back in logic section), T7/T8 updated. Plan/Handover updated.
