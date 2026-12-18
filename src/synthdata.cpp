@@ -726,6 +726,12 @@ int SynthData::initJack (int ncapt, int nplay)
 
     rate = jack_get_sample_rate (jack_handle);
     periodsize = MAXIMUM_PERIODSIZE;
+    /* F29: set the cycle size now, not only in the first process callback:
+       modules made before that callback (patch loaded at start) size their
+       buffers from it */
+    cyclesize = jack_get_buffer_size (jack_handle);
+    if (cyclesize > MAXIMUM_PERIODSIZE)
+        cyclesize = MAXIMUM_PERIODSIZE;
     create_zero_data ();
 
     for (int i = 0; i < play_ports; i++)
