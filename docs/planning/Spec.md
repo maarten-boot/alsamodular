@@ -1,0 +1,25 @@
+# Spec — AMS static analysis & bug fixing
+
+S1. Project builds with g++ (Qt5) without errors.
+S2. Project builds with clang++ (Qt5) without errors.
+S3. Build uses `-Wall -Wextra`; warnings captured per compiler in a report.
+S4. Clang static analyzer (scan-build / analyze-build) run on full source; findings recorded.
+S5. clang-tidy (bugprone, clang-analyzer, cert, performance) run with compile_commands.json; findings recorded.
+S6. Findings triaged and ranked: crash/UB > logic > leaks > style; stored in `docs/planning/Findings.md`.
+S7. Fixes only change behaviour where a defect is shown; one category per commit.
+S8. After fixes: no new warnings vs. baseline on both compilers.
+S9. Out of scope unless agreed: Qt6 port, build-system modernisation, translations, demos. Agreed 2026-12-16: B1/B2 Makefile.am fixes in scope; Qt6 later. Agreed 2026-12-17: B3 (configure.ac CPU flags, -ffast-math) in scope; B5 and cleanup M1, M2, M5, M6, M7 in scope; JACK session API kept; M3, M4, M8–M12 out of scope.
+S10. Loading a malformed patch file never crashes or hangs; bad lines are skipped with a warning.
+S11. Each fix is verified: rebuild with both compilers, and runtime check (headless) where the bug is reachable.
+
+## Feature: beginner "just play" (branch feature/autoconnect, agreed 2026-12-18)
+Model: ../software-synth-LMW (JUCE; opens ALSA "default" = PipeWire, plays with no setup).
+S12. JACK: after activate, ams outputs out_0..out_n connect to the physical playback ports in order (as many as both have). Inputs are NOT auto-connected (would open the microphone: desktop privacy indicator, feedback risk).
+S13. MIDI: "ams in" is subscribed to every hardware MIDI source (ALSA seq port type HARDWARE, readable + subscribable, not NO_EXPORT; not own client, not System; MIDI 2.0 clients: endpoint port 0 skipped). Keyboards plugged in later connect too (System Announce → GUI thread rescan; no seq calls in the audio thread). Software MIDI sources (e.g. VMPK, sequencers) are NOT auto-connected (user decision 2026-12-18: hardware only).
+S14. Startup on a PipeWire desktop, no options needed (user decision 2026-12-18 "Both"; "playback only"):
+  a. Without -A and when no JACK server answers (probe with JackNoStartServer), ams re-executes itself under pw-jack if PipeWire runs ($XDG_RUNTIME_DIR/pipewire-0) and pw-jack exists; guard env AMS_PWJACK prevents a loop. Otherwise it goes on as before.
+  b. JACK client opened with JackNoStartServer unless -J (no jackd spawned that takes the card from the desktop).
+  c. ALSA without -d/-C/-P: new read/write backend (zita-alsa-pcmi needs mmap, which the PipeWire/Pulse ALSA plugins lack): tries pcm "pipewire", "pulse", "default" (undefined plugins skipped), 2 outputs, playback only (no microphone). With -d/-C/-P: zita path as before; a device with 0 usable ports now fails instead of running silent.
+  d. ams.desktop unchanged (a covers it).
+S15. Starter patch: when ams starts without a patch file (and not under NSM), it loads demos/example_basic_vcf.ams (no LADSPA plugins needed) as an untitled patch: no file name, not in recent files; Save asks for a name.
+S16. Switches: S12+S13 on by default; preference "Auto-connect audio and MIDI" (Misc tab, saved as AutoConnect 0/1) and command line --no-autoconnect (session only). S15 on by default; preference "Load starter patch at start" (StarterPatch 0/1). Turning auto-connect off never removes existing connections.

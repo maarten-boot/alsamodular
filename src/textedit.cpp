@@ -54,6 +54,7 @@ void TextEdit::mousePressEvent(QMouseEvent *ev)
             sizeDrag = true;
             mousePressPos = ev->pos();
             ev->accept();
+            break;
         default:
             ev->ignore();
             break;
@@ -70,6 +71,7 @@ void TextEdit::mouseReleaseEvent(QMouseEvent *ev)
         #endif
             sizeDrag = false;
             ev->accept();
+            break;
         default:
             ev->ignore();
             break;

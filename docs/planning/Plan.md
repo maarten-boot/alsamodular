@@ -1,0 +1,46 @@
+# AMS (AlsaModularSynth 2.2.1) — coding-error hunt plan
+
+Branch: `analysis/static-check` (dev branch on github.com/maarten-boot/alsamodular; user pushes, Claude read-only).
+Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Handover.md`.
+
+## Status (crosscheck #6 2026-12-17)
+1. [done] Branch + docs/planning
+2. [done] Deps installed system-wide by user (Qt5, fftw3, zita-alsa-pcmi, ladspa-sdk). Qt5 for now.
+3. [done] g++ out-of-tree build `-Wall -Wextra` (needs B1 workaround)
+4. [done] clang++ build with extra warnings
+5. [done] compile_commands.json via `intercept-build` (llvm-21)
+6. [done] clang static analyzer via `analyze-build` (scan-build equivalent, no -j)
+7. [done] clang-tidy (bugprone, clang-analyzer, cert, performance)
+8. [done] ASan/UBSan build + headless run of all demos/testdata → F22–F28 (T27); F22–F25, F27, F28 fixed 9bffbf3
+9. [done] Triage → Findings.md (F1–F21, B1–B5, M1–M12, FP1–FP4)
+10. [ongoing] Review with user, pick batches
+11. [ongoing] Fixes: F1 (a7bba16), F2/F3 (e5ecfe9), F4/F5/F14–F21 (9fdb07f), F6–F8 (078e435), F9/F10 (6ef3b5f), F11 (b6245ef), B1/B2 (21384e1), F22–F25/F27/F28 (9bffbf3), F26 (f2dd773), B3 (174e849), F13 (c826b0f), B5/M1/M2/M5/M6/M7 (c368de6); F12 closed no change
+12. [done] Crosscheck #1 + Handover.md
+13. [done] Crosscheck #2 + Handover.md (no new warnings; S1–S11 met except pending manual GUI checks)
+14. [done] Crosscheck #3 after F13 + sanitizer fixes: clean gcc/clang rebuilds, no new warnings, analyzer on changed files only pre-existing M7; S1–S11 met except manual GUI/listen checks and F26
+15. [done] Crosscheck #4 after F26: clean gcc/clang rebuilds, no new warnings, analyzer clean on F26 files, full ASan/UBSan run (107 patches) no reports; S1–S11 met except manual GUI/listen checks
+16. [done] Crosscheck #5 after B3: fresh out-of-tree gcc/clang configure + build OK; full analyzer run on fresh compile DB = baseline minus F2/F3, no new; full ASan/UBSan run without -ffast-math clean; Spec S9 records B3 agreement
+17. [done] User decisions 2026-12-17: JACK session API keep; B5 fix; cleanup M1, M2, M5, M6, M7 only. Fixed c368de6: gcc/clang warnings only removed, none new; analyzer clean on M7 files; headless demos rc 124
+18. [done] Crosscheck #6 after c368de6: clean gcc/clang rebuilds (-Wall -Wextra) rc 0, none new vs baseline; left per compiler only 3 JACK session deprecation warnings (kept, S9). S7 note: c368de6 groups B5 + M-items as one cleanup category; only output change is dlerror text in LADSPA load error
+
+## Feature: beginner auto-connect (branch feature/autoconnect, Spec S12–S16)
+19. [done] JACK out auto-connect to physical playback (S12); JackNoStartServer unless -J (S14b)
+20. [done] ALSA MIDI hardware sources auto-subscribe + hot-plug via System Announce (S13)
+21. [done] Re-exec under pw-jack when no JACK server (S14a); ALSA read/write desktop backend pipewire/pulse/default, playback only (S14c); zita 0-port device = error
+22. [done] Starter patch example_basic_vcf.ams, untitled (S15)
+23. [done] Preferences AutoConnect / StarterPatch, Misc tab; --no-autoconnect (S16)
+24. [done] Tests T40–T49 (automated part PASS); gcc+clang clean builds, no new warnings; analyzer no new on changed files; man page
+25. [done] Crosscheck #7 (2026-12-18, after aeca5b2): Spec S12–S16 vs code match (diff reviewed); gcc/clang clean builds no new warnings; T40–T49 PASS. Notes: starter patch read from installed DEMOFILEPATH (needs `make install`); MIDI hot-plug reaches the GUI only while synthesis runs (pipe written from call_modules), queued until Start otherwise; JACK inputs deliberately not connected (S12)
+26. [todo] Manual check on Ubuntu 24.04 by user (T50); then push feature/autoconnect + PR decision (both branches)
+
+## Next steps
+- User: push analysis/static-check (2172b0b) and feature/autoconnect (aeca5b2, docs); run T50 on Ubuntu 24.04 with a USB MIDI keyboard
+- Open: .ts translations not regenerated for new strings; window title "noname" with starter patch (could show "starter"); old bug: --nogui long option maps to 'n' (= --nfrag)
+- Manual checks pending (user): GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11); listen vocoder_1 freq/pitch shift (F25/F27) v8 sequencer aux outs (F28), example_function output follows the drawn curves (F26)
+- Push: crosscheck #6 docs commit waits for user
+- Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
+
+## Open questions
+- Qt6 port: later (user, 2026-12-16). B4; 3 files use QRegExp etc.
+- Decided 2026-12-17: JACK session API keep as is; M3, M4, M8–M12 not now
+- Translations/demos: out of scope (assumed)

@@ -41,6 +41,8 @@ class PrefWidget : public QDialog
     QLineEdit* gridMeshEditline;
     QCheckBox* rememberGeometry;
     QCheckBox* hideRecentFiles;
+    QCheckBox* autoConnect;
+    QCheckBox* starterPatch;
    
     void setupColorTab();
     void setupMidiTab();
@@ -75,6 +77,10 @@ class PrefWidget : public QDialog
     bool getRememberGeometry();
     void setHideRecentFiles(bool hide);
     bool getHideRecentFiles();
+    void setAutoConnect(bool on);
+    bool getAutoConnect();
+    void setStarterPatch(bool on);
+    bool getStarterPatch();
 #ifdef NSM_SUPPORT
     void setDisabledHideRecentFiles(bool disable);
 #endif

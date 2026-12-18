@@ -86,8 +86,9 @@ Sample rate [44100]
 VCO edge [1.0]
 
 .TP 10
-.BI "--soundcard " <plug>
-Soundcard [plughw:0,0]
+.BI "--device " <device>
+ALSA device, e.g. plughw:0,0. Without it, ams plays through the desktop
+sound server (ALSA pcm pipewire, pulse or default), playback only.
 
 .TP 10
 .BI "--preset " <file>
@@ -104,6 +105,23 @@ Start without GUI
 .TP 10
 .BI "--name " <name>
 ALSASEQ/JACK clientname, windowtitle
+
+.TP 10
+.B --no-autoconnect
+For this session, do not connect the audio outputs to the speakers and
+MIDI keyboards to ams. Default comes from the preference
+"Auto-connect audio and MIDI" [on].
+
+.SH STARTING
+Without
+.B --alsa
+and when no JACK server answers, ams starts itself again under
+.B pw-jack
+(PipeWire JACK) if PipeWire runs and pw-jack is installed. Otherwise it
+plays through ALSA. With auto-connect on, the JACK outputs go to the
+speakers and hardware MIDI keyboards connect to "ams in", also ones
+plugged in later. Started without a patch file, ams loads the starter
+patch example_basic_vcf.ams (preference "Load starter patch at start").
 
 .SH FILES
 Numerous example and tutorial patches can be found in

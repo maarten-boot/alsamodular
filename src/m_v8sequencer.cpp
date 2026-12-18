@@ -185,6 +185,8 @@ M_v8sequencer::M_v8sequencer(QWidget* parent, int id)
   int l1;
   for (l1 = 0; l1 < synthdata->poly; l1++)
     state[l1] = 0;
+  for (l1 = 0; l1 < MAXPOLY; l1++)
+    oldaux0[l1] = oldaux1[l1] = 0;
 }
 
 M_v8sequencer::~M_v8sequencer() {
@@ -430,6 +432,11 @@ void M_v8sequencer::generateCycle() {
 	float aux0lcl = 0;
 	float aux1lcl = 0;
 
+	//   Only index auxMap while the state belongs to this sequencer;
+	//   otherwise hold the last aux values (F28: index went negative
+	//   in chained sequencers)
+	if ((state[l1] - myfirststate) > -0.5
+	    && (state[l1] - myfirststate) < 7.5) {
        	aux0state = (auxMap[aux0map][ state[l1]-myfirststate]+aux0offset) % 8;
 	switch (aux0src)
 	  {
@@ -463,12 +470,18 @@ void M_v8sequencer::generateCycle() {
 	    aux1lcl = out3[aux1state];
 	    break;
 	  };
+	  oldaux0[l1] = aux0lcl;
+	  oldaux1[l1] = aux1lcl;
+	} else {
+	  aux0lcl = oldaux0[l1];
+	  aux1lcl = oldaux1[l1];
+	}
 
 	data[6][l1][l2] = aux0lcl;   // aux0
 	data[7][l1][l2] = aux1lcl;   // aux1
 
 	//    Gate out - did we take a step?
-	data[8][l1][l2] = m_step[1l][l2]
+	data[8][l1][l2] = m_step[l1][l2]
 	  + m_forward[l1][l2]
 	  + m_backward[l1][l2];
 

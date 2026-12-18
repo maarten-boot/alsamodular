@@ -23,8 +23,8 @@ static const qreal SCALE = 5.0 * FUNCTION_SCALE;
 
 
 Function::Function(int p_functionCount, int *p_mode, int *p_editIndex,
-                   tFunction & point, int p_pointCount, QWidget * parent,
-                   const char *name)
+                   tFunction & point, int /*p_pointCount*/, QWidget * parent,
+                   const char * /*name*/)
 :QGraphicsView(new QGraphicsScene(), parent), point(point)
 {
     int l1;
@@ -83,33 +83,35 @@ Function::~Function()
 {
 }
 
-void Function::updateFunction(int index)
-{/*
-   int l1, z;
-   QPoint qp;
+// Fill the lookup table f, read by M_function::generateCycle, from the
+// points (F26: the Qt3-era body was commented out, f stayed uninitialised).
+// f[0] = x in V, f[1] = output in V. Points are in scene units / FUNCTION_SCALE
+// with y pointing down, so the output is -y ("Linear" mode gives y = x).
+// Sentinels at 0 and pointCount + 1 stop the index search.
+void Function::updateTable(int index)
+{
+    f[0][index][0] = -1e30f;
+    f[0][index][pointCount + 1] = 1e30f;
+    f[1][index][0] = 0;
+    f[1][index][pointCount + 1] = 0;
+    for (int l1 = 0; l1 < pointCount; l1++) {
+        f[0][index][l1 + 1] = point[index][l1].x;
+        f[1][index][l1 + 1] = -point[index][l1].y;
+    }
+}
 
-   *screenPoints[index] = matrix.map(*points[index]);
-   if (*editIndex && (index == *editIndex - 1)) {
-     z = 20;
-   } else {
-     z = 10;
-   }
-   f[0][index][0] = -1e30;
-   f[0][index][pointCount+1] = 1e30;
-   f[1][index][0] = 0;
-   f[1][index][pointCount+1] = 0;
-   for (l1 = 0; l1 < pointCount; l1++) {
-     qp = screenPoints[index]->point(l1);
-     f[0][index][l1 + 1] = (points[index]->point(l1).x() - FUNCTION_CENTER_X) / FUNCTION_SCALE;
-     f[1][index][l1 + 1] = (double)(FUNCTION_HEIGHT - points[index]->point(l1).y() - FUNCTION_CENTER_Y) / (double)FUNCTION_SCALE;
-     canvasFunctionList.at(index)->setPoint(l1, qp.x(), qp.y(), z);
-   }
-    //  repaint(false);*/
+void Function::updateFunction(int index)
+{
+    updateTable(index);
+    for (int l1 = 0; l1 < pointCount; l1++)
+        canvasFunctionList.at(index)->setPoint(l1);
 }
 
 void Function::setPointCount(int count)
 {
     pointCount = count;
+    for (int l1 = 0; l1 < functionCount; l1++)
+        updateTable(l1);
 }
 
 QSize Function::sizeHint() const
@@ -271,7 +273,7 @@ void Function::contentsMousePressEvent(QMouseEvent * ev)
    }
 }
 
-void Function::contentsMouseReleaseEvent(QMouseEvent * ev)
+void Function::contentsMouseReleaseEvent(QMouseEvent * /*ev*/)
 {
    QPoint qp;
    int l1;
@@ -413,6 +415,7 @@ void Function::setPoint(int f_index, int p_index, int x, int y)
     pf.x = (float) (x - FUNCTION_CENTER_X) / FUNCTION_SCALE;
     pf.y = (float) (y - FUNCTION_CENTER_Y) / FUNCTION_SCALE;
     canvasFunctionList.at(f_index)->setPoint(p_index);
+    updateTable(f_index);
 }
 
 QPoint Function::getPoint(int f_index, int p_index)

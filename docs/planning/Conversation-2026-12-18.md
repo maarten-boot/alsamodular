@@ -1,0 +1,11 @@
+# Conversation 2026-12-18
+
+- Resumed after /clear. Branch analysis/static-check pushed (1315a3d). No CI, no releases.
+- User asked how to test on Ubuntu 24.04 → gave apt packages, build, run via pw-jack, per-test GUI/listen/CPU steps.
+- Added those steps to Tests.md ("Manual checks on Ubuntu 24.04").
+- User asked: make ams play like ../software-synth-LMW (JUCE; plays on desktop default with no setup). Decisions: all of a–d, auto-connect on by default, new branch feature/autoconnect.
+- Found: zita-alsa-pcmi needs mmap; PipeWire/Pulse ALSA plugins lack it → ALSA fallback could not play on a PipeWire desktop. User chose "Both": re-exec under pw-jack + new ALSA read/write backend; ALSA fallback playback only (no mic).
+- Implemented S12–S16; JACK inputs not auto-connected (mic). Desktop file left unchanged (re-exec covers it). Man page updated.
+- Tests T40–T49 PASS (fake hardware MIDI client; file-plugin ALSA config for silent render). Note: first JACK test sent fake notes to the real speakers (short beeps); later runs silent.
+- Crosscheck #7: Spec S12–S16 vs code match; notes (starter needs install, hot-plug while synthesis runs) in Plan 25; Handover.md rewritten.
+- VMPK for testing: software port, not auto-connected; user decided 2026-12-18: keep auto-connect hardware only (Spec S13, T50 note).

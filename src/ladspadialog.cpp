@@ -120,7 +120,8 @@ LadspaDialog::LadspaDialog()
       }
       ladspa_dsc_func =(LADSPA_Descriptor_Function)dlsym(so_handle, "ladspa_descriptor");
       if ((error = dlerror()) != NULL) {
-        fprintf(stderr, "Error accessing LADSPA descriptor in %s.\n", globbuf.gl_pathv[l1]);
+        fprintf(stderr, "Error accessing LADSPA descriptor in %s: %s\n",
+                globbuf.gl_pathv[l1], error);
         continue;
       }
       qs = globbuf.gl_pathv[l1];

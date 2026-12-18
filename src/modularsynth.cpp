@@ -161,6 +161,19 @@ ModularSynth::~ModularSynth()
   midiWidget->close();
   ladspaDialog->close();
   delete ladspaDialog;
+
+  // Modules use synthdata in their destructors. synthdata is a QObject child
+  // created before the modules, so ~QObject would delete it first (F22).
+  // Unregister and delete the modules here, while synthdata is still alive.
+  // Modules removed earlier (clearConfig, deleteModule) only got deleteLater(),
+  // which no longer runs once the event loop has ended: take all Module
+  // children, not only listModule.
+  clearConfig(false);
+  const QList<Module *> modules =
+      findChildren<Module *>(QString(), Qt::FindDirectChildrenOnly);
+  // ~Module is protected; delete through the public virtual ~QWidget.
+  for (Module *m : modules)
+    delete static_cast<QWidget *>(m);
   //synthdata is child of modularsynth => !delete synthdata;
 }
 
@@ -331,8 +344,11 @@ void ModularSynth::mouseReleaseEvent(QMouseEvent *ev)
 
 int ModularSynth::go(bool forceJack, bool forceAlsa)
 {
-    if ((synthdata->seq_handle = open_seq()))
+    if ((synthdata->seq_handle = open_seq())) {
         initSeqNotifier();
+        if (synthdata->autoConnect)
+            autoConnectMidi();
+    }
     else
         qWarning("%s", QObject::tr("Alsa MIDI won't work!").toUtf8().constData());
 
@@ -340,9 +356,13 @@ int ModularSynth::go(bool forceJack, bool forceAlsa)
 
     int err = forceAlsa ? -1 : synthdata->initJack(ncapt, nplay);
 
-    if (err < 0 && !forceJack)
-        err = synthdata->initAlsa(cname, pname,
-                fsamp, frsize, nfrags, ncapt, nplay);
+    if (err < 0 && !forceJack) {
+        if (cname.isEmpty() && pname.isEmpty())
+            err = synthdata->initAlsaDesktop(fsamp, frsize, nfrags, nplay);
+        else
+            err = synthdata->initAlsa(cname, pname,
+                    fsamp, frsize, nfrags, ncapt, nplay);
+    }
 
     if (err < 0)
 	exit(err);
@@ -379,6 +399,38 @@ int ModularSynth::getSynthDataPoly()
     return synthdata->poly;
 }
 
+/* Spec S13: listen to System Announce for MIDI devices plugged in later,
+   and connect the hardware MIDI sources present now. */
+void ModularSynth::autoConnectMidi()
+{
+    if (!synthdata->seq_handle || synthdata->midi_in_port < 0)
+        return;
+    int err = snd_seq_connect_from(synthdata->seq_handle,
+            synthdata->midi_in_port, SND_SEQ_CLIENT_SYSTEM,
+            SND_SEQ_PORT_SYSTEM_ANNOUNCE);
+    if (err < 0 && err != -EBUSY)
+        qWarning("MIDI: no hot-plug, System Announce: %s", snd_strerror(err));
+    synthdata->connectMidiSources();
+}
+
+/* Spec S16: switching on connects now; switching off keeps what exists. */
+void ModularSynth::setAutoConnect(bool on)
+{
+    if (on == synthdata->autoConnect)
+        return;
+    synthdata->autoConnect = on;
+    if (!on)
+        return;
+    autoConnectMidi();
+    if (synthdata->withJack)
+        synthdata->connectJackOutputs();
+}
+
+bool ModularSynth::getAutoConnect() const
+{
+    return synthdata->autoConnect;
+}
+
 snd_seq_t *ModularSynth::open_seq() {
 
     snd_seq_t *seq_handle;
@@ -402,6 +454,7 @@ snd_seq_t *ModularSynth::open_seq() {
         snd_seq_close(seq_handle);
         return NULL;
     }
+    synthdata->midi_in_port = inPort;
     for (int l1 = 0; l1 < 2; ++l1)
         if ((synthdata->midi_out_port[l1] =
                     snd_seq_create_simple_port(seq_handle, "ams out",
@@ -494,6 +547,8 @@ void ModularSynth::midiAction(int fd)
     }
     if (pipeIn[0] & 4)
 	guiWidget->setCurrentPresetText();
+    if ((pipeIn[0] & 8) && synthdata->autoConnect)
+        synthdata->connectMidiSources();
 }
 
 /* redraws complete module area when a module connection is changed*/
@@ -933,7 +988,7 @@ void ModularSynth::newM_noise()
     modified = true;
 }
 
-void ModularSynth::add_noise2(int id)
+void ModularSynth::add_noise2(int /*id*/)
 {
     M_noise2 *m = new M_noise2(this);
     if (m != NULL)
@@ -1517,6 +1572,7 @@ void ModularSynth::loadColors() {
         /*remember last used directory for color files*/
         setColorPath(config_fn.left(config_fn.lastIndexOf('/')));
 
+        bool portFontSet = false;
         while (Fscanf(f, "%s", sc) != EOF) {
             qs = QString(sc);
             if (qs.contains(CF_BACKGROUNDCOLOR, Qt::CaseInsensitive)) {
@@ -1532,7 +1588,8 @@ void ModularSynth::loadColors() {
                 setColor(f, synthdata->colorModuleFont);
             }
             else if (qs.contains(CF_PORTFONTCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorModuleFont);
+                setColor(f, synthdata->colorPortFont);
+                portFontSet = true;
             }
             else if (qs.contains(CF_JACKCOLOR, Qt::CaseInsensitive)) {
                 setColor(f, synthdata->colorJack);
@@ -1543,8 +1600,9 @@ void ModularSynth::loadColors() {
         }
         fclose(f);
 
-        /*some defaults*/
-        synthdata->colorPortFont = synthdata->colorModuleFont;
+        /*old color files lack ColorPortFont: default to module font*/
+        if (!portFontSet)
+            synthdata->colorPortFont = synthdata->colorModuleFont;
         refreshColors();
     }
 }
@@ -1611,6 +1669,28 @@ void ModularSynth::saveColors() {
     }
 }
 
+/* Patch file input checks: a malformed or truncated line must not
+ * index past the token list or past fixed-size module arrays. */
+static bool enoughTokens(const QStringList &tokens, int count,
+        const QString &line)
+{
+    if (tokens.count() >= count)
+        return true;
+    qWarning("Patch line ignored, expected %d fields: %s", count,
+            line.toUtf8().constData());
+    return false;
+}
+
+static bool inRange(int value, int min, int max, const char *what,
+        const QString &line)
+{
+    if (value >= min && value <= max)
+        return true;
+    qWarning("Patch line ignored, %s %d outside %d..%d: %s", what, value,
+            min, max, line.toUtf8().constData());
+    return false;
+}
+
 void ModularSynth::load(QTextStream& ts)
 {
   int moduleID = 0;
@@ -1652,6 +1732,8 @@ void ModularSynth::load(QTextStream& ts)
     //   0       1    2      3     4       5        6        7
     else if (qs.startsWith("Module", Qt::CaseInsensitive) && !commentFlag) {
         tokens = qs.split(' ');
+      if (!enoughTokens(tokens, 5, qs))
+          continue;
       M_type = (M_typeEnum)tokens[1].toInt();
       moduleID = tokens[2].toInt();
       newBoxPos.setX(tokens[3].toInt());
@@ -1659,6 +1741,8 @@ void ModularSynth::load(QTextStream& ts)
 
       switch (M_type) {
           case M_type_ladspa:
+              if (!enoughTokens(tokens, 8, qs))
+                  continue;
               newLadspaPolyFlag = tokens[5].toInt();
               ladspaLibName = tokens[6];
               pluginName = qs.section(' ', 7);
@@ -1679,12 +1763,54 @@ void ModularSynth::load(QTextStream& ts)
               break;
           case M_type_scquantizer:
           case M_type_scmcv:
+              if (!enoughTokens(tokens, 6, qs))
+                  continue;
               scalaName = tokens[5];
               break;
           default:
-              subID1 = tokens[5].toInt();
-              subID2 = tokens[6].toInt();
+              // older/hand-written patches may omit unused subIDs
+              subID1 = tokens.value(5).toInt();
+              subID2 = tokens.value(6).toInt();
               break;
+      }
+
+      // module sizes index fixed arrays in the module classes
+      {
+          bool sizeOk = true;
+          switch (M_type) {
+              case M_type_seq:
+                  sizeOk = inRange(subID1, 1, MODULE_SEQ_MAX_LEN,
+                          "sequencer length", qs);
+                  break;
+              case M_type_ad:
+                  sizeOk = inRange(subID1, 1, MAX_ANALOGUE_DRIVER_OUT,
+                          "output count", qs);
+                  break;
+              case M_type_mix:
+                  sizeOk = inRange(subID1, 1, MAX_MIX_IN,
+                          "input count", qs);
+                  break;
+              case M_type_stereomix:
+                  sizeOk = inRange(subID1, 1, MAX_STEREOMIX_IN,
+                          "input count", qs);
+                  break;
+              case M_type_function:
+                  sizeOk = inRange(subID1, 1, MAX_FUNCTIONS,
+                          "function count", qs);
+                  break;
+              case M_type_vcorgan:
+                  sizeOk = inRange(subID1, 1, MODULE_VCORGAN_MAX_OSC,
+                          "oscillator count", qs);
+                  break;
+              case M_type_dynamicwaves:
+                  sizeOk = inRange(subID1, 1, MODULE_DYNAMICWAVES_MAX_OSC,
+                          "oscillator count", qs);
+                  break;
+              default:
+                  break;
+          }
+          if (!sizeOk)
+              continue;
       }
 
       switch(M_type) {
@@ -1855,8 +1981,9 @@ void ModularSynth::load(QTextStream& ts)
     // Comment <id> <..> <xpos> <ypos> <width> <height>
     else if (qs.startsWith("Comment", Qt::CaseInsensitive) && !commentFlag) {
         tokens = qs.split(' ');
-        textEditID = tokens[1].toInt();
-        //textEditID = tokens[2].toInt();
+        if (!enoughTokens(tokens, 7, qs))
+            continue;
+        // tokens[1] (id) unused: #PARA# finds comments by list position
         newBoxPos.setX(tokens[3].toInt());
         newBoxPos.setY(tokens[4].toInt());
         w = tokens[5].toInt();
@@ -1874,6 +2001,8 @@ void ModularSynth::load(QTextStream& ts)
 
     // Port <idx1> <idx2> <modid1> <modid2>
     if (qs.startsWith("Port", Qt::CaseInsensitive)) {
+        if (!enoughTokens(tokens, 5, qs))
+            continue;
         index1 = tokens[1].toInt();
         index2 = tokens[2].toInt();
         moduleID1 = tokens[3].toInt();
@@ -1916,6 +2045,8 @@ void ModularSynth::load(QTextStream& ts)
 
     // ColorP <idx1> <idx2> <modid1> <modid2> <r1> <g1> <b1> <r2> <g2> <b2>
     else if (qs.startsWith("ColorP", Qt::CaseInsensitive)) {
+        if (!enoughTokens(tokens, 11, qs))
+            continue;
         index1 = tokens[1].toInt();
         index2 = tokens[2].toInt();
         moduleID1 = tokens[3].toInt();
@@ -1958,13 +2089,17 @@ void ModularSynth::load(QTextStream& ts)
     // FSlider <modid> <idx> <value> <islog> <s_min> <s_max> <midisign>
     //   0        1      2      3      4        5       6        7
     else if (qs.startsWith("FSlider", Qt::CaseInsensitive)) {
+      if (!enoughTokens(tokens, 7, qs))
+          continue;
       moduleID = tokens[1].toInt();
       index = tokens[2].toInt();
       value = tokens[3].toInt();
       isLog = (tokens[4].toInt() == 1);
       sliderMin = tokens[5].toInt();
       sliderMax = tokens[6].toInt();
-      if (tokens.count() > 6)
+      // midisign is optional; was "count() > 6", reading tokens[7]
+      // one past the end on 7-field lines
+      if (tokens.count() > 7)
           midiSign = tokens[7].toInt();
 
       m = getModuleWithId(moduleID);
@@ -1985,6 +2120,8 @@ void ModularSynth::load(QTextStream& ts)
     // integer slider
     // ISlider <modid> <idx> <value> <midisign>
     else if (qs.startsWith("ISlider", Qt::CaseInsensitive)) {
+        if (!enoughTokens(tokens, 5, qs))
+            continue;
         moduleID = tokens[1].toInt();
         index = tokens[2].toInt();
         value = tokens[3].toInt();
@@ -2004,6 +2141,8 @@ void ModularSynth::load(QTextStream& ts)
     // float slider
     // LSlider <modid> <idx> <value> <midisign>
     else if (qs.startsWith("LSlider", Qt::CaseInsensitive)) {
+      if (!enoughTokens(tokens, 5, qs))
+          continue;
       moduleID = tokens[1].toInt();
       index = tokens[2].toInt();
       value = tokens[3].toInt();
@@ -2021,6 +2160,8 @@ void ModularSynth::load(QTextStream& ts)
     }
 
     else if (qs.startsWith("ComboBox", Qt::CaseInsensitive)) {
+      if (!enoughTokens(tokens, 5, qs))
+          continue;
       moduleID = tokens[1].toInt();
       index = tokens[2].toInt();
       value = tokens[3].toInt();
@@ -2039,6 +2180,8 @@ void ModularSynth::load(QTextStream& ts)
     }
 
     else if (qs.startsWith("CheckBox", Qt::CaseInsensitive)) {
+      if (!enoughTokens(tokens, 5, qs))
+          continue;
       moduleID = tokens[1].toInt();
       index = tokens[2].toInt();
       value = tokens[3].toInt();
@@ -2055,10 +2198,16 @@ void ModularSynth::load(QTextStream& ts)
     }
 
     else if (qs.startsWith("Function", Qt::CaseInsensitive)) {
+      if (!enoughTokens(tokens, 5, qs))
+          continue;
       moduleID = tokens[1].toInt();
       index = tokens[2].toInt();
       subID1 = tokens[3].toInt();
       subID2 = tokens[4].toInt();
+      // pointCount indexes f[..][..][pointCount + 1] and divides by
+      // pointCount - 1
+      if (!inRange(subID2, 2, MAX_POINTS, "point count", qs))
+          continue;
 
       m = getModuleWithId(moduleID);
       if (m != NULL) {
@@ -2069,6 +2218,8 @@ void ModularSynth::load(QTextStream& ts)
     }
 
     else if (qs.startsWith("Point", Qt::CaseInsensitive)) {
+      if (!enoughTokens(tokens, 7, qs))
+          continue;
       moduleID = tokens[1].toInt();
       index = tokens[2].toInt();
       subID1 = tokens[3].toInt();
@@ -2079,7 +2230,11 @@ void ModularSynth::load(QTextStream& ts)
       m = getModuleWithId(moduleID);
       if (m != NULL) {
           Function* fnc = m->configDialog->getFunction(index);
-          if (fnc != NULL)
+          if (fnc != NULL
+                  && inRange(subID1, 0, fnc->functionCount - 1,
+                      "function index", qs)
+                  && inRange(subID2, 0, MAX_POINTS - 1,
+                      "point index", qs))
               fnc->setPoint(subID1, subID2, x, y);
       }
     }
@@ -2091,7 +2246,12 @@ void ModularSynth::load(QTextStream& ts)
         }
     }
 
-    else if (qs.contains("MIDI", Qt::CaseInsensitive)) {
+    // xxMIDI <modid> <idx> <type> <ch> <param>
+    // match the tag only: "contains" also caught names like
+    // Parameter "MIDI Vol" ...
+    else if (tokens[0].endsWith("MIDI", Qt::CaseInsensitive)) {
+        if (!enoughTokens(tokens, 6, qs))
+            continue;
         moduleID = tokens[1].toInt();
         index = tokens[2].toInt();
         type = tokens[3].toInt();
@@ -2149,9 +2309,8 @@ void ModularSynth::load(QTextStream& ts)
 
     // #PARA# <te_id> <..> <line_idx>
     else if (qs.startsWith("#PARA#", Qt::CaseInsensitive)) {
-        textEditID = tokens[1].toInt();
+        textEditID = tokens.value(1).toInt();
         //textEditID = tokens[2].toInt();
-        index = tokens[3].toInt();
         qs = ts.readLine();
 
         if (!qs.startsWith("#ARAP#", Qt::CaseInsensitive)) {
@@ -2159,7 +2318,9 @@ void ModularSynth::load(QTextStream& ts)
         } else {
             para = " ";
         }
-        while (!qs.startsWith("#ARAP#", Qt::CaseInsensitive)) {
+        // stop at EOF: a missing #ARAP# looped forever
+        while (!qs.startsWith("#ARAP#", Qt::CaseInsensitive)
+                && !ts.atEnd()) {
             qs = ts.readLine();
 
             if (!qs.startsWith("#ARAP#", Qt::CaseInsensitive)) {
@@ -2191,6 +2352,9 @@ void ModularSynth::load(QTextStream& ts)
             pos += rx.matchedLength();
             QString number = qs.mid(pos);
             number = number.trimmed();
+            if (!inRange(number.toInt(), 0, guiWidget->tabList.count() - 1,
+                        "tab index", qs))
+                continue;
             guiWidget->setTab(number.toInt());
             guiWidget->addFrame(rx.cap(1));
         }
@@ -2209,7 +2373,8 @@ void ModularSynth::load(QTextStream& ts)
             QString numbers = qs.mid(pos);
             numbers = numbers.trimmed();
             tokens = numbers.split(' ');
-            if (tokens.isEmpty()) {
+            // split() never returns an empty list; need modid and index
+            if (tokens.count() < 2) {
                 qWarning("%s", QObject::tr("No parameter values found.").toUtf8().constData());
                 continue;
             }
@@ -2263,9 +2428,13 @@ void ModularSynth::load(QTextStream& ts)
     }
 
     else if (qs.startsWith("Program", Qt::CaseInsensitive)) {
-
+        if (!enoughTokens(tokens, 3, qs))
+            continue;
         index = tokens[1].toInt();
         value = tokens[2].toInt();
+        // indexes presetList[MAX_PRESETS]
+        if (!inRange(index, 0, MAX_PRESETS - 1, "program", qs))
+            continue;
 
         if (index != currentProgram) {
             currentProgram = index;

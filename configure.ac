@@ -3,7 +3,7 @@
 
 AC_PREREQ([2.71])
 AC_INIT([ams],[2.2.1],[alsamodular-devel@lists.sourceforge.net])
-AC_CANONICAL_TARGET
+AC_CANONICAL_HOST
 AC_CONFIG_SRCDIR([src/box.h])
 AC_CONFIG_HEADERS([src/config.h])
 AM_INIT_AUTOMAKE([dist-bzip2 dist-xz])
@@ -48,34 +48,20 @@ AC_FUNC_STAT
 dnl set basic compiler flags
 AMS_CORE_CXXFLAGS="-Wall"
 
-dnl set compiler optimization flags
-AC_MSG_CHECKING(which processor class to optimize for)
-case "$target" in
-    i486-*-*)
-         AMS_OPT_CXXFLAGS="-march=i486"
-         AC_MSG_RESULT(i486)
-         ;;
-    i586-*-*)
-         AMS_OPT_CXXFLAGS="-march=pentium"
-         AC_MSG_RESULT(i586)
-         ;;
-    i686-*-*)
-         AMS_OPT_CXXFLAGS="-march=pentiumpro -msse -mfpmath=sse -ffast-math"
-         AC_MSG_RESULT(i686)
-         ;;
-    i786-*-*)
-         AMS_OPT_CXXFLAGS="-march=pentium4 -msse -mfpmath=sse -ffast-math"
-         AC_MSG_RESULT(i786)
-         ;;
-    x86_64-*-*)
-         AMS_OPT_CXXFLAGS="-m64 -msse -mfpmath=sse -ffast-math"
-         AC_MSG_RESULT(x86_64)
+dnl CPU-specific flags (B3): none by default; set -march etc. through CXXFLAGS.
+dnl No -ffast-math: the audio threads set flush-to-zero / denormals-are-zero
+dnl themselves (setDenormalsToZero in src/synthdata.cpp). 32-bit x86 gets SSE math so
+dnl that setting covers the float code too (x87 has no FTZ/DAZ).
+AC_MSG_CHECKING([extra compiler flags for $host_cpu])
+case "$host_cpu" in
+    i?86)
+         AMS_OPT_CXXFLAGS="-msse -mfpmath=sse"
          ;;
     *)
-         AC_MSG_RESULT(i386)
-         AC_MSG_WARN(This is probably not what you want, use --target)
+         AMS_OPT_CXXFLAGS=""
          ;;
 esac
+AC_MSG_RESULT([${AMS_OPT_CXXFLAGS:-none}])
 
 if test "x$AMS_OPT_CXXFLAGS" = "x"; then
     AMS_CXXFLAGS=$AMS_CORE_CXXFLAGS

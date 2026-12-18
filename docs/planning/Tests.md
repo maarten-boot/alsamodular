@@ -1,0 +1,117 @@
+# Tests
+
+Status column: PASS / FAIL / TODO (as of crosscheck #5 2026-12-17, HEAD a5ddc6b).
+
+T1 (S1). Out-of-tree: `autoreconf -i`, `configure CXX=g++`, plain `make -j2` → exit 0, `src/ams` exists (since 21384e1 no B1/B2 workaround needed; see T23). PASS
+T2 (S2). Same with `CXX=clang++ CC=clang` → exit 0. PASS
+T3 (S3). Build logs in scratchpad (`b-gcc/build.log`, `b-clang/build.log`); counts in Findings.md. PASS
+T4 (S4). `analyze-build --cdb compile_commands.json -o scan-report` completes; count in Findings.md (13). PASS Crosscheck #5 (fresh compile DB, no -ffast-math): 8 reports = FP1–FP3, M7 dead stores, ladspadialog nested dead store; F2/F3 reports gone; no new. PASS
+T5 (S5). `run-clang-tidy-21 -p <build>` completes; count in Findings.md (134). PASS
+T6 (S6). Findings.md lists every finding with location, rank, source, status. PASS
+T7 (S7). Each fix commit = one category (a7bba16 uninit, e5ecfe9 UB placeholders, 9fdb07f patch input, 9bffbf3 memory errors found by ASan/UBSan). PASS
+T8 (S8). Clean rebuild after fixes, warnings diffed vs baseline build.log (file+message, line numbers stripped, unique): crosscheck #4 gcc 14→11, clang 138→121; no new warnings (apparent "new" lines = two warnings interleaved by -j2; checked raw counts). PASS (crosscheck #4)
+T15 (S11/F1). m_seq: combo shows "1" on new SEQ module (note_len = 0). TODO manual GUI check
+T16 (S11/F2,F3). `clang++ --analyze` on midicombobox.cpp, midisliderbase.cpp, midicontrollable.cpp → no warnings. PASS
+
+## Patch-file input (S10; F4, F5, F14–F21) — all PASS at 9fdb07f
+Run: `HOME=<tmp> QT_QPA_PLATFORM=offscreen timeout -k 2 6 pw-jack <build>/src/ams -J <patch>`; rc 124 = still running after timeout = OK.
+T9 (F4/F20). `testdata/case-c1.ams` (seq length 1000): old segfault (139); fixed → warning "sequencer length 1000 outside 1..32", rc 124.
+T10 (F5). `testdata/case-c2.ams` (`Module 1`): old Qt ASSERT abort (134); fixed → "expected 5 fields", rc 124.
+T11 (F17). `testdata/case-c3.ams` (`Program 999 1`): old abort (134); fixed → "program 999 outside 0..127", rc 124.
+T12 (F15). `testdata/case-c4.ams` (#PARA# without #ARAP#): old hangs (killed 137); fixed → rc 124, GUI up.
+T13 (F5–F21). `testdata/malformed-patch.ams`: every bad line gives a warning, no crash.
+T14 (regression). `demos/JungleBird.ams` loads as before (stops at LADSPA-missing dialog when cmt plugin absent).
+
+## Logic fixes (S11; F6–F8)
+T17 (F6). intmidislider.cpp: no -Wself-assign in clang build; IntMidiSlider::componentType = ctor arg. PASS (build)
+T18 (F7). textedit.cpp: no -Wimplicit-fallthrough in gcc build. Manual: middle-drag resize of text edit still works, event accepted. TODO manual GUI check
+T19 (F8). Load colour file with distinct ColorModuleFont and ColorPortFont → both colours kept. Load old file without ColorPortFont → port font = module font. TODO manual GUI check (file dialog)
+T20 (F9). synthdata.cpp: no -Waddress for jack_set_session_callback; headless run rc 124 (PipeWire returns -95 for session API, as before). PASS
+T21 (F10). synthdata.cpp: pthread_mutex_init checked with `!= 0`; build OK, headless run rc 124. PASS
+T22 (F11). New Scope module: Trigger tab shows "Continuous" (same as before fix); ScopeScreen ctor no longer writes M_scope refs; no -Wshadow-field-in-constructor-modified. Build PASS; GUI TODO manual check
+T26 (F13). exp2_data int-index loop: standalone compare vs old loop, g++/clang++ -O2 → identical; g++ -O2 -ffast-math → old 3064 entries 1 ulp off, new matches exact reference. gcc+clang build OK, headless run rc 124. PASS
+
+## Sanitizers (S11; F22–F28)
+T27. ASan+UBSan clang build (`-O1 -g -fsanitize=address,undefined -fno-sanitize=vptr`), headless run of no-patch + 5 testdata + 101 demos, 8 s each. Result 2961de3: 24 runs with reports → F22 (19), F23 (3), F24 (1), F26 (1). Rerun at crosscheck #4 (78eb564): no sanitizer reports in 107 runs. PASS
+T28 (F22). Quit with a patch loaded (SIGTERM → clean quit) under ASan → no use-after-free in module dtors. PASS 9bffbf3
+T29 (F23). v8_seq_demo_1..3 under ASan → no heap-buffer-overflow in M_v8sequencer::generateCycle. PASS 9bffbf3
+T30 (F24/F25/F27). vocoder_1 under ASan → no heap-buffer-overflow in M_vocoder::generateCycle. PASS 9bffbf3
+T31 (F26). example_function under UBSan → no out-of-bounds index in M_function::generateCycle; Function module output follows drawn points. PASS f2dd773 (UBSan clean on example_function + malformed-patch; output values: manual listen/scope check TODO)
+T32 (F28). v8_seq_demo_2, v8_seq_demo_3 under UBSan → no out-of-bounds auxMap index. PASS 9bffbf3
+Note: under ASan most runs need SIGKILL after SIGTERM (slow teardown, pre-existing); normal gcc/clang builds quit on SIGTERM (rc 124).
+
+## Build system (S1; B1, B2, B3)
+T23 (B1). Fresh out-of-tree: `autoreconf -i`, `configure`, plain `make -j2` without manual `mkdir src/translations` → rc 0, `.qm` built. PASS Re-run crosscheck #5 after B3 (configure.ac changed): fresh gcc and clang dirs, configure + plain make -j2 rc 0, 2 .qm built, "extra compiler flags for x86_64... none". PASS
+T24 (B2). After `touch src/textedit.cpp`, plain `make -j2` → rc 0, no lupdate run, tracked `.ts` unchanged. PASS
+T25 (B2). `make -C src update-translations` (out-of-tree) → rc 0, lupdate updates srcdir `.ts`. PASS (changes reverted)
+T33 (B3). After `autoreconf -i`, configure on x86_64 prints "extra compiler flags for x86_64... none"; no `-ffast-math`/`-march` in compile lines; clean gcc/clang rebuild, warnings unchanged vs crosscheck #4. PASS 174e849
+T34 (B3). `case $host_cpu`: i?86 → `-msse -mfpmath=sse`, x86_64/aarch64/armv7l → none (shell check). PASS
+T35 (B3). FTZ/DAZ: standalone test, MXCSR 0x1f80 → 0x9fc0 in the calling thread only; FLT_MIN*0.5 = 5.9e-39 before, 0 after. Full ASan/UBSan run (107 patches) without -ffast-math: no reports. PASS 174e849
+T36 (B3). Denormal CPU load on reverb tails (GVerb etc.) not measurable here: LADSPA plugins missing. TODO (user, with plugins installed)
+
+## Cleanup (S9, S11; B5, M1, M2, M5, M6, M7)
+T37 (B5/M2/M5/M6). gcc + clang rebuild after c368de6: warnings removed (ccomplex, deprecated-copy MidiControllerKey, unused CF_HIDERECENTFILES/textRect, 6 unused params), none new vs HEAD before change. PASS c368de6
+T38 (M7). clang analyzer on modularsynth, m_vocoder, midiwidget, ladspadialog, mainwindow: 0 warnings. PASS c368de6
+T39 (M1/M7). Headless gcc + clang: analog_memory_1 (Comment/#PARA#), vocoder_1, v8_seq_demo_2 rc 124. PASS c368de6. Manual: Ctrl+N/O/D/I/S/Q/B/H shortcuts work in GUI. TODO manual GUI check
+
+## Manual checks on Ubuntu 24.04 (user; T15, T18, T19, T22, T26/T31, T27–T32 listen, T36, T39)
+Setup (PipeWire; JACK via `pw-jack`):
+```bash
+sudo apt install build-essential autoconf automake libtool pkg-config \
+  qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
+  libasound2-dev libjack-jackd2-dev pipewire-jack \
+  libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk \
+  swh-plugins cmt tap-plugins qpwgraph
+git clone https://github.com/maarten-boot/alsamodular.git
+cd alsamodular && git checkout analysis/static-check
+autoreconf -i
+mkdir ../ams-build && cd ../ams-build
+../alsamodular/configure CXXFLAGS="-O1 -g -Wall -Wextra"
+make -j2
+HOME=$(mktemp -d) pw-jack ./src/ams -J    # temp HOME keeps real config untouched
+# branch feature/autoconnect: plain `./src/ams` also works (re-exec under pw-jack, auto-connect).
+# Starter patch is read from the installed demos dir: configure --prefix=$HOME/ams-test, make install,
+# then run $HOME/ams-test/bin/ams
+```
+swh-plugins, cmt, tap-plugins = LADSPA plugins (needed by demos and T36).
+
+GUI:
+- T15: Module → Sequencers → SEQ 24 (or SEQ 32), open config → note-length combo shows "1".
+- T18: add Comment module, middle-drag its text box → box resizes, no glitch.
+- T19a: File → Load Colors…, `colors/colordef01.acs` (no ColorPortFont) → port font = module font (yellow).
+- T19b: copy colordef01.acs, add line `ColorPortFont 0 255 255`, load → module font yellow, port font cyan.
+- T22: add Scope module, open config, Trigger tab → "Continuous".
+- T39: Ctrl+N New, Ctrl+O Open, Ctrl+D Open demo, Ctrl+I Open demo instrument, Ctrl+S Save, Ctrl+Q Quit,
+  Ctrl+B Start synthesis, Ctrl+H Stop synthesis → each works.
+
+Listen (File → Open demo; connect outputs to speakers in qpwgraph):
+- T30 listen: vocoder_1 → clean vocoder sound, no clicks or dropouts (F25, F27).
+- T32 listen: v8_seq_demo_2, v8_seq_demo_3 → aux outputs carry sound (F28).
+- T31 listen: example_function → output follows drawn function (F26).
+
+CPU:
+- T36: patch with GVerb (swh), let reverb tail decay to silence, watch `ams` in `top` → no CPU rise during tail (B3 FTZ/DAZ).
+
+Results: report PASS/FAIL per test id; update the matching T line above.
+
+## Beginner auto-connect (S12–S16; branch feature/autoconnect)
+Automated on this host (Ubuntu 26.04, PipeWire 1.6, pipewire-jack, no pipewire-alsa), gcc build installed to a scratch prefix,
+`HOME=<tmp> QT_QPA_PLATFORM=offscreen timeout -k 2 N <ams>`. Fake MIDI keyboard = small ALSA seq client, port type HARDWARE.
+T40 (S12). `pw-jack ams`: log "JACK: 2 output(s) connected to playback"; pw-link: ams_1:out_0 → playback_FL, out_1 → playback_FR; inputs unconnected. PASS
+T41 (S13). Fake keyboard running before start → "MIDI: connected FakeKbd MIDI 1"; aconnect: FakeKbd → ams in. PASS
+T42 (S13). Fake keyboard started while ams runs (hot-plug) → connected within ~1 s; no "Unsupported MIDI event" lines. PASS
+T43 (S16). `--no-autoconnect`: no JACK links, no MIDI subscriptions. PASS
+T44 (S14a). Plain `ams` (no pw-jack typed, no JACK server): "No JACK server; starting again under pw-jack", then T40 result. PASS
+T45 (S14c). `AMS_PWJACK=1 ams` (no re-exec) and `ams -A`: "ALSA playback device "pulse" opened with 2 outputs (desktop sound, no capture)"; PipeWire shows one Stream/Output/Audio node, no capture node; "pipewire" pcm not defined here → skipped without alsa-lib error. PASS
+T46 (S14c). Read/write backend renders audio: test ALSA config maps pcm "pipewire" to a file plugin; starter patch + fake keyboard notes → non-zero samples (peak 0.999). PASS
+T47 (S15). No patch argument → starter patch loaded (Module::portmemAllocated 212992 vs none without); window title "noname"; demos given on the command line load instead (vocoder_1, v8_seq_demo_2, analog_memory_1, example_function rc 124). PASS
+T48 (S16). Prefs file gets "AutoConnect 1" / "StarterPatch 1" by default; with both 0 in the prefs file: no connections, no starter patch, values kept on quit. PASS
+T49 (S1, S8). Clean gcc and clang builds (-O1 -g -Wall -Wextra) rc 0; warnings vs crosscheck #6: none new (gcc only the 3 JACK session ones); clang analyzer on changed files: only the old main.cpp `top` leak report (Qt deletes on close). PASS
+T50 (S12–S16, manual, user, Ubuntu 24.04):
+- Plug in a USB MIDI keyboard, start `ams` from the menu or a terminal, no options → keys play sound at once.
+- Without a USB keyboard: VMPK (`sudo apt install vmpk`) is a software source → not auto-connected (by design, S13). Connect once: VMPK Edit → MIDI Connections → ALSA, output `ams_1 Midi:ams in` (or `aconnect`, or qpwgraph). Hot-plug/replug steps need a real USB keyboard.
+- Unplug and replug the keyboard while ams runs → plays again.
+- Preferences → Misc: untick "Auto-connect audio and MIDI", restart → no sound until connected by hand (qpwgraph); tick again → connects at once.
+- Untick "Load starter patch at start", restart → empty patch.
+- Without package pipewire-jack (`sudo apt remove pipewire-jack` only if you want to test this) → ams still plays (ALSA desktop backend, slightly more latency).
+TODO manual
