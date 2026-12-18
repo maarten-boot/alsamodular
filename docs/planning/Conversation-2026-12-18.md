@@ -17,3 +17,8 @@
 - CI run 3 (d6632bd): gdb backtrace → M_vocoder::generateCycle m_vocoder.cpp:281 in JACK thread. Cause F29: cyclesize 0 at vocoder creation under jackd (first callback later than patch load) → fftsize 0 → unsigned wrap. Fixed: initJack sets cyclesize from jack_get_buffer_size, vocoder fallback 1024, silence guard when cyclesize > fftsize/2.
 - CI run 4 (d8da272): green, 12/12 smoke runs gcc + clang incl. vocoder_1. T51, T52 PASS. PR #3 ready to merge.
 - PR #3 merged (master e8ed0a9); CI green on master (50302274372). Handover + Plan next steps updated on branch docs/handover-after-ci.
+- PR #4 merged (master 3e79a63). User chose all four follow-ups → branch fix/followups.
+- --nogui: long option mapped to 'n' → atoi(NULL) SIGSEGV; fixed to 'g'. Found -g ignored SIGTERM (hidden window skipped by closeAllWindows) → close + quit, no save dialog (F30, S18).
+- Starter patch title "example_basic_vcf.ams (starter, unsaved)" (S19).
+- Vocoder rebuilds FFT state on GUI thread when JACK buffer size changes, swap under rtMutex (S17). Tested with PipeWire clock.force-quantum 4096/256/0 (global, reset after): rebuilds 16384/1024/4096, gcc and ASan+UBSan clean.
+- CI workflow sanitize.yml (manual + weekly): ASan+UBSan smoke + jack_bufsize change (S20). Untested on GitHub (T56); assumes jack-example-tools on ubuntu-24.04.

@@ -23,3 +23,9 @@ S14. Startup on a PipeWire desktop, no options needed (user decision 2026-12-18 
   d. ams.desktop unchanged (a covers it).
 S15. Starter patch: when ams starts without a patch file (and not under NSM), it loads demos/example_basic_vcf.ams (no LADSPA plugins needed) as an untitled patch: no file name, not in recent files; Save asks for a name.
 S16. Switches: S12+S13 on by default; preference "Auto-connect audio and MIDI" (Misc tab, saved as AutoConnect 0/1) and command line --no-autoconnect (session only). S15 on by default; preference "Load starter patch at start" (StarterPatch 0/1). Turning auto-connect off never removes existing connections.
+
+## Follow-ups (branch fix/followups, user chose 2026-12-18)
+S17. Vocoder follows the JACK buffer size: when the cycle size changes at run time, the FFT state (fftsize = 4 × cycle size, buffers, FFTW plans) is rebuilt on the GUI thread (planning is not real-time safe) and swapped in under rtMutex. Until then a smaller cycle keeps playing; a larger one gives silence (F29 guard). One stderr line "vocoder: FFT size now N".
+S18. `--nogui` (= `-g`) starts without GUI (was mapped to 'n' = --nfrag: atoi(NULL) segfault). SIGINT/SIGTERM end a --nogui ams cleanly (window closed + deleted, prefs saved, JACK closed; no save dialog).
+S19. Window title with the starter patch: "example_basic_vcf.ams (starter, unsaved)" instead of "noname"; File → New, Open or Save replace it.
+S20. CI workflow `sanitize` (manual + weekly Monday 04:17 UTC): ASan + UBSan build on ubuntu-24.04, smoke test as `build` plus --nogui and a JACK buffer size change (jack_bufsize 4096 → 256 → 1024) with vocoder_1; any sanitizer report or rc ≠ 124 fails.

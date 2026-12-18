@@ -35,11 +35,18 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 28. [done] F29 vocoder_1 segfault on CI (JACK cyclesize 0 at module creation; buffer growth guard) fixed; CI rerun to confirm (T52)
 27. [done] CI (green run 50299199518; PR #3 ready to merge): branch ci/github-actions, .github/workflows/build.yml (gcc+clang build Ubuntu 24.04, JACK dummy smoke test, log artifact on failure 7 days). User pushes + opens PR; first run to verify (T51)
 
+## Follow-ups (branch fix/followups, Spec S17–S20)
+29. [done] --nogui mapping + clean quit on SIGTERM without GUI (S18, F30)
+30. [done] Starter patch window title (S19)
+31. [done] Vocoder FFT rebuild on JACK buffer size change (S17)
+32. [done] CI sanitize workflow, manual + weekly (S20); first run after push (T56)
+
 ## Next steps
 - All work merged to master (PR #1 analysis, #2 auto-connect, #3 CI + F29) — master e8ed0a9, CI green
 - User: manual T50 on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect); GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11), T39 (shortcuts); listen vocoder_1 (F25/F27), v8 sequencer aux outs (F28), example_function (F26); CPU T36 with LADSPA plugins
 - User (optional): delete merged branches analysis/static-check, feature/autoconnect, ci/github-actions (remote + local)
-- Follow-ups, not started: .ts translations for new strings; window title "noname" with starter patch; old bug --nogui long option maps to 'n' (= --nfrag); vocoder rebuild on JACK buffer size change (now silent, F29 guard); optional CI sanitizer job (manual/weekly); Qt6 (B4); M3, M4, M8–M12
+- Branch fix/followups (S17–S20): user pushes, opens PR, runs sanitize workflow by hand (T56); manual T55
+- Follow-ups, not started: .ts translations for new strings; vocoder Bins/Channel slider max still from the start cycle size; Qt6 (B4); M3, M4, M8–M12
 - Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
 
 ## Open questions

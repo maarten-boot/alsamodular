@@ -460,7 +460,14 @@ void MainWindow::unixSignal(int fd)
     switch(message) {
         case SIGINT:
         case SIGTERM:
-            qApp->closeAllWindows();
+            /* --nogui: closeAllWindows() skips the hidden main window and
+               closing it hidden does not quit: close (deletes it, saves
+               prefs) and quit */
+            if (synthoptions->noGui) {
+                close();
+                qApp->quit();
+            } else
+                qApp->closeAllWindows();
             break;
 
         case SIGUSR1:
@@ -565,6 +572,7 @@ void MainWindow::newFile()
     modularSynth->clearConfig(true);
 
     fileName = "";
+    untitledName.clear();
 #ifdef NSM_SUPPORT
     if (nsm) {
         fileName = configFile;
@@ -729,15 +737,19 @@ void MainWindow::loadStarterPatch()
     modularSynth->load(ts);
     f.close();
     fileName = "";
+    untitledName = tr("%1 (starter, unsaved)").arg(STARTER_PATCH);
     updateWindowTitle();
 }
 
 void MainWindow::updateWindowTitle()
 {
+    if (!fileName.isEmpty())
+        untitledName.clear();
+    QString untitled = untitledName.isEmpty() ? tr("noname") : untitledName;
     QString title = QString("%1 - (%2) - [%3]").
         arg(synthdata->name).
         arg(modularSynth->getSynthDataPoly()).
-        arg(fileName.isEmpty() ? tr("noname") : fileName);
+        arg(fileName.isEmpty() ? untitled : fileName);
     setWindowTitle(title);
 }
 
@@ -750,6 +762,11 @@ void MainWindow::closeEvent(QCloseEvent *e)
         return;
     }
 #endif
+    /* --nogui: nobody can answer a save dialog */
+    if (synthoptions->noGui) {
+        e->accept();
+        return;
+    }
 
     if (isSave())
         e->accept();
