@@ -34,7 +34,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential autoconf automake libtool pkg-config \
             qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
-            libasound2-dev libjack-jackd2-dev jackd2 jack-example-tools \
+            libasound2-dev libjack-jackd2-dev jackd2 \
             libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk
 
       - name: Configure
@@ -77,6 +77,8 @@ jobs:
           done
 
           # S17: vocoder follows JACK buffer size changes (grow, shrink)
+          # jack_bufsize: in jackd2 on 24.04 (jack-example-tools only later)
+          command -v jack_bufsize || { echo "jack_bufsize not found"; exit 1; }
           h=$(mktemp -d)
           rc=0
           HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 5 14 "$AMS" -J --no-autoconnect demos/vocoder_1.ams > "$h.log" 2>&1 &
