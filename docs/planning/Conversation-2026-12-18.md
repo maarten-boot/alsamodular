@@ -33,3 +33,4 @@
 - User: add clang-format CI check → branch ci/format-check, .github/workflows/format.yml (S23). clang-format 21.1.8 from PyPI wheel with hash (latest 23.1.8; exception: same version as local Ubuntu so output agrees). checkout v7.0.1 still latest. T59 local PASS (5 cases).
 - PR #10 CI green: format 50391325608, build 50391325497. T60 PASS.
 - PR #10 merged (master c64f704) without eb73696 (T60 docs). Moved to branch docs/t60-result (cherry-pick), local ci/format-check deleted. Session end: /clear.
+- After /clear: PR #11 (docs/t60-result) merged (master fc6ea62), CI green; remote branches ci/format-check, docs/t60-result deleted by user (second try). User listed open items, asked M11 size; Plan.md Next steps rewritten, Handover.md updated on branch docs/open-items.

@@ -1,23 +1,23 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-18, branch docs/t60-result (from master c64f704). Overwrite on each crosscheck.
+Snapshot 2026-12-18, branch docs/open-items (from master fc6ea62). Overwrite on each crosscheck.
 
 ## Current state
-- master c64f704 = PR #1–#10 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format, S23 format CI). CI green, no releases.
-- Branch docs/t60-result (local, not pushed): T60 CI result docs (missed the PR #10 merge). Docs only.
+- master fc6ea62 = PR #1–#11 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format, S23 format CI, T60 docs). CI green, no releases.
+- Remote has only master. Branch docs/open-items (local, not pushed): Plan.md next steps refreshed, this file. Docs only.
 - User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- All work merged except docs/t60-result. Nothing in progress.
+- No code work in progress. Open items listed in Plan.md "Next steps".
 
 ## Next steps
-1. User pushes docs/t60-result, PR, merge (docs only: no CI workflow triggers except build). Push docs commits BEFORE merging a PR (happened twice: 26565d6, eb73696).
-2. Manual: T57 GUI part, T55, older T50, T15, T18, T19, T22, T39, T30–T32, T36 (Tests.md).
-3. Remaining follow-ups: .ts translations (out of scope so far), Qt6 (B4, later), M3, M4, M8–M12 (not now).
+1. User pushes docs/open-items, PR, merge. Push docs commits BEFORE merging a PR.
+2. Manual tests (user): T50, T55, T57 GUI, T15, T18, T19, T22, T39, listen T30–T32, T36 (Tests.md).
+3. Deferred, only on user request: Qt6 (B4), .ts translations, M3, M4, M8–M12 (M11 sized in Plan.md).
 
 ## Open decisions (user)
-- Remote branch ci/format-check deleted? (others are gone)
-- Make `format` a required check in branch protection? (user setting on GitHub)
+- Make `format` a required check in branch protection? (GitHub setting)
+- Pick next item (manual tests or a deferred M-item).
 
 ## How to build / test
 - Fresh build: `autoreconf -i`, then in a build dir `<repo>/configure --prefix=<dir> CXXFLAGS="-O1 -g -Wall -Wextra"` (clang: `CXX=clang++ CC=clang`), `make -j2`, `make install` (starter patch needs installed demos).
