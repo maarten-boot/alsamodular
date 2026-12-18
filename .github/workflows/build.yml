@@ -30,7 +30,7 @@ jobs:
             build-essential autoconf automake libtool pkg-config clang \
             qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
             libasound2-dev libjack-jackd2-dev jackd2 \
-            libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk
+            libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk gdb
 
       - name: Configure
         run: |
@@ -57,7 +57,13 @@ jobs:
             rc=0   # step runs with bash -e: catch the exit code, do not abort
             HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 2 6 "$AMS" -J "$@" > "$h.log" 2>&1 || rc=$?
             echo "rc=$rc ams -J $*"
-            [ $rc -eq 124 ] || { cat "$h.log"; fail=1; }
+            if [ $rc -ne 124 ]; then
+              cat "$h.log"; fail=1
+              echo "--- again under gdb: backtrace of all threads"
+              HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 2 20 \
+                gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop" \
+                    -ex run -ex "thread apply all bt" --args "$AMS" -J "$@" || true
+            fi
           }
           run                                   # starter patch
           run --no-autoconnect

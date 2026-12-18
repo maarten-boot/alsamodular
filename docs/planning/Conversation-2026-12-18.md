@@ -13,3 +13,4 @@
 - CI proposed and set up on branch ci/github-actions (.github/workflows/build.yml); untested on GitHub yet (T51).
 - User rule: pin GitHub Actions to commit SHA, latest workable version → checkout v7.0.1, upload-artifact v7.0.2 pinned; persist-credentials false.
 - CI run 1 (2088cef, c44b749): builds OK both compilers; smoke step aborted by bash -e on first rc 124 (script bug). Fixed with '|| rc=$?', jackd --no-realtime; logic simulated locally under bash -e.
+- CI run 2 (e215918): smoke step works. 11/12 rc 124 both compilers; demos/vocoder_1 segfault (rc 139) gcc + clang on runner. Not reproduced here (pw-jack, no-seq, quantum 1024/44100 all OK). Runner: jackd dummy, no /dev/snd/seq, other CPU (FFTW SIMD at runtime). Added gdb backtrace on failure to CI.
