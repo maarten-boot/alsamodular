@@ -35,3 +35,5 @@
 - PR #10 merged (master c64f704) without eb73696 (T60 docs). Moved to branch docs/t60-result (cherry-pick), local ci/format-check deleted. Session end: /clear.
 - After /clear: PR #11 (docs/t60-result) merged (master fc6ea62), CI green; remote branches ci/format-check, docs/t60-result deleted by user (second try). User listed open items, asked M11 size; Plan.md Next steps rewritten, Handover.md updated on branch docs/open-items.
 - User asked what M3, M4, M8 bring: M8 real bug (-y > MAXPOLY overflows [MAXPOLY] arrays), M3/M4 cleanup only. User: fix M8 on fix/cli-args. Done (S24, T61 PASS): strtol/strtod + ranges, exit 1 with message; master `-y 200` confirmed SIGSEGV (rc 139). Man page updated. Rebased onto docs/open-items: one PR for both.
+- PR #12 (fix/cli-args) open, CI green: format 50400129216, build 50400129185.
+- PR #12 merged (master 73e99bd, build green 50400405959) before bb46115 (T61 CI docs) reached it; cherry-picked onto docs/t61-result. Local fix/cli-args, docs/open-items deleted.

@@ -1,17 +1,17 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-18, branch fix/cli-args (docs/open-items + M8 fix, from master fc6ea62). Overwrite on each crosscheck.
+Snapshot 2026-12-18, branch docs/t61-result (from master 73e99bd). Overwrite on each crosscheck.
 
 ## Current state
-- master fc6ea62 = PR #1–#11 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format, S23 format CI, T60 docs). CI green, no releases.
-- Remote has only master. Branch fix/cli-args (local, not pushed) = docs/open-items (Plan.md next steps refreshed) + M8 fix (S24, T61 PASS): numeric CLI options range-checked, `ams -y 200` crashed before. Local docs/open-items is contained in it.
-- User pushes and merges; Claude commits locally, gh read-only.
+- master 73e99bd = PR #1–#12 merged (… S23 format CI, PR #12: M8 CLI option range check S24 + open-items docs). CI green, no releases.
+- PR #12 merged before docs commit bb46115 (T61 CI pass) was pushed: cherry-picked onto docs/t61-result (local, not pushed). Docs only.
+- Remote: master + fix/cli-args (merged, user deletes). User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- M8 done, waiting for PR. Open items listed in Plan.md "Next steps".
+- No code work in progress. Open items listed in Plan.md "Next steps".
 
 ## Next steps
-1. User pushes fix/cli-args, PR, merge (CI: build + format run). Push docs commits BEFORE merging a PR. Then delete local docs/open-items.
+1. User deletes remote fix/cli-args; pushes docs/t61-result, PR, merge. Push docs commits BEFORE merging a PR (missed 3 times: 26565d6, eb73696, bb46115) — wait until the PR page shows the new commit.
 2. Manual tests (user): T50, T55, T57 GUI, T15, T18, T19, T22, T39, listen T30–T32, T36 (Tests.md).
 3. Deferred, only on user request: Qt6 (B4), .ts translations, M3, M4, M9–M12 (M11 sized in Plan.md).
 
