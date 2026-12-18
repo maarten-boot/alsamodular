@@ -1,23 +1,23 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-18, branch style/clang-format (rebased on master 5d27871). Overwrite on each crosscheck.
+Snapshot 2026-12-18, branch ci/format-check (from master cae3fc6). Overwrite on each crosscheck.
 
 ## Current state
-- master 5d27871 = PR #1–#8 merged (analysis F1–F30, auto-connect S12–S16, CI build.yml + sanitize.yml, S17–S21; S21 = vocoder Bins/Channel slider max 999). CI green, no releases.
-- Branch style/clang-format (local, not pushed): 47de117 `.clang-format` (S22, T58 PASS), 2597034 T57 CI result (cherry-picked; 26565d6 missed the PR #8 merge). PR text: `tmp/pr/style-clang-format.md`.
+- master cae3fc6 = PR #1–#9 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format). CI green, no releases.
+- Branch ci/format-check (local, not pushed): format.yml CI check on PR changed lines (S23, T59 PASS). PR text: `tmp/pr/ci-format-check.md`.
 - User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- S22 done, rebased, waiting for user push + PR. Only .clang-format + docs change: build CI runs, sanitize does not (paths filter).
+- S23 done, waiting for user push + PR; then check format + build runs (T60).
 
 ## Next steps
-1. User pushes style/clang-format, opens PR; check `gh run list`.
-2. Optional (Plan): CI check `git clang-format --diff` on PR changed lines.
-3. Manual: T57 GUI part, T55, older T50, T15, T18, T19, T22, T39, T30–T32, T36 (Tests.md).
-4. Remaining follow-ups: .ts translations (out of scope so far), Qt6 (B4, later), M3, M4, M8–M12 (not now).
+1. User pushes ci/format-check, opens PR; `gh run list` → format job green (T60).
+2. Manual: T57 GUI part, T55, older T50, T15, T18, T19, T22, T39, T30–T32, T36 (Tests.md).
+3. Remaining follow-ups: .ts translations (out of scope so far), Qt6 (B4, later), M3, M4, M8–M12 (not now).
 
 ## Open decisions (user)
-- CI format check yes/no. Delete merged branches (fix/followups, fix/vocoder-slider; local + remote)?
+- Remote branches fix/vocoder-slider, style/clang-format (and older merged ones) to delete on GitHub.
+- Make `format` a required check in branch protection? (user setting on GitHub)
 
 ## How to build / test
 - Fresh build: `autoreconf -i`, then in a build dir `<repo>/configure --prefix=<dir> CXXFLAGS="-O1 -g -Wall -Wextra"` (clang: `CXX=clang++ CC=clang`), `make -j2`, `make install` (starter patch needs installed demos).
@@ -29,7 +29,7 @@ Snapshot 2026-12-18, branch style/clang-format (rebased on master 5d27871). Over
 - Older tools (analyzer script, ASan build): `git show 9801524:docs/planning/Handover.md`.
 
 ## Gotchas
-- Code style: `git clang-format master` on changed lines only; never format whole files (S22).
+- Code style: `git clang-format master` on changed lines only; never format whole files (S22). CI `format` checks the same with clang-format 21.1.8 (S23); a newer local clang-format may differ.
 - User cannot see Claude's /tmp: give paths under `./tmp/`, relative to repo root.
 - CI step shell is `bash -e`: catch expected non-zero exit codes (`|| rc=$?`).
 - Runner: no /dev/snd/seq (ams warns, runs on), no realtime (jackd --no-realtime).
@@ -41,4 +41,4 @@ Snapshot 2026-12-18, branch style/clang-format (rebased on master 5d27871). Over
 ## Files to read first
 1. `docs/planning/Handover.md` (this)
 2. `docs/planning/Plan.md` (Next steps), `Tests.md` (T50 manual), `Findings.md` (F29 last)
-3. `.clang-format`, `.github/workflows/build.yml`, `sanitize.yml`; `src/m_vocoder.cpp` (allocFft/swapFft/rebuildFft)
+3. `.clang-format`, `.github/workflows/format.yml`, `build.yml`, `sanitize.yml`; `src/m_vocoder.cpp` (allocFft/swapFft/rebuildFft)

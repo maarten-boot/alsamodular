@@ -29,3 +29,5 @@
 - PR #8 (fix/vocoder-slider) CI green: build 50382527032, sanitize 50382527061. User asked about code style: measured (2 vs 4 space indent mixed, tabs in 38 files, 385 trailing-ws lines, no .clang-format); advised no full reformat, .clang-format + git clang-format on changed lines; awaiting decision.
 - User: add .clang-format on separate branch → style/clang-format (from master). Option sets tested: any full run changes ~13.7k lines; config matches main style; git clang-format formats only changed lines (T58 PASS).
 - PR #8 merged (master 5d27871) without docs commit 26565d6 (T57 CI result, not pushed before merge). Rebased style/clang-format onto master, doc conflicts resolved (keep both), 26565d6 cherry-picked onto it.
+- PR #9 merged (master cae3fc6). Local branches style/clang-format, fix/vocoder-slider deleted (26565d6 content in master via cherry-pick); remote ones left for user.
+- User: add clang-format CI check → branch ci/format-check, .github/workflows/format.yml (S23). clang-format 21.1.8 from PyPI wheel with hash (latest 23.1.8; exception: same version as local Ubuntu so output agrees). checkout v7.0.1 still latest. T59 local PASS (5 cases).
