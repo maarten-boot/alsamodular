@@ -21,4 +21,6 @@
 - --nogui: long option mapped to 'n' → atoi(NULL) SIGSEGV; fixed to 'g'. Found -g ignored SIGTERM (hidden window skipped by closeAllWindows) → close + quit, no save dialog (F30, S18).
 - Starter patch title "example_basic_vcf.ams (starter, unsaved)" (S19).
 - Vocoder rebuilds FFT state on GUI thread when JACK buffer size changes, swap under rtMutex (S17). Tested with PipeWire clock.force-quantum 4096/256/0 (global, reset after): rebuilds 16384/1024/4096, gcc and ASan+UBSan clean.
-- CI workflow sanitize.yml (manual + weekly): ASan+UBSan smoke + jack_bufsize change (S20). Untested on GitHub (T56); assumes jack-example-tools on ubuntu-24.04.
+- CI workflow sanitize.yml (manual + weekly): ASan+UBSan smoke + jack_bufsize change (S20). Untested on GitHub (T56).
+- User: sanitize not visible in Actions (workflow_dispatch needs the file on master). Added pull_request trigger (paths: sanitize.yml, src/m_vocoder.*) so it runs on PR #5. PR #5 build green (50354282848).
+- PR #5 merged (master 31a5880) before f1b5393 (pull_request trigger) was pushed. User ran sanitize by hand on master: run 50377490064 failed at apt, package jack-example-tools does not exist on ubuntu-24.04. Fix on fix/followups: drop it (jack_bufsize expected in jackd2 there), check for jack_bufsize with a clear error. Needs PR #6.
