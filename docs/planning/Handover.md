@@ -1,22 +1,22 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-18, branch ci/format-check (from master cae3fc6). Overwrite on each crosscheck.
+Snapshot 2026-12-18, branch docs/t60-result (from master c64f704). Overwrite on each crosscheck.
 
 ## Current state
-- master cae3fc6 = PR #1–#9 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format). CI green, no releases.
-- Branch ci/format-check (local, not pushed): format.yml CI check on PR changed lines (S23, T59 PASS). PR text: `tmp/pr/ci-format-check.md`.
+- master c64f704 = PR #1–#10 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format, S23 format CI). CI green, no releases.
+- Branch docs/t60-result (local, not pushed): T60 CI result docs (missed the PR #10 merge). Docs only.
 - User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- S23 done, waiting for user push + PR; then check format + build runs (T60).
+- All work merged except docs/t60-result. Nothing in progress.
 
 ## Next steps
-1. User pushes ci/format-check, opens PR; `gh run list` → format job green (T60).
+1. User pushes docs/t60-result, PR, merge (docs only: no CI workflow triggers except build). Push docs commits BEFORE merging a PR (happened twice: 26565d6, eb73696).
 2. Manual: T57 GUI part, T55, older T50, T15, T18, T19, T22, T39, T30–T32, T36 (Tests.md).
 3. Remaining follow-ups: .ts translations (out of scope so far), Qt6 (B4, later), M3, M4, M8–M12 (not now).
 
 ## Open decisions (user)
-- Remote branches fix/vocoder-slider, style/clang-format (and older merged ones) to delete on GitHub.
+- Remote branch ci/format-check deleted? (others are gone)
 - Make `format` a required check in branch protection? (user setting on GitHub)
 
 ## How to build / test
