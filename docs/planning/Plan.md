@@ -47,8 +47,9 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 - User (optional): delete merged branches analysis/static-check, feature/autoconnect, ci/github-actions (remote + local)
 - PR #5 merged (master 31a5880); PR #6 (sanitize PR trigger + 24.04 apt fix) green, ready to merge; manual T55
 - PR #6, #7, #8 merged (master 5d27871): S21 vocoder slider max 999 (T57)
-- Branch style/clang-format: .clang-format (S22, T58); user pushes + PR
-- Optional: CI check `git clang-format --diff` on PR changed lines; full reformat only as one commit + .git-blame-ignore-revs, no open branches
+- PR #9 merged (master cae3fc6): .clang-format (S22, T58)
+- Branch ci/format-check: format.yml CI check on PR changed lines (S23, T59 PASS, T60 TODO); user pushes + PR
+- Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
 - Follow-ups, not started: .ts translations for new strings; Qt6 (B4); M3, M4, M8–M12
 - Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
 

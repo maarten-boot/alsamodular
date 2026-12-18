@@ -1,0 +1,55 @@
+# .github/workflows/format.yml — clang-format check on the lines a PR changes (S23)
+#
+# Checks only changed lines (git clang-format), never whole files: the old
+# code is mixed (S22). Fix locally with:  git clang-format master
+name: format
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - '.clang-format'
+      - '.github/workflows/format.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  clang-format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0          # base commit needed for the diff
+
+      # clang-format 21.1.8, not the latest (23.x): same version as the
+      # developers' Ubuntu clang-format, so local and CI output agree.
+      # Pinned by version and wheel hash.
+      - name: Install clang-format 21.1.8
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cf"
+          echo "clang-format==21.1.8 --hash=sha256:d12b864b596b80810cdd7f97556c485dc09cfe2952503958535f01359e025fbb" \
+            > "$RUNNER_TEMP/cf-req.txt"
+          "$RUNNER_TEMP/cf/bin/pip" install --quiet --only-binary :all: \
+            --require-hashes -r "$RUNNER_TEMP/cf-req.txt"
+          "$RUNNER_TEMP/cf/bin/clang-format" --version
+
+      - name: Check changed lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          CF="$RUNNER_TEMP/cf/bin"
+          rc=0   # step runs with bash -e: catch the exit code, do not abort
+          out=$("$CF/git-clang-format" --binary "$CF/clang-format" --diff \
+                  --extensions c,cc,cpp,h,hpp "$BASE_SHA" HEAD -- src 2>&1) || rc=$?
+          echo "$out"
+          if grep -q '^diff --git' <<<"$out"; then
+            echo "::error::Changed lines are not clang-formatted. Run: git clang-format master"
+            exit 1
+          fi
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::git-clang-format failed (rc=$rc)"
+            exit "$rc"
+          fi
+          echo "Changed lines OK"
