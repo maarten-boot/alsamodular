@@ -45,7 +45,7 @@ static struct option options[] = {
          {"poly", 1, 0, 'y'},
          {"edge", 1, 0, 'e'},
          {"presetdir", 1, 0, 'D'},
-         {"nogui", 0, 0, 'n'},
+         {"nogui", 0, 0, 'g'},
          {"help", 0, 0, 'h'},
          {"verbose", 0, 0, 'v'},
          {"version", 0, 0, 'V'},

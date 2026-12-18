@@ -1,0 +1,94 @@
+# .github/workflows/sanitize.yml — ASan + UBSan build and smoke test
+# Manual (Actions tab → sanitize → Run workflow) and weekly.
+name: sanitize
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"   # Monday 04:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  asan-ubsan:
+    runs-on: ubuntu-24.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      # Qt and JACK keep memory until exit: leak reports are noise here
+      ASAN_OPTIONS: detect_leaks=0:abort_on_error=1:halt_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential autoconf automake libtool pkg-config \
+            qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
+            libasound2-dev libjack-jackd2-dev jackd2 jack-example-tools \
+            libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk
+
+      - name: Configure
+        run: |
+          autoreconf -i
+          mkdir build && cd build
+          SAN="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          ../configure --prefix="$PWD/inst" CXXFLAGS="-O1 -g $SAN" LDFLAGS="$SAN"
+
+      - name: Build
+        run: make -C build -j2 2>&1 | tee build/build.log
+
+      - name: Install (starter patch needs installed demos)
+        run: make -C build install
+
+      - name: Smoke test under sanitizers (JACK dummy driver, offscreen Qt)
+        run: |
+          jackd --no-realtime -d dummy -r 44100 -p 1024 > jackd.log 2>&1 &
+          sleep 3
+          AMS=build/inst/bin/ams
+          fail=0
+          check() {  # $1 = rc, $2 = log; rc 124 = still running at timeout = OK
+            if [ "$1" -ne 124 ] || grep -qE "runtime error|AddressSanitizer|UndefinedBehaviorSanitizer" "$2"; then
+              cat "$2"; fail=1
+            fi
+          }
+          run() {
+            h=$(mktemp -d)
+            rc=0   # step runs with bash -e: catch the exit code, do not abort
+            HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 5 12 "$AMS" -J "$@" > "$h.log" 2>&1 || rc=$?
+            echo "rc=$rc ams -J $*"
+            check $rc "$h.log"
+          }
+          run                                   # starter patch
+          run --no-autoconnect
+          run --nogui --no-autoconnect
+          for p in docs/planning/testdata/*.ams; do run "$p"; done
+          for d in example_basic_vcf vocoder_1 v8_seq_demo_2 analog_memory_1 example_function; do
+            run "demos/$d.ams"
+          done
+
+          # S17: vocoder follows JACK buffer size changes (grow, shrink)
+          h=$(mktemp -d)
+          rc=0
+          HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 5 14 "$AMS" -J --no-autoconnect demos/vocoder_1.ams > "$h.log" 2>&1 &
+          pid=$!
+          sleep 4; jack_bufsize 4096
+          sleep 4; jack_bufsize 256
+          sleep 3; jack_bufsize 1024
+          wait $pid || rc=$?
+          echo "rc=$rc vocoder buffer size change"
+          check $rc "$h.log"
+          grep "vocoder: FFT size now" "$h.log" || { echo "no vocoder rebuild seen"; cat "$h.log"; fail=1; }
+          exit $fail
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sanitize-build-log
+          path: build/build.log
+          retention-days: 7

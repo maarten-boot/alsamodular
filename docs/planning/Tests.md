@@ -119,3 +119,9 @@ TODO manual
 ## CI (branch ci/github-actions)
 T51 (S1, S2, S10). GitHub Actions `build` on ubuntu-24.04: gcc and clang jobs build + install rc 0; smoke test under `jackd -d dummy`, offscreen Qt: starter patch, --no-autoconnect, all docs/planning/testdata patches, demos example_basic_vcf, vocoder_1, v8_seq_demo_2, analog_memory_1, example_function → each rc 124. PASS run 50299199518 (d8da272), 12/12 gcc + clang
 T52 (F29). CI smoke test demos/vocoder_1 under jackd dummy: rc 124 for gcc and clang (was rc 139, backtrace m_vocoder.cpp:281). Local: vocoder_1 with PIPEWIRE_QUANTUM 256/44100 and 1024/44100 rc 124. Guard cyclesize > fftsize/2 (silence) checked by index analysis only (raising the quantum at run time would change the user's desktop audio). PASS CI run 50299199518
+
+## Follow-ups (branch fix/followups)
+T53 (S17). Local, pw-jack, vocoder_1.ams --no-autoconnect, PipeWire clock.force-quantum 4096 → 256 → 0 (back to 1024) while running: stderr "vocoder: FFT size now 16384", "1024", "4096"; rc 124, no crash. PASS gcc; same under local ASan+UBSan build: no reports, --nogui rc 124. clang build: no new warnings
+T54 (S18, F30). `ams --nogui` and `ams -g` (--no-autoconnect, offscreen): rc 124 (was: --nogui SIGSEGV rc 139; -g ignored SIGTERM, rc 137); log ends "Closing synthesizer..." "Closing JACK...". PASS
+T55 (S19, manual GUI). Start `ams` without a patch: title "ams_1 - (1) - [example_basic_vcf.ams (starter, unsaved)]" (synth name and poly as configured); File → New → "[noname]"; Save As → file name. TODO manual
+T56 (S20). GitHub Actions → sanitize → Run workflow: job green; log shows rc=124 for each run and "vocoder: FFT size now" lines. TODO (after push)

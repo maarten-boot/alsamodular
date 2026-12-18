@@ -28,6 +28,8 @@
 #include <qpushbutton.h>
 #include <qdialog.h>
 #include <qpainter.h>
+#include <QTimer>
+#include <utility>
 #include <alsa/asoundlib.h>
 #include "synthdata.h"
 #include "midicheckbox.h"
@@ -96,8 +98,6 @@ M_vocoder::M_vocoder(QWidget* parent, int id)
   : Module(M_type_vocoder, id, 5, parent, tr("FFT Vocoder"))
 {
   QString  qs;
-  int l1;
-  unsigned int l2;
 
   setGeometry(MODULE_NEW_X, MODULE_NEW_Y, MODULE_VOCODER_WIDTH, MODULE_VOCODER_HEIGHT);
   port_M_modulator = new Port(tr("Modulator"), PORT_IN, 0, this);
@@ -115,8 +115,6 @@ M_vocoder::M_vocoder(QWidget* parent, int id)
   //  the default period size instead of building a 0-sized FFT.
   unsigned int basesize = synthdata->cyclesize ?
       synthdata->cyclesize : DEFAULT_PERIODSIZE;
-  fftsize = basesize * 4;
-  //  fprintf (stderr, "FFTSize = %d\n", fftsize);
 
   channels = 16;
   configDialog->addSlider(tr("&Bins/Channel"), channels, 1,
@@ -152,79 +150,148 @@ M_vocoder::M_vocoder(QWidget* parent, int id)
   rtheta = 0;
   configDialog->addCheckBox(tr("R-&Theta modulator"), rtheta);
 
-  modbuf = (float **)malloc(synthdata->poly * sizeof(float *));
-  for (l1 = 0; l1 < synthdata->poly; l1++) {
-    modbuf[l1] = (float *)malloc( fftsize * sizeof(float));
-    memset( modbuf[l1], 0, fftsize * sizeof(float));
-  }
-
-  carrbuf = (float **)malloc(synthdata->poly * sizeof(float *));
-  for (l1 = 0; l1 < synthdata->poly; l1++) {
-    carrbuf[l1] = (float *)malloc( fftsize * sizeof(float));
-    memset( carrbuf[l1], 0, fftsize * sizeof(float));
-  }
-
-  modmap = (float *) malloc (sizeof (float) * fftsize);
-  armodmap = (float *) malloc (sizeof (float) * fftsize);
-
   whichwin = 0;
-  window = (float *) malloc (sizeof (float) * fftsize);
-  for (l2 = 0; l2 < fftsize; l2++)
-    window[l2] = windowcurve (whichwin, fftsize, l2, 0.25);
+  FftBufs b;
+  allocFft(b, basesize * 4);
+  swapFft(b);            // members were empty: b holds nothing to free
+  wantedFftsize = fftsize;
+
+  //  S17: rebuild the FFT state when the cycle size changed (JACK buffer
+  //  size, e.g. PipeWire quantum). Planning is not real-time safe, so it
+  //  runs here on the GUI thread, never in generateCycle().
+  rebuildTimer = new QTimer(this);
+  QObject::connect(rebuildTimer, SIGNAL(timeout()), this, SLOT(rebuildFft()));
+  rebuildTimer->start(250);
+}
+
+
+void M_vocoder::allocFft(FftBufs &b, unsigned int size)
+{
+  b.fftsize = size;
+
+  b.modbuf = (float **)malloc(synthdata->poly * sizeof(float *));
+  b.carrbuf = (float **)malloc(synthdata->poly * sizeof(float *));
+  for (int l1 = 0; l1 < synthdata->poly; l1++) {
+    b.modbuf[l1] = (float *)calloc(size, sizeof(float));
+    b.carrbuf[l1] = (float *)calloc(size, sizeof(float));
+  }
+
+  b.modmap = (float *)calloc(size, sizeof(float));
+  b.armodmap = (float *)calloc(size, sizeof(float));
+
+  b.window = (float *)malloc(size * sizeof(float));
+  for (unsigned int l2 = 0; l2 < size; l2++)
+    b.window[l2] = windowcurve(myFFTWindowFunc, size, l2, 0.25);
 
   //  FFTW setup stuff. resize, not reserve: the buffers are indexed and
   //  copied as fftsize elements (F25). Sizes never change afterwards, so the
-  //  data() pointers given to the FFTW plans stay valid.
-  carrinforward.resize(fftsize);
-  carrinbackward.resize(fftsize);
-  carroutforward.resize(fftsize);
-  carroutbackward.resize(fftsize);
-  modinforward.resize(fftsize);
-  modinbackward.resize(fftsize);
-  modoutforward.resize(fftsize);
-  modoutbackward.resize(fftsize);
+  //  data() pointers given to the FFTW plans stay valid; swapping vectors
+  //  keeps them too.
+  b.carrinforward.resize(size);
+  b.carrinbackward.resize(size);
+  b.carroutforward.resize(size);
+  b.carroutbackward.resize(size);
+  b.modinforward.resize(size);
+  b.modinbackward.resize(size);
+  b.modoutforward.resize(size);
+  b.modoutbackward.resize(size);
 
   fftw_set_timelimit(5.0);
 
-  planmodforward = fftw_plan_dft_1d(fftsize,
-          reinterpret_cast<fftw_complex*> (modinforward.data()),
-          reinterpret_cast<fftw_complex*> (modoutforward.data()),
+  b.planmodforward = fftw_plan_dft_1d(size,
+          reinterpret_cast<fftw_complex*> (b.modinforward.data()),
+          reinterpret_cast<fftw_complex*> (b.modoutforward.data()),
           FFTW_FORWARD, FFTW_MEASURE);
 
-  planmodbackward = fftw_plan_dft_1d(fftsize,
-          reinterpret_cast<fftw_complex*> (modinbackward.data()),
-          reinterpret_cast<fftw_complex*> (modoutbackward.data()),
+  b.planmodbackward = fftw_plan_dft_1d(size,
+          reinterpret_cast<fftw_complex*> (b.modinbackward.data()),
+          reinterpret_cast<fftw_complex*> (b.modoutbackward.data()),
           FFTW_BACKWARD, FFTW_MEASURE);
 
-  plancarrforward = fftw_plan_dft_1d(fftsize,
-          reinterpret_cast<fftw_complex*> (carrinforward.data()),
-          reinterpret_cast<fftw_complex*> (carroutforward.data()),
+  b.plancarrforward = fftw_plan_dft_1d(size,
+          reinterpret_cast<fftw_complex*> (b.carrinforward.data()),
+          reinterpret_cast<fftw_complex*> (b.carroutforward.data()),
           FFTW_FORWARD, FFTW_MEASURE);
 
-  plancarrbackward = fftw_plan_dft_1d(fftsize,
-          reinterpret_cast<fftw_complex*> (carrinbackward.data()),
-          reinterpret_cast<fftw_complex*> (carroutbackward.data()),
+  b.plancarrbackward = fftw_plan_dft_1d(size,
+          reinterpret_cast<fftw_complex*> (b.carrinbackward.data()),
+          reinterpret_cast<fftw_complex*> (b.carroutbackward.data()),
           FFTW_BACKWARD, FFTW_MEASURE);
+}
+
+
+void M_vocoder::freeFft(FftBufs &b)
+{
+  if (b.plancarrforward) fftw_destroy_plan(b.plancarrforward);
+  if (b.plancarrbackward) fftw_destroy_plan(b.plancarrbackward);
+  if (b.planmodforward) fftw_destroy_plan(b.planmodforward);
+  if (b.planmodbackward) fftw_destroy_plan(b.planmodbackward);
+
+  if (b.modbuf)
+    for (int l1 = 0; l1 < synthdata->poly; l1++)
+      free(b.modbuf[l1]);
+  if (b.carrbuf)
+    for (int l1 = 0; l1 < synthdata->poly; l1++)
+      free(b.carrbuf[l1]);
+  free(b.modbuf);
+  free(b.carrbuf);
+  free(b.window);
+  free(b.modmap);
+  free(b.armodmap);
+  b = FftBufs();
+}
+
+
+void M_vocoder::swapFft(FftBufs &b)
+{
+  std::swap(fftsize, b.fftsize);
+  std::swap(modbuf, b.modbuf);
+  std::swap(carrbuf, b.carrbuf);
+  std::swap(window, b.window);
+  std::swap(modmap, b.modmap);
+  std::swap(armodmap, b.armodmap);
+  carrinforward.swap(b.carrinforward);
+  carroutforward.swap(b.carroutforward);
+  carrinbackward.swap(b.carrinbackward);
+  carroutbackward.swap(b.carroutbackward);
+  modinforward.swap(b.modinforward);
+  modoutforward.swap(b.modoutforward);
+  modinbackward.swap(b.modinbackward);
+  modoutbackward.swap(b.modoutbackward);
+  std::swap(planmodforward, b.planmodforward);
+  std::swap(planmodbackward, b.planmodbackward);
+  std::swap(plancarrforward, b.plancarrforward);
+  std::swap(plancarrbackward, b.plancarrbackward);
+}
+
+
+/*S17: GUI thread. fftsize is written only here and in the constructor
+  (both GUI thread), so reading it here needs no lock.*/
+void M_vocoder::rebuildFft()
+{
+  unsigned int want = wantedFftsize.load(std::memory_order_relaxed);
+  if (want == 0 || want == fftsize)
+    return;
+
+  FftBufs b;
+  allocFft(b, want);
+
+  pthread_mutex_lock(&synthdata->rtMutex);
+  swapFft(b);
+  whichwin = myFFTWindowFunc;   // window was built with it
+  pthread_mutex_unlock(&synthdata->rtMutex);
+
+  freeFft(b);                   // the old state
+  qWarning("vocoder: FFT size now %u (JACK buffer size changed)", want);
 }
 
 
 M_vocoder::~M_vocoder() {
 
-  //    Clean up FFTW stuff.
-  fftw_destroy_plan (plancarrforward);
-  fftw_destroy_plan (plancarrbackward);
-  fftw_destroy_plan (planmodforward);
-  fftw_destroy_plan (planmodbackward);
-
-  for (int l1 = 0; l1 < synthdata->poly; l1++) {
-    free(modbuf[l1]);
-    free(carrbuf[l1]);
-  }
-  free (modbuf);
-  free (carrbuf);
-  free (window);
-  free (modmap);
-  free (armodmap);
+  //    Clean up FFTW stuff and buffers.
+  FftBufs b;
+  swapFft(b);
+  freeFft(b);
 }
 
 
@@ -240,10 +307,13 @@ void M_vocoder::generateCycle() {
   inChannels = port_M_channels->getinputdata();
   inCarrier = port_M_carrier->getinputdata();
 
-  //  F29: fftsize was fixed from the cycle size when the module was made.
-  //  If the JACK buffer grew since (PipeWire changes it at run time), the
-  //  slide and splice indices below leave the buffers: output silence
-  //  instead. Up to fftsize/2 every index stays in range.
+  //  S17: fftsize follows the cycle size (4x). If the JACK buffer size
+  //  changed (PipeWire changes it at run time), ask the GUI thread to
+  //  rebuild (rebuildFft). Until then: a smaller cycle still fits; a larger
+  //  one would take the slide and splice indices below out of the buffers
+  //  (F29), so output silence. Up to fftsize/2 every index stays in range.
+  if (synthdata->cyclesize * 4 != fftsize)
+    wantedFftsize.store(synthdata->cyclesize * 4, std::memory_order_relaxed);
   if (synthdata->cyclesize > fftsize / 2) {
     for (l1 = 0; l1 < synthdata->poly; l1++)
       for (int out = 0; out < 4; out++)

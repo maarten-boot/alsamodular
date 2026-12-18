@@ -35,6 +35,7 @@ class MainWindow: public QMainWindow {
     bool starterpatch;
     int rcFd;
     QString fileName;
+    QString untitledName;  /* title text while fileName is empty */
     QStringList recentFiles;
     ModularSynth *modularSynth;
     QMenu* fileRecentlyOpenedFiles;

@@ -23,12 +23,15 @@
 
 #include "module.h"
 
+#include <atomic>
 #include <vector>
 #include <complex>
 #include <fftw3.h>
 
 #define MODULE_VOCODER_WIDTH                 105
 #define MODULE_VOCODER_HEIGHT                150
+
+class QTimer;
 
 class M_vocoder : public Module
 {
@@ -48,25 +51,48 @@ class M_vocoder : public Module
     Port *port_modfft_out, *port_firstharmonic_out,
       *port_altmodulator_out, *port_vocoder_out;
 
-    fftw_plan planmodforward, planmodbackward,
-      plancarrforward, plancarrbackward;
+    fftw_plan planmodforward = nullptr, planmodbackward = nullptr,
+      plancarrforward = nullptr, plancarrbackward = nullptr;
 
     std::vector<std::complex<double>> carrinforward, carroutforward,
         carrinbackward, carroutbackward,
         modinforward, modoutforward,
         modinbackward, modoutbackward;
 
-    unsigned int fftsize;
+    unsigned int fftsize = 0;
     float **inModulator, **inPitchShift, **inFreqShift,
       **inChannels, **inCarrier;
     // the previous time-based samples, for overlapping
-    float **modbuf, **carrbuf;
+    float **modbuf = nullptr, **carrbuf = nullptr;
     // window for FFT; computed once and reused.
-    float *window;
+    float *window = nullptr;
     // modulation map - result of FFT + channelize of modulator
-    float *modmap;
+    float *modmap = nullptr;
     // modmap with attack/release filtering.
-    float *armodmap;
+    float *armodmap = nullptr;
+
+    //  Everything sized by fftsize (S17). Built on the GUI thread, then
+    //  swapped with the members above under rtMutex.
+    struct FftBufs {
+      unsigned int fftsize = 0;
+      float **modbuf = nullptr, **carrbuf = nullptr;
+      float *window = nullptr, *modmap = nullptr, *armodmap = nullptr;
+      std::vector<std::complex<double>> carrinforward, carroutforward,
+          carrinbackward, carroutbackward,
+          modinforward, modoutforward,
+          modinbackward, modoutbackward;
+      fftw_plan planmodforward = nullptr, planmodbackward = nullptr,
+        plancarrforward = nullptr, plancarrbackward = nullptr;
+    };
+    void allocFft(FftBufs &b, unsigned int size);
+    void freeFft(FftBufs &b);
+    void swapFft(FftBufs &b);
+    //  fftsize the audio thread asks for (4 * cycle size)
+    std::atomic<unsigned int> wantedFftsize;
+    QTimer *rebuildTimer;
+
+  private slots:
+    void rebuildFft();
 
   public:
     float windowcurve (int windowfunc, unsigned int len, int elem, float alpha );

@@ -1,6 +1,6 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-18, after PR #3 merge. Overwrite on each crosscheck.
+Snapshot 2026-12-18, after follow-ups commit 0f68e70 (branch fix/followups). Overwrite on each crosscheck.
 
 ## Current state
 - Repo github.com/maarten-boot/alsamodular. User pushes and merges; Claude commits locally, reads GitHub with `gh` only.
@@ -8,19 +8,25 @@ Snapshot 2026-12-18, after PR #3 merge. Overwrite on each crosscheck.
   - PR #1 analysis/static-check: F1–F28, B1–B3, B5, M1/M2/M5–M7 (Findings.md).
   - PR #2 feature/autoconnect: Spec S12–S16 — JACK outs → speakers, hardware MIDI auto-subscribe + hot-plug, re-exec under pw-jack when no JACK server, ALSA read/write desktop backend (playback only), starter patch, prefs + `--no-autoconnect`. Software MIDI (VMPK) deliberately not auto-connected.
   - PR #3 ci/github-actions: Ubuntu 24.04 gcc + clang build, smoke test under `jackd --no-realtime -d dummy` (12 runs per compiler, rc 124 = pass), gdb backtrace on failure, actions pinned to SHAs. CI found F29 (vocoder crash: JACK cyclesize 0 at module creation) → fixed d8da272.
-- This branch: docs/handover-after-ci (this Handover + Plan next steps), not pushed.
-- Merged branches still exist (remote + local); deletion is up to the user.
+  - PR #4 docs merged (master 3e79a63).
+- Branch fix/followups (0f68e70, not pushed): Spec S17–S20, F30
+  - S17 vocoder rebuilds FFT state (GUI thread, QTimer 250 ms, swap under rtMutex) when JACK buffer size changes
+  - S18/F30 --nogui fixed (was SIGSEGV); without GUI SIGTERM/SIGINT close + quit
+  - S19 starter title "example_basic_vcf.ams (starter, unsaved)"
+  - S20 .github/workflows/sanitize.yml (workflow_dispatch + weekly): ASan+UBSan smoke + jack_bufsize change
+- Merged branches deleted.
 
 ## Where work stopped
-- Agreed scope done and merged. Waiting for user manual checks.
+- Follow-ups done and tested locally (T53, T54 PASS; gcc, clang, ASan+UBSan). Crosscheck Spec S17–S20 vs code: match.
 
 ## Next steps
-1. User pushes docs/handover-after-ci and merges it (or PR).
-2. User manual checks: T50 (USB keyboard, Ubuntu 24.04), T15, T18, T19, T22, T39, listen T30–T32, CPU T36 (Tests.md).
-3. Optional follow-ups (Plan "Next steps"): translations, starter title, --nogui option bug, vocoder rebuild on buffer change, CI sanitizer job, Qt6, M-items.
+1. User pushes fix/followups, opens PR (text tmp/pr/pr5-followups.md). `build` runs on the PR.
+2. After merge (or on the branch): Actions → sanitize → Run workflow (T56). Risk: package jack-example-tools (jack_bufsize) name on ubuntu-24.04 not verified; host is 26.04.
+3. Manual: T55 title, plus older T50, T15, T18, T19, T22, T39, T30–T32, T36.
+4. Open follow-ups (Plan): translations, vocoder Bins/Channel slider max from start size, Qt6, M-items.
 
 ## Open decisions (user)
-- Which follow-ups, if any. Delete merged branches?
+- More follow-ups or stop here.
 
 ## How to build / test
 - Fresh build: `autoreconf -i`, then in a build dir `<repo>/configure --prefix=<dir> CXXFLAGS="-O1 -g -Wall -Wextra"` (clang: `CXX=clang++ CC=clang`), `make -j2`, `make install` (starter patch needs installed demos).
@@ -36,10 +42,11 @@ Snapshot 2026-12-18, after PR #3 merge. Overwrite on each crosscheck.
 - CI step shell is `bash -e`: catch expected non-zero exit codes (`|| rc=$?`).
 - Runner: no /dev/snd/seq (ams warns, runs on), no realtime (jackd --no-realtime).
 - Host: PipeWire + pipewire-jack, no pipewire-alsa (`pulse` pcm used by the desktop backend). First ams instance is ams_1 (prefs ams_1.cfg).
+- Vocoder buffer test locally: `pw-metadata -n settings 0 clock.force-quantum N` changes desktop audio globally; reset with 0.
 - Tests with auto-connect play through the real speakers; use --no-autoconnect for silent runs.
 - Max 2 parallel build jobs. Set HOME to a temp dir when running ams.
 
 ## Files to read first
 1. `docs/planning/Handover.md` (this)
 2. `docs/planning/Plan.md` (Next steps), `Tests.md` (T50 manual), `Findings.md` (F29 last)
-3. `.github/workflows/build.yml`
+3. `.github/workflows/build.yml`, `sanitize.yml`; `src/m_vocoder.cpp` (allocFft/swapFft/rebuildFft)
