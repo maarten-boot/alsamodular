@@ -117,8 +117,10 @@ M_vocoder::M_vocoder(QWidget* parent, int id)
       synthdata->cyclesize : DEFAULT_PERIODSIZE;
 
   channels = 16;
-  configDialog->addSlider(tr("&Bins/Channel"), channels, 1,
-			  (999 < basesize ? 999 : basesize));
+  //  Fixed maximum: the FFT size follows the JACK buffer size at run time
+  //  (S17), so a maximum taken from the start cycle size went stale.
+  //  generateCycle() keeps every index in range for any value (F27).
+  configDialog->addSlider(tr("&Bins/Channel"), channels, 1, 999);
   vcchannels = 0;
   configDialog->addSlider(tr("&VC Bins/Channels"), vcchannels, -100, 100);
   attack = 0;
