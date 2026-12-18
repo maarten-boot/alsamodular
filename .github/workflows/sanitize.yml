@@ -1,9 +1,14 @@
 # .github/workflows/sanitize.yml — ASan + UBSan build and smoke test
-# Manual (Actions tab → sanitize → Run workflow) and weekly.
+# Manual (Actions tab → sanitize → Run workflow; listed once on master),
+# weekly, and on PRs that change this file or the vocoder.
 name: sanitize
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/sanitize.yml
+      - src/m_vocoder.*
   schedule:
     - cron: "17 4 * * 1"   # Monday 04:17 UTC
 

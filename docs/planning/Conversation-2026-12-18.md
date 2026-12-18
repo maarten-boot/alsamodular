@@ -22,3 +22,4 @@
 - Starter patch title "example_basic_vcf.ams (starter, unsaved)" (S19).
 - Vocoder rebuilds FFT state on GUI thread when JACK buffer size changes, swap under rtMutex (S17). Tested with PipeWire clock.force-quantum 4096/256/0 (global, reset after): rebuilds 16384/1024/4096, gcc and ASan+UBSan clean.
 - CI workflow sanitize.yml (manual + weekly): ASan+UBSan smoke + jack_bufsize change (S20). Untested on GitHub (T56); assumes jack-example-tools on ubuntu-24.04.
+- User: sanitize not visible in Actions (workflow_dispatch needs the file on master). Added pull_request trigger (paths: sanitize.yml, src/m_vocoder.*) so it runs on PR #5. PR #5 build green (50354282848).
