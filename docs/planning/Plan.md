@@ -39,13 +39,13 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 29. [done] --nogui mapping + clean quit on SIGTERM without GUI (S18, F30)
 30. [done] Starter patch window title (S19)
 31. [done] Vocoder FFT rebuild on JACK buffer size change (S17)
-32. [done] CI sanitize workflow, manual + weekly (S20); first run after push (T56)
+32. [done] CI sanitize workflow, manual + weekly + PRs touching it/vocoder (S20); T56 PASS run 50377967820 (PR #6)
 
 ## Next steps
 - All work merged to master (PR #1 analysis, #2 auto-connect, #3 CI + F29) — master e8ed0a9, CI green
 - User: manual T50 on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect); GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11), T39 (shortcuts); listen vocoder_1 (F25/F27), v8 sequencer aux outs (F28), example_function (F26); CPU T36 with LADSPA plugins
 - User (optional): delete merged branches analysis/static-check, feature/autoconnect, ci/github-actions (remote + local)
-- Branch fix/followups (S17–S20): user pushes, opens PR, runs sanitize workflow by hand (T56); manual T55
+- PR #5 merged (master 31a5880); PR #6 (sanitize PR trigger + 24.04 apt fix) green, ready to merge; manual T55
 - Follow-ups, not started: .ts translations for new strings; vocoder Bins/Channel slider max still from the start cycle size; Qt6 (B4); M3, M4, M8–M12
 - Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
 
