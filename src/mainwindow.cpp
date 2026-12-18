@@ -19,6 +19,11 @@
 static const char CF_RECENTFILE[] = "RecentFile";
 static const char CF_RESTOREGEOMETRY[] = "RestoreGeometry";
 static const char CF_GEOMETRY[] = "Geometry";
+static const char CF_AUTOCONNECT[] = "AutoConnect";
+static const char CF_STARTERPATCH[] = "StarterPatch";
+
+/*patch loaded when ams starts without one (Spec S15); needs no LADSPA*/
+static const char STARTER_PATCH[] = "example_basic_vcf.ams";
 
 /*constants for window geometry*/
 enum {
@@ -44,6 +49,8 @@ nsm_client_t *MainWindow::nsm = 0;
 MainWindow::MainWindow(const ModularSynthOptions& mso): QMainWindow(),
     restoregeometry(true),
     hiderecentfiles(false),
+    autoconnect(true),
+    starterpatch(true),
     rcFd(mso.rcFd),
     fileName(""),
     prefDialog(NULL),
@@ -351,6 +358,8 @@ MainWindow::MainWindow(const ModularSynthOptions& mso): QMainWindow(),
                     .toUtf8().constData());
         modularSynth->setPatchPath(mso.presetPath);
     }
+    /*Spec S16: preference, unless --no-autoconnect for this session*/
+    synthdata->autoConnect = autoconnect && !mso.noAutoConnect;
     modularSynth->go(mso.forceJack, mso.forceAlsa);
 
 #ifdef NSM_SUPPORT
@@ -395,6 +404,12 @@ MainWindow::MainWindow(const ModularSynthOptions& mso): QMainWindow(),
                     .toUtf8().constData());
         openFile(mso.presetName);
     }
+    else if (starterpatch
+#ifdef NSM_SUPPORT
+            && !nsm
+#endif
+            )
+        loadStarterPatch();
 
     if (mso.noGui)
         hide();
@@ -696,6 +711,27 @@ void MainWindow::fileSaveAs()
 }
 
 
+/*Spec S15: load the starter patch as an untitled patch: no file name,
+  not in recent files, patch path unchanged (Save asks for a name)*/
+void MainWindow::loadStarterPatch()
+{
+    QString fn = QString(DEMOFILEPATH) + "/" + STARTER_PATCH;
+    QFile f(fn);
+
+    if (!f.open(QIODevice::ReadOnly)) {
+        if (synthoptions->verbose)
+            qWarning("%s", tr("Starter patch '%1' not found").arg(fn)
+                    .toUtf8().constData());
+        return;
+    }
+    QTextStream ts(&f);
+    ts.setCodec("UTF-8");
+    modularSynth->load(ts);
+    f.close();
+    fileName = "";
+    updateWindowTitle();
+}
+
 void MainWindow::updateWindowTitle()
 {
     QString title = QString("%1 - (%2) - [%3]").
@@ -748,6 +784,10 @@ void MainWindow::readConfig()
             appendRecentlyOpenedFile(s.section(' ', 1), recentFiles);
         else if (s.startsWith(CF_RESTOREGEOMETRY))
             restoregeometry = s.section(' ', 1, 1).toInt();
+        else if (s.startsWith(CF_AUTOCONNECT))
+            autoconnect = s.section(' ', 1, 1).toInt();
+        else if (s.startsWith(CF_STARTERPATCH))
+            starterpatch = s.section(' ', 1, 1).toInt();
         else if (s.startsWith(CF_GEOMETRY) && restoregeometry) {
             QStringList tokens = s.split(' ');
             if (tokens.count() < 5) {
@@ -794,6 +834,8 @@ void MainWindow::writeConfig()
         }
     }
     ts << CF_RESTOREGEOMETRY << ' ' << restoregeometry << QT_ENDL;
+    ts << CF_AUTOCONNECT << ' ' << autoconnect << QT_ENDL;
+    ts << CF_STARTERPATCH << ' ' << starterpatch << QT_ENDL;
     if (!this->isFullScreen())
         ts << CF_GEOMETRY << ' '
             << this->geometry().x() << ' '
@@ -889,6 +931,8 @@ void MainWindow::displayPreferences()
 
     prefDialog->setRememberGeometry(restoregeometry);
     prefDialog->setHideRecentFiles(hiderecentfiles);
+    prefDialog->setAutoConnect(autoconnect);
+    prefDialog->setStarterPatch(starterpatch);
 #ifdef NSM_SUPPORT
     if (nsm) {
         prefDialog->setDisabledHideRecentFiles(true);
@@ -937,6 +981,11 @@ void MainWindow::applyPreferences()
     modularSynth->setEnableModuleGrid(prefDialog->getEnableModuleGrid());
     modularSynth->setModuleGrid(prefDialog->getGridMesh());
     restoregeometry = prefDialog->getRememberGeometry();
+    starterpatch = prefDialog->getStarterPatch();
+    if (prefDialog->getAutoConnect() != autoconnect) {
+        autoconnect = prefDialog->getAutoConnect();
+        modularSynth->setAutoConnect(autoconnect);
+    }
     if (prefDialog->getHideRecentFiles() != hiderecentfiles) {
         hiderecentfiles = prefDialog->getHideRecentFiles();
         setupRecentFilesMenu();

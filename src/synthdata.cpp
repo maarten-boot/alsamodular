@@ -82,6 +82,9 @@ SynthData::SynthData(QObject* parent, const ModularSynthOptions& mso)
   doSynthesis = false;
   sustainFlag = false;
   midiChannel = -1;
+  midi_in_port = -1;
+  autoConnect = true;
+  seq_handle = NULL;
   midiControllerMode = 0;
   colorPath = "";
   patchPath = "";
@@ -161,6 +164,11 @@ SynthData::SynthData(QObject* parent, const ModularSynthOptions& mso)
   capt_ports = 0;
   withJack = false;
   withAlsa = false;
+  jack_handle = NULL;
+  alsa_handle = NULL;
+  rw_pcm = NULL;
+  rw_float = true;
+  rw_buf = NULL;
   for (int i = 0; i < MAX_PLAY_PORTS / 2; i++) play_mods [i] = 0;
   for (int i = 0; i < MAX_CAPT_PORTS / 2; i++) capt_mods [i] = 0;
   colorBackground = QColor(COLOR_MAINWIN_BG);
@@ -337,12 +345,12 @@ void SynthData::set_play_mod(unsigned int k, void *M)
     play_mods[k] = M;
 }
 
+static inline void setDenormalsToZero();
+
 int SynthData::initAlsa(const QString& cname, const QString& pname,
         unsigned int fsamp, snd_pcm_uframes_t frsize,
         unsigned int nfrags, int ncapt, int nplay)
 {
-    pthread_attr_t attr;
-
     withAlsa = true;
     ncapt &= ~1;
     nplay &= ~1;
@@ -372,6 +380,14 @@ int SynthData::initAlsa(const QString& cname, const QString& pname,
     }
     capt_ports = alsa_handle->ncapt();
     play_ports = alsa_handle->nplay();
+    if (capt_ports <= 0 && play_ports <= 0) {
+        /* e.g. a sound server plugin without mmap access */
+        qCritical("Can't connect to ALSA: no usable ports");
+        delete alsa_handle;
+        alsa_handle = NULL;
+        withAlsa = false;
+        return -ENODEV;
+    }
     if (capt_ports > ncapt)
         capt_ports = ncapt;
     if (play_ports > nplay)
@@ -399,6 +415,12 @@ int SynthData::initAlsa(const QString& cname, const QString& pname,
     cyclesize  = frsize;
     create_zero_data ();
 
+    return startAlsaThread();
+}
+
+int SynthData::startAlsaThread()
+{
+    pthread_attr_t attr;
     rlimit rlim;
     sched_param parm;
     if (getrlimit(RLIMIT_RTPRIO, &rlim))
@@ -435,6 +457,141 @@ int SynthData::closeAlsa ()
     //TODO: check pthread_join(alsa_thread, &thr_result);
     sleep (1);
     delete alsa_handle;
+    alsa_handle = NULL;
+    if (rw_pcm) {
+        snd_pcm_close(rw_pcm);
+        rw_pcm = NULL;
+    }
+    free(rw_buf);
+    rw_buf = NULL;
+    return 0;
+}
+
+/* Spec S14: no ALSA device given. Play through the desktop sound server
+   with read/write access (zita-alsa-pcmi needs mmap, which the PipeWire
+   and PulseAudio ALSA plugins do not offer). Playback only: no microphone.
+   Devices are tried in order; "default" also covers systems without a
+   sound server. */
+int SynthData::initAlsaDesktop(unsigned int fsamp, snd_pcm_uframes_t frsize,
+        unsigned int nfrags, int nplay)
+{
+    static const char *devices[] = { "pipewire", "pulse", "default" };
+
+    if (nplay < 2) {
+        qCritical("Can't connect to ALSA: no outputs requested");
+        return -ENODEV;
+    }
+    snd_config_update();
+    for (const char *dev : devices) {
+        /* skip sound server plugins that are not installed (alsa-lib
+           would print an error for them) */
+        snd_config_t *node;
+        if (strcmp(dev, "default") != 0 && snd_config &&
+                snd_config_search(snd_config,
+                    (QString("pcm.") + dev).toLatin1().constData(),
+                    &node) < 0)
+            continue;
+        if (openAlsaRW(dev, fsamp, frsize, nfrags) == 0) {
+            qWarning("ALSA playback device \"%s\" opened with 2 outputs "
+                    "(desktop sound, no capture)", dev);
+            withAlsa = true;
+            capt_ports = 0;
+            play_ports = 2;
+            rate = fsamp;
+            periodsize = frsize;
+            cyclesize = frsize;
+            create_zero_data ();
+            return startAlsaThread();
+        }
+    }
+    qCritical("Can't connect to ALSA");
+    return -ENODEV;
+}
+
+int SynthData::openAlsaRW(const char *device, unsigned int fsamp,
+        snd_pcm_uframes_t frsize, unsigned int nfrags)
+{
+    snd_pcm_t *pcm;
+    int err = snd_pcm_open(&pcm, device, SND_PCM_STREAM_PLAYBACK, 0);
+    if (err < 0) {
+        if (synthoptions->verbose)
+            qWarning("ALSA %s: %s", device, snd_strerror(err));
+        return err;
+    }
+    unsigned int latency = (unsigned int)
+        ((unsigned long long)frsize * nfrags * 1000000ULL / fsamp);
+    rw_float = true;
+    err = snd_pcm_set_params(pcm, SND_PCM_FORMAT_FLOAT,
+            SND_PCM_ACCESS_RW_INTERLEAVED, 2, fsamp, 1, latency);
+    if (err < 0) {
+        rw_float = false;
+        err = snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16,
+                SND_PCM_ACCESS_RW_INTERLEAVED, 2, fsamp, 1, latency);
+    }
+    if (err < 0) {
+        if (synthoptions->verbose)
+            qWarning("ALSA %s: %s", device, snd_strerror(err));
+        snd_pcm_close(pcm);
+        return err;
+    }
+    rw_buf = (float *)calloc(2 * frsize, sizeof(float));
+    if (!rw_buf) {
+        snd_pcm_close(pcm);
+        return -ENOMEM;
+    }
+    rw_pcm = pcm;
+    return 0;
+}
+
+/* Same cycle as alsa_thr_main, but writes interleaved frames with
+   snd_pcm_writei (blocking, outside rtMutex). */
+void *SynthData::alsa_rw_thr_main(void)
+{
+    const unsigned int n = cyclesize;
+    short *s16 = (short *)rw_buf;   /* in place: 2n shorts fit in 2n floats */
+
+    setDenormalsToZero();
+    while (withAlsa)
+    {
+        pthread_mutex_lock(&rtMutex);
+        readAlsaMidiEvents();
+        M_pcmout *P = doSynthesis ? (M_pcmout *)(play_mods[0]) : 0;
+        if (P) {
+            P->generateCycle();
+            for (unsigned int i = 0; i < n; i++) {
+                rw_buf[2 * i]     = P->pcmdata[0][i];
+                rw_buf[2 * i + 1] = P->pcmdata[1][i];
+            }
+        }
+        else
+            memset(rw_buf, 0, 2 * n * sizeof(float));
+        if (doSynthesis)
+            call_modules();
+        pthread_mutex_unlock(&rtMutex);
+
+        if (!rw_float)
+            for (unsigned int i = 0; i < 2 * n; i++) {
+                float v = rw_buf[i];
+                v = v > 1.0f ? 1.0f : (v < -1.0f ? -1.0f : v);
+                s16[i] = (short)(v * 32767.0f);
+            }
+
+        const char *p = (const char *)rw_buf;
+        const size_t frameBytes = rw_float ? 2 * sizeof(float) : 2 * sizeof(short);
+        snd_pcm_uframes_t left = n;
+        while (left > 0 && withAlsa) {
+            snd_pcm_sframes_t w = snd_pcm_writei(rw_pcm, p, left);
+            if (w < 0) {
+                if (snd_pcm_recover(rw_pcm, (int)w, 1) < 0) {
+                    qWarning("ALSA write: %s", snd_strerror((int)w));
+                    withAlsa = false;
+                }
+                continue;
+            }
+            p += w * frameBytes;
+            left -= w;
+        }
+    }
     return 0;
 }
 
@@ -455,7 +612,8 @@ static inline void setDenormalsToZero()
 
 void *SynthData::alsa_static_thr_main (void *arg)
 {
-    return ((SynthData *) arg)->alsa_thr_main ();
+    SynthData *sd = (SynthData *) arg;
+    return sd->rw_pcm ? sd->alsa_rw_thr_main () : sd->alsa_thr_main ();
 }
 
 void *SynthData::alsa_thr_main (void)
@@ -538,21 +696,28 @@ int SynthData::initJack (int ncapt, int nplay)
     if (capt_ports > MAX_CAPT_PORTS) capt_ports = MAX_CAPT_PORTS;
     if (play_ports > MAX_PLAY_PORTS) play_ports = MAX_PLAY_PORTS;
 
+    /* Without -J do not let libjack spawn a JACK server: on a PipeWire
+       desktop that server would take the sound card away from the desktop.
+       ams then falls back to the ALSA "default" device (PipeWire). */
+    jack_options_t jackOptions = synthoptions->forceJack ?
+        JackNullOption : JackNoStartServer;
+
 #ifdef JACK_SESSION
     if (synthoptions->global_jack_session_uuid.isEmpty())
         jack_handle = jack_client_open(name.toLatin1().constData(),
-                JackNullOption, NULL);
+                jackOptions, NULL);
     else
         jack_handle = jack_client_open(name.toLatin1().constData(),
-                JackSessionID, NULL,
+                (jack_options_t)(jackOptions | JackSessionID), NULL,
                 synthoptions->global_jack_session_uuid.constData());
 #else
     jack_handle = jack_client_open(name.toLatin1().constData(),
-            JackNullOption, NULL);
+            jackOptions, NULL);
 
 #endif
 
     if (!jack_handle) {
+        withJack = false;
         qWarning("%s", QObject::tr("Can't connect to JACK")
                 .toUtf8().constData());
         return -ENODEV;
@@ -600,7 +765,114 @@ int SynthData::initJack (int ncapt, int nplay)
         qWarning("Connected to JACK with %d inputs and %d outputs",
             capt_ports, play_ports);
 
+    if (autoConnect)
+        connectJackOutputs();
+
     return 0;
+}
+
+/* Connect out_0..out_n to the physical playback ports, in order (Spec S12).
+   Inputs stay unconnected: connecting them would open the microphone.
+   Returns the number of connections made. */
+int SynthData::connectJackOutputs()
+{
+    if (!jack_handle)
+        return 0;
+
+    const char **physical = jack_get_ports(jack_handle, NULL,
+            JACK_DEFAULT_AUDIO_TYPE, JackPortIsPhysical | JackPortIsInput);
+    if (!physical) {
+        qWarning("%s", QObject::tr("JACK: no physical playback ports to "
+                    "connect to").toUtf8().constData());
+        return 0;
+    }
+
+    int connected = 0;
+    for (int i = 0; i < play_ports && physical[i] != NULL; i++) {
+        if (!jack_out[i])
+            continue;
+        int err = jack_connect(jack_handle, jack_port_name(jack_out[i]),
+                physical[i]);
+        if (err == 0 || err == EEXIST)
+            connected++;
+        else
+            qWarning("JACK: could not connect %s to %s",
+                    jack_port_name(jack_out[i]), physical[i]);
+    }
+    jack_free(physical);
+
+    if (synthoptions->verbose)
+        qWarning("JACK: %d output(s) connected to playback", connected);
+    return connected;
+}
+
+/* Subscribe "ams in" to every hardware MIDI source (Spec S13).
+   Called from the GUI thread only. Already existing subscriptions are kept.
+   Returns the number of new subscriptions. */
+int SynthData::connectMidiSources()
+{
+    if (!seq_handle || midi_in_port < 0)
+        return 0;
+
+    int self = snd_seq_client_id(seq_handle);
+    int connected = 0;
+    snd_seq_client_info_t *cinfo;
+    snd_seq_port_info_t *pinfo;
+    snd_seq_client_info_alloca(&cinfo);
+    snd_seq_port_info_alloca(&pinfo);
+
+    snd_seq_client_info_set_client(cinfo, -1);
+    while (snd_seq_query_next_client(seq_handle, cinfo) >= 0) {
+        int client = snd_seq_client_info_get_client(cinfo);
+        if (client == self || client == SND_SEQ_CLIENT_SYSTEM)
+            continue;
+#ifdef SND_SEQ_CLIENT_LEGACY_MIDI
+        /* MIDI 2.0 client: port 0 is the endpoint that carries all groups;
+           the group ports carry the same events again */
+        bool ump = snd_seq_client_info_get_midi_version(cinfo) !=
+            SND_SEQ_CLIENT_LEGACY_MIDI;
+#else
+        bool ump = false;
+#endif
+        snd_seq_port_info_set_client(pinfo, client);
+        snd_seq_port_info_set_port(pinfo, -1);
+        while (snd_seq_query_next_port(seq_handle, pinfo) >= 0) {
+            unsigned int caps = snd_seq_port_info_get_capability(pinfo);
+            unsigned int type = snd_seq_port_info_get_type(pinfo);
+            int port = snd_seq_port_info_get_port(pinfo);
+            const unsigned int need =
+                SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ;
+            if ((caps & need) != need)
+                continue;
+            if (caps & SND_SEQ_PORT_CAP_NO_EXPORT)
+                continue;
+#ifdef SND_SEQ_PORT_CAP_INACTIVE
+            if (caps & SND_SEQ_PORT_CAP_INACTIVE)
+                continue;
+#endif
+            if (!(type & SND_SEQ_PORT_TYPE_HARDWARE))
+                continue;
+            if (ump && port == 0)
+                continue;
+
+            snd_seq_addr_t sender = { (unsigned char)client,
+                (unsigned char)port };
+            snd_seq_addr_t dest = {
+                (unsigned char)self, (unsigned char)midi_in_port };
+            snd_seq_port_subscribe_t *sub;
+            snd_seq_port_subscribe_alloca(&sub);
+            snd_seq_port_subscribe_set_sender(sub, &sender);
+            snd_seq_port_subscribe_set_dest(sub, &dest);
+            if (snd_seq_get_port_subscription(seq_handle, sub) == 0)
+                continue;           /* already connected */
+            if (snd_seq_subscribe_port(seq_handle, sub) == 0) {
+                connected++;
+                qWarning("MIDI: connected %s (%d:%d)",
+                        snd_seq_port_info_get_name(pinfo), client, port);
+            }
+        }
+    }
+    return connected;
 }
 
 int SynthData::closeJack()
@@ -823,8 +1095,20 @@ void SynthData::processAlsaMidiEvent(snd_seq_event_t *ev)
             handleMidiEventControll14(ev);
             break;
 
+	// New MIDI port or client (System Announce): the GUI thread rescans
+	// and connects new hardware sources (Spec S13)
+	case SND_SEQ_EVENT_PORT_START:
+	case SND_SEQ_EVENT_CLIENT_START:
+	    pipeMessage |= 8;
+	    break;
+
 	// Ignore list
 	case SND_SEQ_EVENT_PORT_SUBSCRIBED:
+	case SND_SEQ_EVENT_PORT_UNSUBSCRIBED:
+	case SND_SEQ_EVENT_PORT_EXIT:
+	case SND_SEQ_EVENT_PORT_CHANGE:
+	case SND_SEQ_EVENT_CLIENT_EXIT:
+	case SND_SEQ_EVENT_CLIENT_CHANGE:
 	case SND_SEQ_EVENT_SENSING:
             break;
 

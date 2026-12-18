@@ -59,6 +59,10 @@ class SynthData: public QObject
     Alsa_pcmi *alsa_handle;
 #endif
     pthread_t    alsa_thread;
+    /* read/write playback backend for desktop sound servers (Spec S14) */
+    snd_pcm_t   *rw_pcm;
+    bool         rw_float;
+    float       *rw_buf;
  
     jack_client_t *jack_handle;
     jack_port_t *jack_in  [MAX_CAPT_PORTS];
@@ -118,6 +122,8 @@ class SynthData: public QObject
     class GuiWidget *guiWidget;
     QString name;
     int midi_out_port[2];
+    int midi_in_port;
+    bool autoConnect;
     int midiChannel;
     QColor colorBackground;
     QColor colorModuleBackground;
@@ -165,6 +171,10 @@ class SynthData: public QObject
     static void *alsa_static_thr_main(void *arg);
     static int jack_static_callback(jack_nframes_t nframes, void *arg);
     void *alsa_thr_main(void);
+    void *alsa_rw_thr_main(void);
+    int openAlsaRW(const char *device, unsigned int fsamp,
+            snd_pcm_uframes_t frsize, unsigned int nfrags);
+    int startAlsaThread();
     int  jack_callback(jack_nframes_t nframes);
     void call_modules(void);
     void readAlsaMidiEvents(void);
@@ -200,10 +210,14 @@ public:
   int initAlsa (const QString& cname, const QString& pname,
           unsigned int fsamp, snd_pcm_uframes_t frsize,
           unsigned int nfrags, int ncapt, int nplay);
+  int initAlsaDesktop(unsigned int fsamp, snd_pcm_uframes_t frsize,
+          unsigned int nfrags, int nplay);
   int closeAlsa();
 
   int initJack (int ncapt, int nplay);
   int closeJack();
+  int connectJackOutputs();
+  int connectMidiSources();
 
 #ifdef JACK_SESSION
     static void jack_session_static_callback(jack_session_event_t *ev,

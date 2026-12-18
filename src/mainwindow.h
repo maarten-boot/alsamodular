@@ -31,6 +31,8 @@ class MainWindow: public QMainWindow {
 #endif
     bool restoregeometry;
     bool hiderecentfiles;
+    bool autoconnect;
+    bool starterpatch;
     int rcFd;
     QString fileName;
     QStringList recentFiles;
@@ -40,6 +42,7 @@ class MainWindow: public QMainWindow {
     const ModularSynthOptions* synthoptions;
 
     bool saveFile();
+    void loadStarterPatch();
     void newFile();
 #ifndef NSM_SUPPORT
     void openFile(const QString&);
