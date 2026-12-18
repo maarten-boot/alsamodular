@@ -46,7 +46,9 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 - User: manual T50 on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect); GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11), T39 (shortcuts); listen vocoder_1 (F25/F27), v8 sequencer aux outs (F28), example_function (F26); CPU T36 with LADSPA plugins
 - User (optional): delete merged branches analysis/static-check, feature/autoconnect, ci/github-actions (remote + local)
 - PR #5 merged (master 31a5880); PR #6 (sanitize PR trigger + 24.04 apt fix) green, ready to merge; manual T55
-- Follow-ups, not started: .ts translations for new strings; vocoder Bins/Channel slider max still from the start cycle size; Qt6 (B4); M3, M4, M8–M12
+- PR #6, #7 merged (master 4434dd8)
+- Branch fix/vocoder-slider: Bins/Channel slider max fixed 999 (S21, T57); user pushes + PR
+- Follow-ups, not started: .ts translations for new strings; Qt6 (B4); M3, M4, M8–M12
 - Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
 
 ## Open questions
