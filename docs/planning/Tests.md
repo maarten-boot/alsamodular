@@ -109,6 +109,7 @@ T48 (S16). Prefs file gets "AutoConnect 1" / "StarterPatch 1" by default; with b
 T49 (S1, S8). Clean gcc and clang builds (-O1 -g -Wall -Wextra) rc 0; warnings vs crosscheck #6: none new (gcc only the 3 JACK session ones); clang analyzer on changed files: only the old main.cpp `top` leak report (Qt deletes on close). PASS
 T50 (S12–S16, manual, user, Ubuntu 24.04):
 - Plug in a USB MIDI keyboard, start `ams` from the menu or a terminal, no options → keys play sound at once.
+- Without a USB keyboard: VMPK (`sudo apt install vmpk`) is a software source → not auto-connected (by design, S13). Connect once: VMPK Edit → MIDI Connections → ALSA, output `ams_1 Midi:ams in` (or `aconnect`, or qpwgraph). Hot-plug/replug steps need a real USB keyboard.
 - Unplug and replug the keyboard while ams runs → plays again.
 - Preferences → Misc: untick "Auto-connect audio and MIDI", restart → no sound until connected by hand (qpwgraph); tick again → connects at once.
 - Untick "Load starter patch at start", restart → empty patch.

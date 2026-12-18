@@ -15,7 +15,7 @@ S11. Each fix is verified: rebuild with both compilers, and runtime check (headl
 ## Feature: beginner "just play" (branch feature/autoconnect, agreed 2026-12-18)
 Model: ../software-synth-LMW (JUCE; opens ALSA "default" = PipeWire, plays with no setup).
 S12. JACK: after activate, ams outputs out_0..out_n connect to the physical playback ports in order (as many as both have). Inputs are NOT auto-connected (would open the microphone: desktop privacy indicator, feedback risk).
-S13. MIDI: "ams in" is subscribed to every hardware MIDI source (ALSA seq port type HARDWARE, readable + subscribable, not NO_EXPORT; not own client, not System; MIDI 2.0 clients: endpoint port 0 skipped). Keyboards plugged in later connect too (System Announce → GUI thread rescan; no seq calls in the audio thread).
+S13. MIDI: "ams in" is subscribed to every hardware MIDI source (ALSA seq port type HARDWARE, readable + subscribable, not NO_EXPORT; not own client, not System; MIDI 2.0 clients: endpoint port 0 skipped). Keyboards plugged in later connect too (System Announce → GUI thread rescan; no seq calls in the audio thread). Software MIDI sources (e.g. VMPK, sequencers) are NOT auto-connected (user decision 2026-12-18: hardware only).
 S14. Startup on a PipeWire desktop, no options needed (user decision 2026-12-18 "Both"; "playback only"):
   a. Without -A and when no JACK server answers (probe with JackNoStartServer), ams re-executes itself under pw-jack if PipeWire runs ($XDG_RUNTIME_DIR/pipewire-0) and pw-jack exists; guard env AMS_PWJACK prevents a loop. Otherwise it goes on as before.
   b. JACK client opened with JackNoStartServer unless -J (no jackd spawned that takes the card from the desktop).

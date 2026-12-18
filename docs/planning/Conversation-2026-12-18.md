@@ -8,3 +8,4 @@
 - Implemented S12–S16; JACK inputs not auto-connected (mic). Desktop file left unchanged (re-exec covers it). Man page updated.
 - Tests T40–T49 PASS (fake hardware MIDI client; file-plugin ALSA config for silent render). Note: first JACK test sent fake notes to the real speakers (short beeps); later runs silent.
 - Crosscheck #7: Spec S12–S16 vs code match; notes (starter needs install, hot-plug while synthesis runs) in Plan 25; Handover.md rewritten.
+- VMPK for testing: software port, not auto-connected; user decided 2026-12-18: keep auto-connect hardware only (Spec S13, T50 note).
