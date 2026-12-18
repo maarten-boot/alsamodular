@@ -65,7 +65,7 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 | M5 | port.cpp:96; mainwindow.cpp:19 | unused variable / constant | clang | fixed c368de6 |
 | M6 | function.cpp:26,27,86,274; midicontrollable.cpp:53; modularsynth.cpp:936 | unused parameters | gcc | fixed c368de6 |
 | M7 | modularsynth.cpp:1858,2154; m_vocoder.cpp:403; midiwidget.cpp:542; ladspadialog.cpp:122 | dead stores (ladspadialog now prints dlerror() text) | analyzer | fixed c368de6 |
-| M8 | main.cpp:195-213 | `atoi/atof` on CLI args, no error check | clang-tidy cert-err34 | open |
+| M8 | main.cpp:195-213 | `atoi/atof` on CLI args, no error check | clang-tidy cert-err34 | fixed (S24): -y > MAXPOLY overflowed [MAXPOLY] arrays |
 | M9 | modularsynth.cpp:1544-1610, synthdata.cpp:690, ladspadialog.cpp:118,123, function.cpp:185,389, m_scmcv.cpp:87, m_scquantizer.cpp:79 | ignored return values (mostly fprintf/fclose) | clang-tidy cert-err33 | open |
 | M10 | m_vcdelay.cpp:84 | integer division in float context (constant, harmless) | clang-tidy | open |
 | M11 | various | 21 switch without default, 15 assignment-in-if, 16 pass-by-value params, rand() use, multilevel ptr→void* casts | clang-tidy | open |

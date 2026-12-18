@@ -18,6 +18,7 @@
 #include "mainwindow.h"
 #include "msoptions.h"
 #include "config.h"
+#include "main.h"
 #include "resources.h"
 
 
@@ -57,6 +58,48 @@ static struct option options[] = {
 QTextStream StdOut(stdout);
 QTextStream StdErr(stderr);
 
+/* Limits for numeric command line options (Spec S24). MAXPOLY etc. size
+   fixed arrays, so a larger value would overflow them. */
+#define MINIMUM_PERIODSIZE 16
+#define MAXIMUM_PERIODS 64
+#define MINIMUM_RATE 8000
+#define MAXIMUM_RATE 384000
+
+static void badOptValue(const char *name, const char *arg, const char *range)
+{
+  fprintf(stderr, "ams: invalid value '%s' for --%s (expected %s)\n", arg, name,
+          range);
+  exit(EXIT_FAILURE);
+}
+
+/* Whole decimal number in [lo, hi], else print an error and exit */
+static int parseIntOpt(const char *name, const char *arg, long lo, long hi)
+{
+  char *end;
+  errno = 0;
+  long v = strtol(arg, &end, 10);
+  if (end == arg || *end != '\0' || errno == ERANGE || v < lo || v > hi) {
+    char range[64];
+    snprintf(range, sizeof(range), "a whole number %ld..%ld", lo, hi);
+    badOptValue(name, arg, range);
+  }
+  return (int)v;
+}
+
+/* Number in [lo, hi], else print an error and exit */
+static float parseFloatOpt(const char *name, const char *arg, double lo,
+                           double hi)
+{
+  char *end;
+  errno = 0;
+  double v = strtod(arg, &end);
+  if (end == arg || *end != '\0' || errno == ERANGE || !(v >= lo && v <= hi)) {
+    char range[64];
+    snprintf(range, sizeof(range), "a number %g..%g", lo, hi);
+    badOptValue(name, arg, range);
+  }
+  return (float)v;
+}
 
 QString amsRcPath(const QString &synthName)
 {
@@ -240,26 +283,27 @@ int main(int argc, char *argv[])
         break;
 #endif
     case 'p':
-        msoptions.frsize = atoi(optarg);
-        break;
+      msoptions.frsize = parseIntOpt("periodsize", optarg, MINIMUM_PERIODSIZE,
+                                     MAXIMUM_PERIODSIZE);
+      break;
     case 'n':
-        msoptions.nfrags = atoi(optarg);
-        break;
+      msoptions.nfrags = parseIntOpt("nfrag", optarg, 1, MAXIMUM_PERIODS);
+      break;
     case 'r':
-        msoptions.fsamp = atoi(optarg);
-        break;
+      msoptions.fsamp = parseIntOpt("rate", optarg, MINIMUM_RATE, MAXIMUM_RATE);
+      break;
     case 'i':
-        msoptions.ncapt = atoi(optarg);
-        break;
+      msoptions.ncapt = parseIntOpt("in", optarg, 0, MAX_CAPT_PORTS);
+      break;
     case 'o':
-        msoptions.nplay = atoi(optarg);
-        break;
+      msoptions.nplay = parseIntOpt("out", optarg, 0, MAX_PLAY_PORTS);
+      break;
     case 'y':
-        msoptions.poly = atoi(optarg);
-        break;
+      msoptions.poly = parseIntOpt("poly", optarg, 1, MAXPOLY);
+      break;
     case 'e':
-        msoptions.edge = atof(optarg);
-        break;
+      msoptions.edge = parseFloatOpt("edge", optarg, 0.0, 10.0);
+      break;
     case 'D':
         msoptions.presetPath = optarg;
         msoptions.havePresetPath = true;
@@ -300,7 +344,7 @@ int main(int argc, char *argv[])
         printf("    -r, --rate <samples/s>        Samplerate [%d]\n", DEFAULT_RATE);
         printf("  -i, --in <num>                Number of ALSA/JACK input ports\n");
         printf("  -o, --out <num>               Number of ALSA/JACK output ports\n");
-        printf("  -y, --poly <num>              Polyphony [1]\n");
+        printf("  -y, --poly <1..%d>           Polyphony [1]\n", MAXPOLY);
         printf("  -e, --edge <0..10>            VCO Edge [1.0]\n");
         printf("  -D, --presetdir <dir>         Preset directory\n");
         printf("  -g, --nogui                   Start without GUI\n");

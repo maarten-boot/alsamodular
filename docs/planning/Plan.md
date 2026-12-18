@@ -41,17 +41,27 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 31. [done] Vocoder FFT rebuild on JACK buffer size change (S17)
 32. [done] CI sanitize workflow, manual + weekly + PRs touching it/vocoder (S20); T56 PASS run 50377967820 (PR #6)
 
+## Fix: command line numbers (branch fix/cli-args, Spec S24)
+33. [done] M8: -p/-n/-r/-i/-o/-y/-e parsed with strtol/strtod + range check, error + exit 1 (main.cpp); man page notes limits. `-y 200` crashed before (rc 139). T61 PASS
+
 ## Next steps
-- All work merged to master (PR #1 analysis, #2 auto-connect, #3 CI + F29) — master e8ed0a9, CI green
-- User: manual T50 on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect); GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11), T39 (shortcuts); listen vocoder_1 (F25/F27), v8 sequencer aux outs (F28), example_function (F26); CPU T36 with LADSPA plugins
-- User (optional): delete merged branches analysis/static-check, feature/autoconnect, ci/github-actions (remote + local)
-- PR #5 merged (master 31a5880); PR #6 (sanitize PR trigger + 24.04 apt fix) green, ready to merge; manual T55
-- PR #6, #7, #8 merged (master 5d27871): S21 vocoder slider max 999 (T57)
-- PR #9 merged (master cae3fc6): .clang-format (S22, T58)
-- Branch ci/format-check: format.yml CI check on PR changed lines (S23, T59 PASS, T60 TODO); user pushes + PR
+State 2026-12-18: PR #1–#11 merged (master fc6ea62), CI green, only branch master (local + remote), no releases.
+
+Manual tests (user):
+- T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
+- T55 start without patch: starter title + save behaviour (S19)
+- T57 GUI part: vocoder Bins/Channel slider max 999 (S21)
+- T15 (F1), T18 (F7), T19 (F8), T22 (F11), T39 shortcuts (M1/M7)
+- Listen: vocoder_1 (F25/F27, T30), example_function (F26, T31), v8 sequencer aux outs (F28, T32); sanitizer parts PASS
+- T36 reverb-tail CPU load (B3), needs LADSPA plugins
+
+Deferred (not started):
+- Qt6 port (B4); .ts translations for new strings
+- M3, M4, M9–M12 (decided 2026-12-17: not now; M8 done, S24)
+- M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
-- Follow-ups, not started: .ts translations for new strings; Qt6 (B4); M3, M4, M8–M12
-- Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
+
+User decision: make `format` a required check in branch protection (GitHub setting).
 
 ## Open questions
 - Qt6 port: later (user, 2026-12-16). B4; 3 files use QRegExp etc.

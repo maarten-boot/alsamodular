@@ -1,30 +1,30 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-18, branch docs/t60-result (from master c64f704). Overwrite on each crosscheck.
+Snapshot 2026-12-18, branch fix/cli-args (docs/open-items + M8 fix, from master fc6ea62). Overwrite on each crosscheck.
 
 ## Current state
-- master c64f704 = PR #1–#10 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format, S23 format CI). CI green, no releases.
-- Branch docs/t60-result (local, not pushed): T60 CI result docs (missed the PR #10 merge). Docs only.
+- master fc6ea62 = PR #1–#11 merged (analysis F1–F30, auto-connect S12–S16, CI build + sanitize, S17–S21, S22 .clang-format, S23 format CI, T60 docs). CI green, no releases.
+- Remote has only master. Branch fix/cli-args (local, not pushed) = docs/open-items (Plan.md next steps refreshed) + M8 fix (S24, T61 PASS): numeric CLI options range-checked, `ams -y 200` crashed before. Local docs/open-items is contained in it.
 - User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- All work merged except docs/t60-result. Nothing in progress.
+- M8 done, waiting for PR. Open items listed in Plan.md "Next steps".
 
 ## Next steps
-1. User pushes docs/t60-result, PR, merge (docs only: no CI workflow triggers except build). Push docs commits BEFORE merging a PR (happened twice: 26565d6, eb73696).
-2. Manual: T57 GUI part, T55, older T50, T15, T18, T19, T22, T39, T30–T32, T36 (Tests.md).
-3. Remaining follow-ups: .ts translations (out of scope so far), Qt6 (B4, later), M3, M4, M8–M12 (not now).
+1. User pushes fix/cli-args, PR, merge (CI: build + format run). Push docs commits BEFORE merging a PR. Then delete local docs/open-items.
+2. Manual tests (user): T50, T55, T57 GUI, T15, T18, T19, T22, T39, listen T30–T32, T36 (Tests.md).
+3. Deferred, only on user request: Qt6 (B4), .ts translations, M3, M4, M9–M12 (M11 sized in Plan.md).
 
 ## Open decisions (user)
-- Remote branch ci/format-check deleted? (others are gone)
-- Make `format` a required check in branch protection? (user setting on GitHub)
+- Make `format` a required check in branch protection? (GitHub setting)
+- Pick next item (manual tests or a deferred M-item).
 
 ## How to build / test
 - Fresh build: `autoreconf -i`, then in a build dir `<repo>/configure --prefix=<dir> CXXFLAGS="-O1 -g -Wall -Wextra"` (clang: `CXX=clang++ CC=clang`), `make -j2`, `make install` (starter patch needs installed demos).
 - CI: runs on push to master and on PRs. Check with `gh run list`, `gh run view <id> --log`; failed smoke runs print the ams log + gdb backtrace. Pin any new action to a full SHA (`gh api repos/<o>/<a>/releases/latest`, `.../commits/<tag>`).
 - Local headless run: `HOME=<tmp> QT_QPA_PLATFORM=offscreen timeout -k 4 5 <inst>/bin/ams -v [--no-autoconnect] [patch]`; rc 124 = OK (use `timeout -k 4`: JACK close can take > 2 s → 137). Links: `pw-link -l`, `aconnect -l`.
 - Force ALSA desktop backend: `AMS_PWJACK=1 ams` or `ams -A`.
-- Scratch builds (may vanish): `/tmp/claude-1000/s/609666866767/scratchpad/{b,inst}` (gcc), older `/tmp/claude-1000/s/593574920676/scratchpad/{b-gcc,b-clang,inst}`, fake HW MIDI keyboard `.../scratchpad/tools/fakekbd <secs>` (plays notes on real speakers if ams is connected).
+- Scratch build (may vanish): `/tmp/claude-1000/s/064102100764/scratchpad/{b,inst}` (gcc, fix/cli-args). Older: `/tmp/claude-1000/s/609666866767/scratchpad/{b,inst}` (gcc), older `/tmp/claude-1000/s/593574920676/scratchpad/{b-gcc,b-clang,inst}`, fake HW MIDI keyboard `.../scratchpad/tools/fakekbd <secs>` (plays notes on real speakers if ams is connected).
 - User-facing files go in repo `./tmp/` (excluded via .git/info/exclude): PR texts `tmp/pr/`, CI draft + logs `tmp/ci/`.
 - Older tools (analyzer script, ASan build): `git show 9801524:docs/planning/Handover.md`.
 
