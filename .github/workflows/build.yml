@@ -47,14 +47,15 @@ jobs:
 
       - name: Smoke test (JACK dummy driver, offscreen Qt)
         run: |
-          jackd -d dummy -r 44100 -p 1024 &
-          sleep 2
+          # no realtime (not allowed on the runner); dummy driver = no sound card
+          jackd --no-realtime -d dummy -r 44100 -p 1024 > jackd.log 2>&1 &
+          sleep 3
           AMS=build/inst/bin/ams
           fail=0
           run() {  # rc 124 = still running at timeout = OK
             h=$(mktemp -d)
-            HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 2 6 "$AMS" -J "$@" > "$h.log" 2>&1
-            rc=$?
+            rc=0   # step runs with bash -e: catch the exit code, do not abort
+            HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 2 6 "$AMS" -J "$@" > "$h.log" 2>&1 || rc=$?
             echo "rc=$rc ams -J $*"
             [ $rc -eq 124 ] || { cat "$h.log"; fail=1; }
           }

@@ -12,3 +12,4 @@
 - PR #2 and PR #1 merged (master 10f3eaf). Local master had no upstream → set to origin/master, fast-forwarded.
 - CI proposed and set up on branch ci/github-actions (.github/workflows/build.yml); untested on GitHub yet (T51).
 - User rule: pin GitHub Actions to commit SHA, latest workable version → checkout v7.0.1, upload-artifact v7.0.2 pinned; persist-credentials false.
+- CI run 1 (2088cef, c44b749): builds OK both compilers; smoke step aborted by bash -e on first rc 124 (script bug). Fixed with '|| rc=$?', jackd --no-realtime; logic simulated locally under bash -e.
