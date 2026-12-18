@@ -48,6 +48,10 @@ and reloaded at will.
 Runtime options for
 .B AMS
 are shown here with their default values in brackets.
+A number outside its allowed range, or text that is not a number,
+stops
+.B AMS
+with an error message.
 
 .TP 10
 .B --jack
@@ -63,7 +67,7 @@ Number of JACK output ports
 
 .TP 10
 .BI "--poly " <num>
-Polyphony [1]
+Polyphony, 1 to 128 [1]
 
 .TP 10
 .BI "--periodsize " <frames>

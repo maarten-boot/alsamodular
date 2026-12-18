@@ -41,6 +41,9 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 31. [done] Vocoder FFT rebuild on JACK buffer size change (S17)
 32. [done] CI sanitize workflow, manual + weekly + PRs touching it/vocoder (S20); T56 PASS run 50377967820 (PR #6)
 
+## Fix: command line numbers (branch fix/cli-args, Spec S24)
+33. [done] M8: -p/-n/-r/-i/-o/-y/-e parsed with strtol/strtod + range check, error + exit 1 (main.cpp); man page notes limits. `-y 200` crashed before (rc 139). T61 PASS
+
 ## Next steps
 State 2026-12-18: PR #1–#11 merged (master fc6ea62), CI green, only branch master (local + remote), no releases.
 
@@ -54,7 +57,7 @@ Manual tests (user):
 
 Deferred (not started):
 - Qt6 port (B4); .ts translations for new strings
-- M3, M4, M8–M12 (decided 2026-12-17: not now)
+- M3, M4, M9–M12 (decided 2026-12-17: not now; M8 done, S24)
 - M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
 
