@@ -45,7 +45,7 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 33. [done] M8: -p/-n/-r/-i/-o/-y/-e parsed with strtol/strtod + range check, error + exit 1 (main.cpp); man page notes limits. `-y 200` crashed before (rc 139). T61 PASS
 
 ## Next steps
-State 2026-12-18: PR #1–#12 merged (master 73e99bd), CI green, no releases. M8 done (PR #12).
+State 2026-12-19: PR #1–#13 merged (master 8edb79f), CI green, no releases. M8 done (PR #12). M9 color file part on fix/color-files (S25, T62 PASS), PR pending.
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
@@ -57,7 +57,7 @@ Manual tests (user):
 
 Deferred (not started):
 - Qt6 port (B4); .ts translations for new strings
-- M3, M4, M9–M12 (decided 2026-12-17: not now; M8 done, S24)
+- M3, M4, M10–M12 (decided 2026-12-17: not now; M8 done S24, M9 color file part done S25 on fix/color-files, rest of M9 no effect)
 - M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
 
