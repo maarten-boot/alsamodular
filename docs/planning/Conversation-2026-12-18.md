@@ -31,3 +31,4 @@
 - PR #8 merged (master 5d27871) without docs commit 26565d6 (T57 CI result, not pushed before merge). Rebased style/clang-format onto master, doc conflicts resolved (keep both), 26565d6 cherry-picked onto it.
 - PR #9 merged (master cae3fc6). Local branches style/clang-format, fix/vocoder-slider deleted (26565d6 content in master via cherry-pick); remote ones left for user.
 - User: add clang-format CI check → branch ci/format-check, .github/workflows/format.yml (S23). clang-format 21.1.8 from PyPI wheel with hash (latest 23.1.8; exception: same version as local Ubuntu so output agrees). checkout v7.0.1 still latest. T59 local PASS (5 cases).
+- PR #10 CI green: format 50391325608, build 50391325497. T60 PASS.

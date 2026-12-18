@@ -8,10 +8,10 @@ Snapshot 2026-12-18, branch ci/format-check (from master cae3fc6). Overwrite on 
 - User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- S23 done, waiting for user push + PR; then check format + build runs (T60).
+- S23 done, PR #10 open, CI green (T60 PASS). Waiting for user merge.
 
 ## Next steps
-1. User pushes ci/format-check, opens PR; `gh run list` → format job green (T60).
+1. User pushes T60 docs commit, merges PR #10.
 2. Manual: T57 GUI part, T55, older T50, T15, T18, T19, T22, T39, T30–T32, T36 (Tests.md).
 3. Remaining follow-ups: .ts translations (out of scope so far), Qt6 (B4, later), M3, M4, M8–M12 (not now).
 
