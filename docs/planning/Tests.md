@@ -69,6 +69,9 @@ mkdir ../ams-build && cd ../ams-build
 ../alsamodular/configure CXXFLAGS="-O1 -g -Wall -Wextra"
 make -j2
 HOME=$(mktemp -d) pw-jack ./src/ams -J    # temp HOME keeps real config untouched
+# branch feature/autoconnect: plain `./src/ams` also works (re-exec under pw-jack, auto-connect).
+# Starter patch is read from the installed demos dir: configure --prefix=$HOME/ams-test, make install,
+# then run $HOME/ams-test/bin/ams
 ```
 swh-plugins, cmt, tap-plugins = LADSPA plugins (needed by demos and T36).
 
