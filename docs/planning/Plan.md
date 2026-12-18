@@ -36,10 +36,10 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 27. [done] CI (green run 50299199518; PR #3 ready to merge): branch ci/github-actions, .github/workflows/build.yml (gcc+clang build Ubuntu 24.04, JACK dummy smoke test, log artifact on failure 7 days). User pushes + opens PR; first run to verify (T51)
 
 ## Next steps
-- User: push analysis/static-check (2172b0b) and feature/autoconnect (aeca5b2, docs); run T50 on Ubuntu 24.04 with a USB MIDI keyboard
-- Open: .ts translations not regenerated for new strings; window title "noname" with starter patch (could show "starter"); old bug: --nogui long option maps to 'n' (= --nfrag)
-- Manual checks pending (user): GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11); listen vocoder_1 freq/pitch shift (F25/F27) v8 sequencer aux outs (F28), example_function output follows the drawn curves (F26)
-- Push: crosscheck #6 docs commit waits for user
+- All work merged to master (PR #1 analysis, #2 auto-connect, #3 CI + F29) — master e8ed0a9, CI green
+- User: manual T50 on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect); GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11), T39 (shortcuts); listen vocoder_1 (F25/F27), v8 sequencer aux outs (F28), example_function (F26); CPU T36 with LADSPA plugins
+- User (optional): delete merged branches analysis/static-check, feature/autoconnect, ci/github-actions (remote + local)
+- Follow-ups, not started: .ts translations for new strings; window title "noname" with starter patch; old bug --nogui long option maps to 'n' (= --nfrag); vocoder rebuild on JACK buffer size change (now silent, F29 guard); optional CI sanitizer job (manual/weekly); Qt6 (B4); M3, M4, M8–M12
 - Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)
 
 ## Open questions
