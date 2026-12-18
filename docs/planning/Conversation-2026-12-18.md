@@ -9,3 +9,5 @@
 - Tests T40–T49 PASS (fake hardware MIDI client; file-plugin ALSA config for silent render). Note: first JACK test sent fake notes to the real speakers (short beeps); later runs silent.
 - Crosscheck #7: Spec S12–S16 vs code match; notes (starter needs install, hot-plug while synthesis runs) in Plan 25; Handover.md rewritten.
 - VMPK for testing: software port, not auto-connected; user decided 2026-12-18: keep auto-connect hardware only (Spec S13, T50 note).
+- PR #2 and PR #1 merged (master 10f3eaf). Local master had no upstream → set to origin/master, fast-forwarded.
+- CI proposed and set up on branch ci/github-actions (.github/workflows/build.yml); untested on GitHub yet (T51).

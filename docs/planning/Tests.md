@@ -115,3 +115,6 @@ T50 (S12–S16, manual, user, Ubuntu 24.04):
 - Untick "Load starter patch at start", restart → empty patch.
 - Without package pipewire-jack (`sudo apt remove pipewire-jack` only if you want to test this) → ams still plays (ALSA desktop backend, slightly more latency).
 TODO manual
+
+## CI (branch ci/github-actions)
+T51 (S1, S2, S10). GitHub Actions `build` on ubuntu-24.04: gcc and clang jobs build + install rc 0; smoke test under `jackd -d dummy`, offscreen Qt: starter patch, --no-autoconnect, all docs/planning/testdata patches, demos example_basic_vcf, vocoder_1, v8_seq_demo_2, analog_memory_1, example_function → each rc 124. TODO (first run on GitHub)

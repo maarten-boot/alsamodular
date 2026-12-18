@@ -1,0 +1,73 @@
+# .github/workflows/build.yml — build gcc/clang + headless smoke test
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential autoconf automake libtool pkg-config clang \
+            qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
+            libasound2-dev libjack-jackd2-dev jackd2 \
+            libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk
+
+      - name: Configure
+        run: |
+          autoreconf -i
+          mkdir build && cd build
+          if [ "${{ matrix.compiler }}" = clang ]; then export CC=clang CXX=clang++; fi
+          ../configure --prefix="$PWD/inst" CXXFLAGS="-O1 -g -Wall -Wextra"
+
+      - name: Build
+        run: make -C build -j2 2>&1 | tee build/build.log
+
+      - name: Install (starter patch needs installed demos)
+        run: make -C build install
+
+      - name: Smoke test (JACK dummy driver, offscreen Qt)
+        run: |
+          jackd -d dummy -r 44100 -p 1024 &
+          sleep 2
+          AMS=build/inst/bin/ams
+          fail=0
+          run() {  # rc 124 = still running at timeout = OK
+            h=$(mktemp -d)
+            HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 2 6 "$AMS" -J "$@" > "$h.log" 2>&1
+            rc=$?
+            echo "rc=$rc ams -J $*"
+            [ $rc -eq 124 ] || { cat "$h.log"; fail=1; }
+          }
+          run                                   # starter patch
+          run --no-autoconnect
+          for p in docs/planning/testdata/*.ams; do run "$p"; done
+          for d in example_basic_vcf vocoder_1 v8_seq_demo_2 analog_memory_1 example_function; do
+            run "demos/$d.ams"
+          done
+          exit $fail
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ matrix.compiler }}
+          path: build/build.log
+          retention-days: 7
