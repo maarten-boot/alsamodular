@@ -1,0 +1,20 @@
+# Code style for ams. Matches the main style of src/ (2-space indent,
+# function braces on their own line, control braces on the same line).
+#
+# Do NOT reformat whole files: the old code is mixed and a full run would
+# change about half of all lines. Format only the lines you change:
+#   git clang-format master          # before committing (staged changes)
+#   git clang-format --diff master   # show what it would change
+---
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 2
+UseTab: Never
+ColumnLimit: 80
+AccessModifierOffset: 0
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+PointerAlignment: Right
+SortIncludes: Never
+...
