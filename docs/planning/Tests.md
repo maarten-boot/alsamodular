@@ -53,3 +53,40 @@ T36 (B3). Denormal CPU load on reverb tails (GVerb etc.) not measurable here: LA
 T37 (B5/M2/M5/M6). gcc + clang rebuild after c368de6: warnings removed (ccomplex, deprecated-copy MidiControllerKey, unused CF_HIDERECENTFILES/textRect, 6 unused params), none new vs HEAD before change. PASS c368de6
 T38 (M7). clang analyzer on modularsynth, m_vocoder, midiwidget, ladspadialog, mainwindow: 0 warnings. PASS c368de6
 T39 (M1/M7). Headless gcc + clang: analog_memory_1 (Comment/#PARA#), vocoder_1, v8_seq_demo_2 rc 124. PASS c368de6. Manual: Ctrl+N/O/D/I/S/Q/B/H shortcuts work in GUI. TODO manual GUI check
+
+## Manual checks on Ubuntu 24.04 (user; T15, T18, T19, T22, T26/T31, T27–T32 listen, T36, T39)
+Setup (PipeWire; JACK via `pw-jack`):
+```bash
+sudo apt install build-essential autoconf automake libtool pkg-config \
+  qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
+  libasound2-dev libjack-jackd2-dev pipewire-jack \
+  libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk \
+  swh-plugins cmt tap-plugins qpwgraph
+git clone https://github.com/maarten-boot/alsamodular.git
+cd alsamodular && git checkout analysis/static-check
+autoreconf -i
+mkdir ../ams-build && cd ../ams-build
+../alsamodular/configure CXXFLAGS="-O1 -g -Wall -Wextra"
+make -j2
+HOME=$(mktemp -d) pw-jack ./src/ams -J    # temp HOME keeps real config untouched
+```
+swh-plugins, cmt, tap-plugins = LADSPA plugins (needed by demos and T36).
+
+GUI:
+- T15: Module → Sequencers → SEQ 24 (or SEQ 32), open config → note-length combo shows "1".
+- T18: add Comment module, middle-drag its text box → box resizes, no glitch.
+- T19a: File → Load Colors…, `colors/colordef01.acs` (no ColorPortFont) → port font = module font (yellow).
+- T19b: copy colordef01.acs, add line `ColorPortFont 0 255 255`, load → module font yellow, port font cyan.
+- T22: add Scope module, open config, Trigger tab → "Continuous".
+- T39: Ctrl+N New, Ctrl+O Open, Ctrl+D Open demo, Ctrl+I Open demo instrument, Ctrl+S Save, Ctrl+Q Quit,
+  Ctrl+B Start synthesis, Ctrl+H Stop synthesis → each works.
+
+Listen (File → Open demo; connect outputs to speakers in qpwgraph):
+- T30 listen: vocoder_1 → clean vocoder sound, no clicks or dropouts (F25, F27).
+- T32 listen: v8_seq_demo_2, v8_seq_demo_3 → aux outputs carry sound (F28).
+- T31 listen: example_function → output follows drawn function (F26).
+
+CPU:
+- T36: patch with GVerb (swh), let reverb tail decay to silence, watch `ams` in `top` → no CPU rise during tail (B3 FTZ/DAZ).
+
+Results: report PASS/FAIL per test id; update the matching T line above.
