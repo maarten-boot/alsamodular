@@ -1,0 +1,82 @@
+# .github/workflows/build.yml — build gcc/clang + headless smoke test
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential autoconf automake libtool pkg-config clang \
+            qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
+            libasound2-dev libjack-jackd2-dev jackd2 \
+            libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk gdb
+
+      - name: Configure
+        run: |
+          autoreconf -i
+          mkdir build && cd build
+          if [ "${{ matrix.compiler }}" = clang ]; then export CC=clang CXX=clang++; fi
+          ../configure --prefix="$PWD/inst" CXXFLAGS="-O1 -g -Wall -Wextra"
+
+      - name: Build
+        run: make -C build -j2 2>&1 | tee build/build.log
+
+      - name: Install (starter patch needs installed demos)
+        run: make -C build install
+
+      - name: Smoke test (JACK dummy driver, offscreen Qt)
+        run: |
+          # no realtime (not allowed on the runner); dummy driver = no sound card
+          jackd --no-realtime -d dummy -r 44100 -p 1024 > jackd.log 2>&1 &
+          sleep 3
+          AMS=build/inst/bin/ams
+          fail=0
+          run() {  # rc 124 = still running at timeout = OK
+            h=$(mktemp -d)
+            rc=0   # step runs with bash -e: catch the exit code, do not abort
+            HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 2 6 "$AMS" -J "$@" > "$h.log" 2>&1 || rc=$?
+            echo "rc=$rc ams -J $*"
+            if [ $rc -ne 124 ]; then
+              cat "$h.log"; fail=1
+              echo "--- again under gdb: backtrace of all threads"
+              HOME=$h QT_QPA_PLATFORM=offscreen timeout -k 2 20 \
+                gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop" \
+                    -ex run -ex "thread apply all bt" --args "$AMS" -J "$@" || true
+            fi
+          }
+          run                                   # starter patch
+          run --no-autoconnect
+          for p in docs/planning/testdata/*.ams; do run "$p"; done
+          for d in example_basic_vcf vocoder_1 v8_seq_demo_2 analog_memory_1 example_function; do
+            run "demos/$d.ams"
+          done
+          exit $fail
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-log-${{ matrix.compiler }}
+          path: build/build.log
+          retention-days: 7

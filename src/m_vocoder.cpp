@@ -111,13 +111,16 @@ M_vocoder::M_vocoder(QWidget* parent, int id)
   port_modfft_out = new Port (tr("Modulator FFT"), PORT_OUT, 2, this);
   port_firstharmonic_out = new Port (tr("Mod 1st H"), PORT_OUT, 3, this);
 
-  fftsize = synthdata->cyclesize * 4;
+  //  F29: cyclesize is 0 until the audio backend has set it; fall back to
+  //  the default period size instead of building a 0-sized FFT.
+  unsigned int basesize = synthdata->cyclesize ?
+      synthdata->cyclesize : DEFAULT_PERIODSIZE;
+  fftsize = basesize * 4;
   //  fprintf (stderr, "FFTSize = %d\n", fftsize);
 
   channels = 16;
   configDialog->addSlider(tr("&Bins/Channel"), channels, 1,
-			  (999 < synthdata->cyclesize
-			   ? 999 : synthdata->cyclesize));
+			  (999 < basesize ? 999 : basesize));
   vcchannels = 0;
   configDialog->addSlider(tr("&VC Bins/Channels"), vcchannels, -100, 100);
   attack = 0;
@@ -236,6 +239,17 @@ void M_vocoder::generateCycle() {
   inFreqShift = port_M_freqshift->getinputdata();
   inChannels = port_M_channels->getinputdata();
   inCarrier = port_M_carrier->getinputdata();
+
+  //  F29: fftsize was fixed from the cycle size when the module was made.
+  //  If the JACK buffer grew since (PipeWire changes it at run time), the
+  //  slide and splice indices below leave the buffers: output silence
+  //  instead. Up to fftsize/2 every index stays in range.
+  if (synthdata->cyclesize > fftsize / 2) {
+    for (l1 = 0; l1 < synthdata->poly; l1++)
+      for (int out = 0; out < 4; out++)
+        memset(data[out][l1], 0, synthdata->cyclesize * sizeof(float));
+    return;
+  }
 
   //       *** Insuring continuity across FFTs  ***
   //    One problem with shifting, etc. is to insure

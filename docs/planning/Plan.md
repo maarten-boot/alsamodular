@@ -31,7 +31,9 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 23. [done] Preferences AutoConnect / StarterPatch, Misc tab; --no-autoconnect (S16)
 24. [done] Tests T40–T49 (automated part PASS); gcc+clang clean builds, no new warnings; analyzer no new on changed files; man page
 25. [done] Crosscheck #7 (2026-12-18, after aeca5b2): Spec S12–S16 vs code match (diff reviewed); gcc/clang clean builds no new warnings; T40–T49 PASS. Notes: starter patch read from installed DEMOFILEPATH (needs `make install`); MIDI hot-plug reaches the GUI only while synthesis runs (pipe written from call_modules), queued until Start otherwise; JACK inputs deliberately not connected (S12)
-26. [todo] Manual check on Ubuntu 24.04 by user (T50); then push feature/autoconnect + PR decision (both branches)
+26. [done] PRs: #2 feature/autoconnect → analysis/static-check, #1 analysis/static-check → master, both merged 2026-12-18 (master 10f3eaf). Manual T50 still open (user)
+28. [done] F29 vocoder_1 segfault on CI (JACK cyclesize 0 at module creation; buffer growth guard) fixed; CI rerun to confirm (T52)
+27. [done] CI (green run 50299199518; PR #3 ready to merge): branch ci/github-actions, .github/workflows/build.yml (gcc+clang build Ubuntu 24.04, JACK dummy smoke test, log artifact on failure 7 days). User pushes + opens PR; first run to verify (T51)
 
 ## Next steps
 - User: push analysis/static-check (2172b0b) and feature/autoconnect (aeca5b2, docs); run T50 on Ubuntu 24.04 with a USB MIDI keyboard
