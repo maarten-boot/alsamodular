@@ -30,3 +30,4 @@ S18. `--nogui` (= `-g`) starts without GUI (was mapped to 'n' = --nfrag: atoi(NU
 S19. Window title with the starter patch: "example_basic_vcf.ams (starter, unsaved)" instead of "noname"; File → New, Open or Save replace it.
 S20. CI workflow `sanitize` (manual, weekly Monday 04:17 UTC, and on PRs changing sanitize.yml or src/m_vocoder.*): ASan + UBSan build on ubuntu-24.04, smoke test as `build` plus --nogui and a JACK buffer size change (jack_bufsize 4096 → 256 → 1024) with vocoder_1; any sanitizer report or rc ≠ 124 fails.
 S21. Vocoder "Bins/Channel" slider: range 1–999, independent of the cycle size at module creation (FFT size changes at run time, S17); generateCycle stays in range for any value (F27).
+S22. Code style: `.clang-format` in repo root (LLVM base, 2-space indent, no tabs, 80 columns, function braces own line, pointer `*` to the name, includes not sorted). Applied only to changed lines (`git clang-format master`); no whole-tree reformat.
