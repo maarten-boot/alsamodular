@@ -1,68 +1,52 @@
-# Handover — AMS static analysis & bug fixing
+# Handover — AMS static analysis + beginner auto-connect
 
-Snapshot 2026-12-17, after crosscheck #6. Overwrite on each crosscheck.
+Snapshot 2026-12-18, after crosscheck #7. Overwrite on each crosscheck.
 
 ## Current state
-- Repo: github.com/maarten-boot/alsamodular, branch `analysis/static-check` (dev branch, from master 3ad732a).
-- User pushes; Claude only commits locally and reads GitHub with `gh`.
-- Pushed up to 2547e05. Local, waiting for push: crosscheck #6 docs commit.
-- Fixed: F1–F11, F13–F28, B1, B2, B3, B5, M1, M2, M5, M6, M7. F12 closed, no change (intended). Findings.md has the commit for each.
-- User decisions 2026-12-17: JACK session API kept; M3, M4, M8–M12 not now; Qt6 (B4) later.
-- Crosscheck #6 (after c368de6): clean gcc/clang rebuilds `-O1 -g -Wall -Wextra` rc 0, 2 .qm; no new warnings vs baseline;
-  remaining per compiler only 3 `-Wdeprecated-declarations` for JACK session API (synthdata.cpp, accepted).
-  Analyzer 0 on M7 files; headless demos rc 124.
-- S1–S11 met, except manual GUI/listen checks. S7 note: c368de6 groups B5 + M-items as one cleanup category.
+- Repo github.com/maarten-boot/alsamodular. User pushes; Claude commits locally, reads GitHub with `gh` only.
+- Branch `analysis/static-check`: analysis work done (F1–F28, B1–B3, B5, M1/M2/M5–M7; see Findings.md).
+  Local commit 2172b0b (Ubuntu 24.04 manual test steps in Tests.md) not pushed yet.
+- Branch `feature/autoconnect` (from analysis/static-check, current): aeca5b2 code, eaac50b docs, + crosscheck #7 docs. Not pushed.
+  Spec S12–S16 (Spec.md, section "Feature: beginner just play"):
+  - S12 JACK outs → physical playback after activate (inputs not, mic privacy).
+  - S13 ALSA seq "ams in" ← all HARDWARE MIDI sources; hot-plug via System Announce → pipe bit 8 → GUI thread rescan (`SynthData::connectMidiSources`).
+  - S14a `main.cpp reexecUnderPwJack`: no JACK server + PipeWire socket + pw-jack → execvp pw-jack (guard env AMS_PWJACK). Not with -A.
+  - S14b JackNoStartServer unless -J.
+  - S14c no -d/-C/-P → `SynthData::initAlsaDesktop`: read/write backend (snd_pcm_writei) on pipewire/pulse/default, playback only; zita needs mmap which sound-server plugins lack. zita device with 0 ports now errors.
+  - S15 starter patch `example_basic_vcf.ams` from DEMOFILEPATH, untitled (`MainWindow::loadStarterPatch`), not under NSM.
+  - S16 prefs Misc tab AutoConnect / StarterPatch (in ~/.alsamodular/ams_N.cfg), `--no-autoconnect` session only; man page updated.
+- Crosscheck #7: code matches S12–S16; gcc + clang clean builds no new warnings (gcc only 3 JACK session deprecations); analyzer on changed files only old main.cpp `top` report; T40–T49 PASS.
 
 ## Where work stopped
-- Agreed scope done. Nothing half-done.
-- Open (not now): B4 (Qt6), M3, M4, M8–M12.
+- Feature complete for agreed scope. Waiting for user: push both branches, manual T50 on Ubuntu 24.04.
 
 ## Next steps
-1. Ask user to push.
-2. Manual checks by user: GUI T15 (F1 seq combo), T18 (F7 middle-drag text edit), T19 (F8 colour file port font),
-   T22 (F11 scope Trigger tab = Continuous), T39 (shortcuts Ctrl+N/O/D/I/S/Q/B/H); listen: vocoder_1 (F25, F27),
-   v8_seq_demo_2/3 aux outs (F28), example_function (F26).
-3. With LADSPA plugins installed: CPU load on reverb tails (T36, B3 FTZ/DAZ).
-4. Possible wrap-up: PR analysis/static-check → master (user decides), or more M-items / Qt6.
+1. User pushes `analysis/static-check` and `feature/autoconnect`.
+2. User runs T50 (Tests.md) on Ubuntu 24.04 with a USB MIDI keyboard, plus earlier manual checks (T15, T18, T19, T22, T30–T32 listen, T36, T39).
+3. Decide PRs: analysis/static-check → master first, then feature/autoconnect (or one PR from feature branch).
+4. Optional follow-ups: regenerate .ts (`make -C src update-translations`, maintainer); title "starter" instead of "noname"; fix `--nogui` long option ('n' clashes with --nfrag); Qt6 (B4); M3, M4, M8–M12.
 
 ## Open decisions (user)
-- PR to master when? Qt6 later. (JACK warnings: decided leave visible.)
+- PR order / merge to master. Follow-ups above: which, if any.
 
 ## How to build / test
-- Build dirs (scratchpads, may be wiped on reboot):
-  gcc `/tmp/claude-1000/s/575393948094/scratchpad/b-gcc` (`full.log` = crosscheck #6),
-  clang `/tmp/claude-1000/s/359239425196/scratchpad/fresh-clang` (compile_commands.json; crosscheck #6 log
-  `/tmp/claude-1000/s/575393948094/scratchpad/clang-full.log`). Original baseline logs: `/tmp/claude-1000/s/150068903309/scratchpad/b-{gcc,clang}/build.log`
-  (that b-clang used extra warning flags; compare like with like).
-- Sanitizer build: `/tmp/claude-1000/s/359239425196/scratchpad/b-asan`, run script `asan-run.sh` next to it
-  (all demos + testdata, 8 s each + 10 s kill grace, ~20 min; logs to `asan-run/`).
-  Recreate: `<repo>/configure CXX=clang++ CC=clang CXXFLAGS="-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize=vptr" LDFLAGS="-fsanitize=address,undefined"`.
-- Fresh build: `autoreconf -i` in repo (generated files are gitignored), then in a build dir
-  `<repo>/configure CXX=clang++ CC=clang CXXFLAGS="-O1 -g -Wall -Wextra"` and `make -j2`.
-  For compile_commands.json: `/usr/lib/llvm-21/bin/intercept-build make -j2`.
-- `make -C src update-translations` refreshes .ts (maintainer only; rewrites tracked files).
-- Analyzer one file: `/tmp/claude-1000/s/359239425196/scratchpad/analyze1.sh <file.cpp>` (uses `fresh-clang/` compile DB); full: `analyze-build --cdb compile_commands.json -o scan-report`.
-- clang-tidy: `run-clang-tidy-21 -p <build> -j 2 -checks='-*,bugprone-*,clang-analyzer-*,cert-*,performance-*' 'alsamodular-ams/src/'`
-- Warning diff: strip `:line:col:` from `file:line:col: warning: ...`, `LC_ALL=C sort -u`, `comm` old vs new.
-- Runtime (headless): `HOME=<tmpdir> QT_QPA_PLATFORM=offscreen timeout -k 2 6 pw-jack <build>/src/ams -J <patch>`; rc 124 = ran OK.
-- Test patches: `docs/planning/testdata/`, `demos/`; cases in `Tests.md`.
+- Fresh build: `autoreconf -i` in repo, then in build dir `<repo>/configure --prefix=<dir> CXXFLAGS="-O1 -g -Wall -Wextra"` (clang: add `CXX=clang++ CC=clang`), `make -j2`, `make install` (starter patch needs installed demos).
+- This session's build dirs (scratchpad, may vanish on reboot): `/tmp/claude-1000/s/593574920676/scratchpad/b-gcc` (prefix `.../scratchpad/inst`, `full.log` = crosscheck #7), `.../scratchpad/b-clang` (`build.log`).
+- Fake hardware MIDI keyboard: `/tmp/claude-1000/s/593574920676/scratchpad/tools/fakekbd <secs>` (source fakekbd.c next to it; sends note 60 every 0.5 s → audible if ams connected to speakers!).
+- Runtime headless: `HOME=<tmp> QT_QPA_PLATFORM=offscreen timeout -k 2 5 <inst>/bin/ams -v [--no-autoconnect]`; rc 124 = ran OK. Check links: `pw-link -l`, `aconnect -l`.
+- Force ALSA desktop backend: `AMS_PWJACK=1 ams` (no re-exec, JACK fails) or `ams -A`.
+- Silent render test of read/write backend: ALSA_CONFIG_PATH file that includes /usr/share/alsa/alsa.conf and defines `pcm.!pipewire {type file slave.pcm "null" file "<out.raw>" format "raw"}`; null is unpaced → file grows ~130 MB/s, keep runs ≤4 s, delete after.
+- Older tools (analyzer script, ASan build): see Findings.md / earlier Handover in git history (`git show 9801524:docs/planning/Handover.md`).
 
 ## Gotchas
-- Host rule: max 2 parallel build jobs (`make -j2`).
-- In shell loops print rc as `make ...; rc=$?; echo rc=$rc` — `echo "$(cmd) rc=$?"` reports the substitution's rc.
-- configure.ac/Makefile.am changes need `autoreconf -i`, and a `make clean` in each build dir (Makefile.in not tracked); it leaves `configure~` — delete it.
-- PipeWire JACK returns -95 for session callback registration: expected, not a bug.
-- Patch needing a missing LADSPA plugin blocks on a modal dialog under offscreen → rc 137 with `timeout -k` (e.g. demos/bass.ams, mvclpf24). Not a regression.
-- Set HOME to a temp dir when running ams so it does not write the user's real config.
-- Quit path: `~MainWindow` calls `clearConfig()` → `~ModularSynth` deletes all Module children (F22).
-- Sanitizers: JACK RT-thread errors hang the symbolizer → `ASAN_OPTIONS=symbolize=0`, then
-  `llvm-symbolizer --obj=<ams> --relative-address` offline. With ASAN and UBSAN log_path both set, ASan reports land in the UBSAN file.
-  Under ASan most runs need SIGKILL after SIGTERM (slow teardown); normal builds quit fine.
-- `-j2` build logs can interleave two warnings on one line → false "new" entries in warning diff.
-- In Python re.sub replacements write `\g<1>` not `\1` before digits (`\115` = "M"; broke Plan.md once).
-- Findings line numbers for F1–F21 and M-items refer to baseline 3ad732a; files shifted since.
+- Host has PipeWire + pipewire-jack, no pipewire-alsa: `pipewire` pcm skipped, `pulse` used.
+- Tests with auto-connect and fakekbd play through the real speakers; use --no-autoconnect for silent runs.
+- First ams instance is named ams_1 (makeSynthName starts at 1) → prefs file ams_1.cfg.
+- Build dir on share-local: "Clock skew detected" warning from make; harmless, but check objects rebuilt.
+- Host rule: max 2 parallel build jobs. Set HOME to a temp dir when running ams.
+- Starter patch not found when running from build dir without install (only a verbose warning).
 
 ## Files to read first
 1. `docs/planning/Handover.md` (this)
-2. `docs/planning/Findings.md`
-3. `docs/planning/Plan.md`, `Spec.md`, `Tests.md`
+2. `docs/planning/Spec.md` (S12–S16), `Plan.md` (19–26), `Tests.md` (T40–T50)
+3. `src/synthdata.cpp` (connectJackOutputs, connectMidiSources, initAlsaDesktop, alsa_rw_thr_main), `src/main.cpp` (reexecUnderPwJack), `src/mainwindow.cpp` (prefs, loadStarterPatch)

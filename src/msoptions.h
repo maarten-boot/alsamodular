@@ -27,6 +27,7 @@ struct ModularSynthOptions {
     bool havePresetPath;
     bool forceJack;
     bool forceAlsa;
+    bool noAutoConnect;
     float edge;
     int verbose;
 #ifdef JACK_SESSION

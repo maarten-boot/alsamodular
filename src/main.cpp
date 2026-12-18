@@ -2,7 +2,10 @@
 #include <stdlib.h>
 #include <getopt.h>
 #include <string.h>
+#include <errno.h>
 #include <unistd.h>
+#include <vector>
+#include <jack/jack.h>
 
 #include <QApplication>
 #include <QDir>
@@ -19,6 +22,9 @@
 
 
 #define AMSDIR ".alsamodular"
+
+/* long-only options */
+enum { OPT_NO_AUTOCONNECT = 256 };
 
 static struct option options[] = {
          {"jack", 0, 0, 'J'},
@@ -44,6 +50,7 @@ static struct option options[] = {
          {"verbose", 0, 0, 'v'},
          {"version", 0, 0, 'V'},
          {"name", 1, 0, 'N'},
+         {"no-autoconnect", 0, 0, OPT_NO_AUTOCONNECT},
          {0, 0, 0, 0}};
 
 
@@ -106,9 +113,47 @@ int makeSynthName(QString &name)
 }
 
 
+/* Spec S14: on a PipeWire desktop libjack (jackd2) finds no JACK server.
+   Then start ams again under pw-jack, so it gets JACK through PipeWire
+   (low latency, auto-connect). Not with -A, not twice (AMS_PWJACK), not
+   when a JACK server answers, not without PipeWire or pw-jack: in those
+   cases this returns and ams goes on as before. */
+static void reexecUnderPwJack(const std::vector<char *>& args, int verbose)
+{
+    if (getenv("AMS_PWJACK"))
+        return;
+    const char *rt = getenv("XDG_RUNTIME_DIR");
+    if (!rt || access((QString(rt) + "/pipewire-0").toLocal8Bit().constData(),
+                F_OK) != 0)
+        return;
+
+    jack_status_t status;
+    jack_client_t *probe = jack_client_open("ams-probe", JackNoStartServer,
+            &status);
+    if (probe) {
+        jack_client_close(probe);
+        return;
+    }
+
+    std::vector<char *> pwArgs;
+    pwArgs.push_back(const_cast<char *>("pw-jack"));
+    pwArgs.insert(pwArgs.end(), args.begin(), args.end());
+    pwArgs.push_back(NULL);
+
+    setenv("AMS_PWJACK", "1", 1);
+    if (verbose)
+        qWarning("No JACK server; starting again under pw-jack");
+    execvp("pw-jack", pwArgs.data());
+    /* pw-jack not installed: go on without it */
+    if (verbose)
+        qWarning("pw-jack not found: %s", strerror(errno));
+}
+
 int main(int argc, char *argv[])
 {
   char aboutText[] = AMS_LONGNAME " " VERSION;
+  /* copy before QApplication and getopt change argv */
+  std::vector<char *> origArgs(argv, argv + argc);
   QApplication app(argc, argv);
 
   // translator for Qt library strings
@@ -128,6 +173,7 @@ int main(int argc, char *argv[])
   int getopt_return;
   int option_index;
   QString pcmname = DEFAULT_PCMNAME;
+  bool deviceGiven = false;     /* no device: desktop sound, Spec S14 */
   ModularSynthOptions msoptions;
 
   msoptions.synthName = "ams";
@@ -147,6 +193,7 @@ int main(int argc, char *argv[])
   msoptions.havePresetPath = false;
   msoptions.forceJack = false;
   msoptions.forceAlsa = false;
+  msoptions.noAutoConnect = false;
   msoptions.verbose = 0;
 #ifdef JACK_SESSION
   msoptions.global_jack_session_uuid = "";
@@ -182,6 +229,7 @@ int main(int argc, char *argv[])
         break;
     case 'd':
         pcmname = optarg;
+        deviceGiven = true;
         break;
 #if defined (HAVE_CLALSADRV_API2) || defined (HAVE_LIBZITA_ALSA_PCMI)
     case 'C':
@@ -229,6 +277,9 @@ int main(int argc, char *argv[])
     case 'N':
         msoptions.synthName += optarg;
         break;
+    case OPT_NO_AUTOCONNECT:
+        msoptions.noAutoConnect = true;
+        break;
     case 'h':
 	printf("%s\n\n", aboutText);
 	printf("Usage:\tams [OPTION]... [PRESETFILE]\n\nOptions:\n");
@@ -237,7 +288,9 @@ int main(int argc, char *argv[])
         printf("  -U, --jack_session_uuid       JACK session UUID\n");
 #endif
         printf("  -A, --alsa                    Force ALSA\n");
-        printf("    -d, --device <device>       ALSA device [%s]\n", DEFAULT_PCMNAME);
+        printf("    -d, --device <device>       ALSA device, e.g. %s\n"
+               "                                [none: desktop sound (pipewire, pulse\n"
+               "                                or default), playback only]\n", DEFAULT_PCMNAME);
 #if defined (HAVE_CLALSADRV_API2) || defined (HAVE_LIBZITA_ALSA_PCMI)
         printf("    -C, --capture <device>        Capture device\n");
         printf("    -P, --playback <device>       Playback device\n");
@@ -254,27 +307,36 @@ int main(int argc, char *argv[])
         printf("  -h, --help                    Show this message\n");
         printf("  -v, --verbose 		verbose warning messages\n");
         printf("  -V, --version			Display program version information\n");
-        printf("  -N, --name <name>             ALSA/JACK clientname, windowtitle\n\n");
+        printf("  -N, --name <name>             ALSA/JACK clientname, windowtitle\n");
+        printf("      --no-autoconnect          Do not connect audio outputs and MIDI\n"
+               "                                keyboards automatically (this session)\n\n");
 
         exit(EXIT_SUCCESS);
         break;
     }
   }
 
+  /* Without -d/-C/-P, cname and pname stay empty: ModularSynth::go() then
+     plays through the desktop sound server (Spec S14) */
 #if defined (HAVE_CLALSADRV_API2) || defined (HAVE_LIBZITA_ALSA_PCMI)
-  if (msoptions.cname.isEmpty() && msoptions.pname.isEmpty()) {
+  if (msoptions.cname.isEmpty() && msoptions.pname.isEmpty() && deviceGiven) {
       msoptions.cname = pcmname;
       msoptions.pname = pcmname;
   }
 #else
-  msoptions.cname = pcmname;
-  msoptions.pname = pcmname;
+  if (deviceGiven) {
+      msoptions.cname = pcmname;
+      msoptions.pname = pcmname;
+  }
 #endif
 
   if (optind < argc){
       msoptions.presetName = argv[optind];
       msoptions.havePreset = true;
   }
+
+  if (!msoptions.forceAlsa)
+      reexecUnderPwJack(origArgs, msoptions.verbose);
 
   msoptions.rcFd = makeSynthName(msoptions.synthName);
   if (msoptions.rcFd == -1)

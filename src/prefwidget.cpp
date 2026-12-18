@@ -307,6 +307,17 @@ void PrefWidget::setupMiscTab()
                 "files in file menu."));
     miscBox->addWidget(hideRecentFiles);
 
+    autoConnect = new QCheckBox(tr("Auto-&connect audio and MIDI"));
+    autoConnect->setToolTip(tr("Connect the ams outputs to the speakers "
+                "and MIDI keyboards to ams, also keyboards plugged in "
+                "later. Switching off keeps existing connections."));
+    miscBox->addWidget(autoConnect);
+
+    starterPatch = new QCheckBox(tr("&Load starter patch at start"));
+    starterPatch->setToolTip(tr("When ams starts without a patch file, "
+                "load a simple playable synthesizer."));
+    miscBox->addWidget(starterPatch);
+
     miscBox->addStretch();
 
     tabWidget->addTab(miscWidget, tr("M&isc"));
@@ -449,6 +460,26 @@ void PrefWidget::setHideRecentFiles(bool hide)
 bool PrefWidget::getHideRecentFiles()
 {
     return hideRecentFiles->isChecked();
+}
+
+void PrefWidget::setAutoConnect(bool on)
+{
+    autoConnect->setChecked(on);
+}
+
+bool PrefWidget::getAutoConnect()
+{
+    return autoConnect->isChecked();
+}
+
+void PrefWidget::setStarterPatch(bool on)
+{
+    starterPatch->setChecked(on);
+}
+
+bool PrefWidget::getStarterPatch()
+{
+    return starterPatch->isChecked();
 }
 
 #ifdef NSM_SUPPORT

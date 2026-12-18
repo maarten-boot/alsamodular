@@ -72,6 +72,7 @@ class ModularSynth : public QWidget
     snd_pcm_t *open_pcm(bool openCapture);
     snd_seq_t *open_seq(); 
     void initSeqNotifier();  
+    void autoConnectMidi();
     void newM_mix(int in_channels);
     void newM_function(int functionCount);
     void newM_stereomix(int in_channels);
@@ -152,6 +153,8 @@ public:
     QString getPatchPath();
     void setPatchPath(const QString& sp);
     int getSynthDataPoly();
+    void setAutoConnect(bool on);
+    bool getAutoConnect() const;
     QSize sizeHint() const;
 #ifdef JACK_SESSION
     QString getJackSessionFilename() const;

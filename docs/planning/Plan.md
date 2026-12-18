@@ -23,7 +23,19 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 17. [done] User decisions 2026-12-17: JACK session API keep; B5 fix; cleanup M1, M2, M5, M6, M7 only. Fixed c368de6: gcc/clang warnings only removed, none new; analyzer clean on M7 files; headless demos rc 124
 18. [done] Crosscheck #6 after c368de6: clean gcc/clang rebuilds (-Wall -Wextra) rc 0, none new vs baseline; left per compiler only 3 JACK session deprecation warnings (kept, S9). S7 note: c368de6 groups B5 + M-items as one cleanup category; only output change is dlerror text in LADSPA load error
 
+## Feature: beginner auto-connect (branch feature/autoconnect, Spec S12–S16)
+19. [done] JACK out auto-connect to physical playback (S12); JackNoStartServer unless -J (S14b)
+20. [done] ALSA MIDI hardware sources auto-subscribe + hot-plug via System Announce (S13)
+21. [done] Re-exec under pw-jack when no JACK server (S14a); ALSA read/write desktop backend pipewire/pulse/default, playback only (S14c); zita 0-port device = error
+22. [done] Starter patch example_basic_vcf.ams, untitled (S15)
+23. [done] Preferences AutoConnect / StarterPatch, Misc tab; --no-autoconnect (S16)
+24. [done] Tests T40–T49 (automated part PASS); gcc+clang clean builds, no new warnings; analyzer no new on changed files; man page
+25. [done] Crosscheck #7 (2026-12-18, after aeca5b2): Spec S12–S16 vs code match (diff reviewed); gcc/clang clean builds no new warnings; T40–T49 PASS. Notes: starter patch read from installed DEMOFILEPATH (needs `make install`); MIDI hot-plug reaches the GUI only while synthesis runs (pipe written from call_modules), queued until Start otherwise; JACK inputs deliberately not connected (S12)
+26. [todo] Manual check on Ubuntu 24.04 by user (T50); then push feature/autoconnect + PR decision (both branches)
+
 ## Next steps
+- User: push analysis/static-check (2172b0b) and feature/autoconnect (aeca5b2, docs); run T50 on Ubuntu 24.04 with a USB MIDI keyboard
+- Open: .ts translations not regenerated for new strings; window title "noname" with starter patch (could show "starter"); old bug: --nogui long option maps to 'n' (= --nfrag)
 - Manual checks pending (user): GUI T15 (F1), T18 (F7), T19 (F8), T22 (F11); listen vocoder_1 freq/pitch shift (F25/F27) v8 sequencer aux outs (F28), example_function output follows the drawn curves (F26)
 - Push: crosscheck #6 docs commit waits for user
 - Decided 2026-12-17: JACK session deprecation warnings stay visible (no pragma)

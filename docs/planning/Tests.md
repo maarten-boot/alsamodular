@@ -69,6 +69,9 @@ mkdir ../ams-build && cd ../ams-build
 ../alsamodular/configure CXXFLAGS="-O1 -g -Wall -Wextra"
 make -j2
 HOME=$(mktemp -d) pw-jack ./src/ams -J    # temp HOME keeps real config untouched
+# branch feature/autoconnect: plain `./src/ams` also works (re-exec under pw-jack, auto-connect).
+# Starter patch is read from the installed demos dir: configure --prefix=$HOME/ams-test, make install,
+# then run $HOME/ams-test/bin/ams
 ```
 swh-plugins, cmt, tap-plugins = LADSPA plugins (needed by demos and T36).
 
@@ -90,3 +93,25 @@ CPU:
 - T36: patch with GVerb (swh), let reverb tail decay to silence, watch `ams` in `top` → no CPU rise during tail (B3 FTZ/DAZ).
 
 Results: report PASS/FAIL per test id; update the matching T line above.
+
+## Beginner auto-connect (S12–S16; branch feature/autoconnect)
+Automated on this host (Ubuntu 26.04, PipeWire 1.6, pipewire-jack, no pipewire-alsa), gcc build installed to a scratch prefix,
+`HOME=<tmp> QT_QPA_PLATFORM=offscreen timeout -k 2 N <ams>`. Fake MIDI keyboard = small ALSA seq client, port type HARDWARE.
+T40 (S12). `pw-jack ams`: log "JACK: 2 output(s) connected to playback"; pw-link: ams_1:out_0 → playback_FL, out_1 → playback_FR; inputs unconnected. PASS
+T41 (S13). Fake keyboard running before start → "MIDI: connected FakeKbd MIDI 1"; aconnect: FakeKbd → ams in. PASS
+T42 (S13). Fake keyboard started while ams runs (hot-plug) → connected within ~1 s; no "Unsupported MIDI event" lines. PASS
+T43 (S16). `--no-autoconnect`: no JACK links, no MIDI subscriptions. PASS
+T44 (S14a). Plain `ams` (no pw-jack typed, no JACK server): "No JACK server; starting again under pw-jack", then T40 result. PASS
+T45 (S14c). `AMS_PWJACK=1 ams` (no re-exec) and `ams -A`: "ALSA playback device "pulse" opened with 2 outputs (desktop sound, no capture)"; PipeWire shows one Stream/Output/Audio node, no capture node; "pipewire" pcm not defined here → skipped without alsa-lib error. PASS
+T46 (S14c). Read/write backend renders audio: test ALSA config maps pcm "pipewire" to a file plugin; starter patch + fake keyboard notes → non-zero samples (peak 0.999). PASS
+T47 (S15). No patch argument → starter patch loaded (Module::portmemAllocated 212992 vs none without); window title "noname"; demos given on the command line load instead (vocoder_1, v8_seq_demo_2, analog_memory_1, example_function rc 124). PASS
+T48 (S16). Prefs file gets "AutoConnect 1" / "StarterPatch 1" by default; with both 0 in the prefs file: no connections, no starter patch, values kept on quit. PASS
+T49 (S1, S8). Clean gcc and clang builds (-O1 -g -Wall -Wextra) rc 0; warnings vs crosscheck #6: none new (gcc only the 3 JACK session ones); clang analyzer on changed files: only the old main.cpp `top` leak report (Qt deletes on close). PASS
+T50 (S12–S16, manual, user, Ubuntu 24.04):
+- Plug in a USB MIDI keyboard, start `ams` from the menu or a terminal, no options → keys play sound at once.
+- Without a USB keyboard: VMPK (`sudo apt install vmpk`) is a software source → not auto-connected (by design, S13). Connect once: VMPK Edit → MIDI Connections → ALSA, output `ams_1 Midi:ams in` (or `aconnect`, or qpwgraph). Hot-plug/replug steps need a real USB keyboard.
+- Unplug and replug the keyboard while ams runs → plays again.
+- Preferences → Misc: untick "Auto-connect audio and MIDI", restart → no sound until connected by hand (qpwgraph); tick again → connects at once.
+- Untick "Load starter patch at start", restart → empty patch.
+- Without package pipewire-jack (`sudo apt remove pipewire-jack` only if you want to test this) → ams still plays (ALSA desktop backend, slightly more latency).
+TODO manual

@@ -344,8 +344,11 @@ void ModularSynth::mouseReleaseEvent(QMouseEvent *ev)
 
 int ModularSynth::go(bool forceJack, bool forceAlsa)
 {
-    if ((synthdata->seq_handle = open_seq()))
+    if ((synthdata->seq_handle = open_seq())) {
         initSeqNotifier();
+        if (synthdata->autoConnect)
+            autoConnectMidi();
+    }
     else
         qWarning("%s", QObject::tr("Alsa MIDI won't work!").toUtf8().constData());
 
@@ -353,9 +356,13 @@ int ModularSynth::go(bool forceJack, bool forceAlsa)
 
     int err = forceAlsa ? -1 : synthdata->initJack(ncapt, nplay);
 
-    if (err < 0 && !forceJack)
-        err = synthdata->initAlsa(cname, pname,
-                fsamp, frsize, nfrags, ncapt, nplay);
+    if (err < 0 && !forceJack) {
+        if (cname.isEmpty() && pname.isEmpty())
+            err = synthdata->initAlsaDesktop(fsamp, frsize, nfrags, nplay);
+        else
+            err = synthdata->initAlsa(cname, pname,
+                    fsamp, frsize, nfrags, ncapt, nplay);
+    }
 
     if (err < 0)
 	exit(err);
@@ -392,6 +399,38 @@ int ModularSynth::getSynthDataPoly()
     return synthdata->poly;
 }
 
+/* Spec S13: listen to System Announce for MIDI devices plugged in later,
+   and connect the hardware MIDI sources present now. */
+void ModularSynth::autoConnectMidi()
+{
+    if (!synthdata->seq_handle || synthdata->midi_in_port < 0)
+        return;
+    int err = snd_seq_connect_from(synthdata->seq_handle,
+            synthdata->midi_in_port, SND_SEQ_CLIENT_SYSTEM,
+            SND_SEQ_PORT_SYSTEM_ANNOUNCE);
+    if (err < 0 && err != -EBUSY)
+        qWarning("MIDI: no hot-plug, System Announce: %s", snd_strerror(err));
+    synthdata->connectMidiSources();
+}
+
+/* Spec S16: switching on connects now; switching off keeps what exists. */
+void ModularSynth::setAutoConnect(bool on)
+{
+    if (on == synthdata->autoConnect)
+        return;
+    synthdata->autoConnect = on;
+    if (!on)
+        return;
+    autoConnectMidi();
+    if (synthdata->withJack)
+        synthdata->connectJackOutputs();
+}
+
+bool ModularSynth::getAutoConnect() const
+{
+    return synthdata->autoConnect;
+}
+
 snd_seq_t *ModularSynth::open_seq() {
 
     snd_seq_t *seq_handle;
@@ -415,6 +454,7 @@ snd_seq_t *ModularSynth::open_seq() {
         snd_seq_close(seq_handle);
         return NULL;
     }
+    synthdata->midi_in_port = inPort;
     for (int l1 = 0; l1 < 2; ++l1)
         if ((synthdata->midi_out_port[l1] =
                     snd_seq_create_simple_port(seq_handle, "ams out",
@@ -507,6 +547,8 @@ void ModularSynth::midiAction(int fd)
     }
     if (pipeIn[0] & 4)
 	guiWidget->setCurrentPresetText();
+    if ((pipeIn[0] & 8) && synthdata->autoConnect)
+        synthdata->connectMidiSources();
 }
 
 /* redraws complete module area when a module connection is changed*/
