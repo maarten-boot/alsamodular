@@ -1,5 +1,7 @@
-// Test shim: LD_PRELOAD into ams. Replaces file dialogs / message boxes,
-// then calls ModularSynth::loadColors and saveColors.
+// Test shim: LD_PRELOAD into ams. Replaces file dialogs / message boxes
+// (T_LOAD / T_SAVE give the file names), then after start:
+//   default:        ModularSynth::loadColors and saveColors (T62)
+//   T_ACTION=saveas: MainWindow::fileSaveAs, patch saved to T_SAVE (T64)
 #include <QApplication>
 #include <QFileDialog>
 #include <QMessageBox>
@@ -29,6 +31,18 @@ QMessageBox::StandardButton QMessageBox::information(QWidget *, const QString &,
 static void run()
 {
     QTimer::singleShot(2500, [] {
+        if (getenv("T_ACTION") && !strcmp(getenv("T_ACTION"), "saveas")) {
+            for (QWidget *w : QApplication::allWidgets())
+                if (!strcmp(w->metaObject()->className(), "MainWindow")) {
+                    QMetaObject::invokeMethod(w, "fileSaveAs",
+                            Qt::DirectConnection);
+                    fprintf(stderr, "T_DONE\n");
+                    fflush(stderr);
+                    _exit(0);
+                }
+            fprintf(stderr, "T_ERR no MainWindow\n");
+            _exit(2);
+        }
         QObject *ms = nullptr;
         for (QWidget *w : QApplication::allWidgets())
             if (!strcmp(w->metaObject()->className(), "ModularSynth")) { ms = w; break; }

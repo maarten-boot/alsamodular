@@ -2187,6 +2187,11 @@ void ModularSynth::load(QTextStream& ts)
                   dynamic_cast<MidiControllableNames &>(mcb->mcAble);
               mcAble.midiSign = midiSign;
               mcAble.setVal(value, NULL);
+              if (mcAble.getValue() != value)
+                qWarning("Patch: ComboBox value %d out of range 0..%d, "
+                         "using %d: %s",
+                         value, mcAble.getMax(), mcAble.getValue(),
+                         qs.toUtf8().constData());
           }
       }
     }

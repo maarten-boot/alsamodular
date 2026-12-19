@@ -68,7 +68,7 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 | M8 | main.cpp:195-213 | `atoi/atof` on CLI args, no error check | clang-tidy cert-err34 | fixed (S24): -y > MAXPOLY overflowed [MAXPOLY] arrays |
 | M9 | modularsynth.cpp:1544-1610, synthdata.cpp:690, ladspadialog.cpp:118,123, function.cpp:185,389, m_scmcv.cpp:87, m_scquantizer.cpp:79 | ignored return values (mostly fprintf/fclose) | clang-tidy cert-err33 | color file part fixed (S25): truncated/bad .acs gave colors 0 0 0 or partial load, failed save silent; also va_end missing, `%s` into char[2048] unbounded. Rest (debug fprintf(stderr), glob) left: no effect |
 | M10 | m_vcdelay.cpp:84 | integer division in float context (constant, harmless) | clang-tidy | fixed (S26): named int constant, same result |
-| M11 | various | 21 switch without default, 15 assignment-in-if, 16 pass-by-value params, rand() use, multilevel ptr→void* casts | clang-tidy | open |
+| M11 | various | 21 switch without default, 15 assignment-in-if, 13 pass-by-value params, 8 rand() use, 9 multilevel ptr→void* casts (clang-tidy recount 2026-12-19) | clang-tidy | combo part fixed (S27): patch/preset combo values unchecked → switch (waveForm etc.) found no case, module output not written. Rest: assignments in if all intended, enum switches complete (-Wswitch), pass-by-value GUI only, rand() intended (noise sound), ptr casts cosmetic → open, no effect |
 | M12 | — | ~2000 implicit float/double/int conversions | clang -Wconversion | open |
 
 ## False positives / accepted
