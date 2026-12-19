@@ -45,7 +45,7 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 33. [done] M8: -p/-n/-r/-i/-o/-y/-e parsed with strtol/strtod + range check, error + exit 1 (main.cpp); man page notes limits. `-y 200` crashed before (rc 139). T61 PASS
 
 ## Next steps
-State 2026-12-19: PR #1–#16 merged (master aa96c02), CI green, no releases. M11 combo range on fix/combo-range (S27, T64 PASS, PR next; its CI ids go into the next branch).
+State 2026-12-19: PR #1–#17 merged (master b104f5b), CI green, no releases. F31 int slider range on fix/slider-range (S28, T65 PASS, PR next; its CI ids go into the next branch).
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
@@ -54,10 +54,11 @@ Manual tests (user):
 - T15 (F1), T18 (F7), T19 (F8), T22 (F11), T39 shortcuts (M1/M7)
 - Listen: vocoder_1 (F25/F27, T30), example_function (F26, T31), v8 sequencer aux outs (F28, T32); sanitizer parts PASS
 - T36 reverb-tail CPU load (B3), needs LADSPA plugins
+- T65 GUI part: ./tmp/testing/ams with slider-range-test.ams (README there); optional LSlider case with a LADSPA int port
 
 Deferred (not started):
 - Qt6 port (B4); .ts translations for new strings
-- M3, M4, M12 (decided 2026-12-17: not now). Done: M8 S24, M9 color files S25 (PR #14), M10 S26 (PR #16), M11 combo range S27 (fix/combo-range). Rest of M9/M11 no effect
+- M3, M4, M12 (decided 2026-12-17: not now). Done: M8 S24, M9 color files S25 (PR #14), M10 S26 (PR #16), M11 combo range S27 (PR #17), F31 int slider range S28 (fix/slider-range). Rest of M9/M11 no effect
 - M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
 

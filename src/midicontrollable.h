@@ -114,8 +114,16 @@ template <typename t> class MidiControllable: public MidiControllableBase {
               , max(max)
         {}
 
+        /* Values from patch files and presets are not checked: keep
+         * them inside min..max, so modules never see e.g. a zero
+         * divisor or a shift past their buffer size. */
         void setValRT(int val) {
-            value = val;
+          t v = toType(val);
+          if (v > max)
+            v = max;
+          if (v < min)
+            v = min;
+          value = v;
         };
 
         void setVal(int val, MidiGUIcomponent *sender) {
@@ -222,17 +230,8 @@ class MidiControllableNames: public MidiControllable<int> {
             , itemNames(itemNames)
         {}
 
-        /* Values from patch files and presets are not checked: keep
-         * the index inside the item list, so switch (value) in the
-         * modules always finds a case. */
-        void setValRT(int val)
-        {
-          if (val > max)
-            val = max;
-          if (val < min)
-            val = min;
-          value = val;
-        }
+        /* setValRT() of MidiControllable keeps the index inside the
+         * item list, so switch (value) in the modules finds a case. */
 };
 
 #endif

@@ -2146,6 +2146,11 @@ void ModularSynth::load(QTextStream& ts)
                 MidiControllableBase &mcAble = ims->mcAble;
                 mcAble.midiSign = midiSign;
                 mcAble.setVal(value, NULL);
+                if (mcAble.getValue() != value)
+                  qWarning("Patch: ISlider value %d out of range %d..%d, "
+                           "using %d: %s",
+                           value, mcAble.getMin(), mcAble.getMax(),
+                           mcAble.getValue(), qs.toUtf8().constData());
             }
         }
     }
@@ -2167,6 +2172,11 @@ void ModularSynth::load(QTextStream& ts)
               MidiControllableBase &mcAble = ims->mcAble;
               mcAble.midiSign = midiSign;
               mcAble.setVal(value, NULL);
+              if (mcAble.getValue() != value)
+                qWarning("Patch: LSlider value %d out of range %d..%d, "
+                         "using %d: %s",
+                         value, mcAble.getMin(), mcAble.getMax(),
+                         mcAble.getValue(), qs.toUtf8().constData());
           }
       }
     }
