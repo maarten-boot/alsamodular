@@ -13,7 +13,7 @@ MidiSliderBase::MidiSliderBase(MidiControllableBase &mcAble, Qt::Orientation ori
 {
   QVBoxLayout *sliderBox = new QVBoxLayout(this);
   sliderBox->setSpacing(0);
-  sliderBox->setMargin(0);
+  sliderBox->setContentsMargins(0, 0, 0, 0);
 
   sliderBox->addWidget(&nameLabel, 0, Qt::AlignHCenter);
   QHBoxLayout *sliderLabels = new QHBoxLayout();

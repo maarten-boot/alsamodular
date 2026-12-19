@@ -8,7 +8,7 @@ MidiCheckBox::MidiCheckBox(MidiControllable<float> &mcAble)
 
   QHBoxLayout *checkFrame = new QHBoxLayout(this);
   checkFrame->setSpacing(5);
-  checkFrame->setMargin(5);
+  checkFrame->setContentsMargins(5, 5, 5, 5);
 
   checkBox = new QCheckBox(nameLabel.text());
   checkFrame->addWidget(checkBox);

@@ -147,14 +147,15 @@ fi
 ac_qtversion=qt4],
 dnl ... or use Qt5
 [
-PKG_CHECK_MODULES(Qt5, Qt5Core Qt5Gui Qt5Widgets >= 5.0,
+PKG_CHECK_MODULES(Qt5, Qt5Core Qt5Gui Qt5Widgets >= 5.4,
                   HAVE_QT5="yes", HAVE_QT5="no")
 if test "x$HAVE_QT5" = "xyes"; then
   dnl Check needed because in some cases the QtGui includedir
   dnl doesn't contain the subsystem dir.
   QT_INCLUDE_DIR=`$PKG_CONFIG --variable=includedir Qt5Gui`
-  QT_CXXFLAGS=`$PKG_CONFIG --cflags Qt5Core Qt5Gui Qt5OpenGL Qt5Widgets`
-  QT_CXXFLAGS="$QT_CXXFLAGS -fPIC"
+  QT_CXXFLAGS=`$PKG_CONFIG --cflags Qt5Core Qt5Gui Qt5Widgets`
+  dnl no Qt API that Qt6 removes (Qt6 port step 1)
+  QT_CXXFLAGS="$QT_CXXFLAGS -fPIC -DQT_DISABLE_DEPRECATED_BEFORE=0x060000"
   EXTRA_QT_INCLUDE_DIR="$QT_INCLUDE_DIR/Qt"
   AC_CHECK_FILE([$QT_INCLUDE_DIR/QtWidgets/QWidget],
     AC_MSG_NOTICE([No extra QT_INCLUDE_DIR needed]),
@@ -172,11 +173,9 @@ AC_CHECK_LIB([Qt5Gui], [main], ,
              [AC_MSG_ERROR(QtGui is required)])
 AC_CHECK_LIB([Qt5Widgets], [main], ,
              [AC_MSG_ERROR(QtWidget is required)])
-AC_CHECK_LIB([Qt5OpenGL], [main], ,
-             [AC_MSG_ERROR(Qt5OpenGL is required)])
 
 else
-  AC_MSG_ERROR([cannot find Qt5 library >= 5.0])
+  AC_MSG_ERROR([cannot find Qt5 library >= 5.4 (QOpenGLWidget)])
 fi
 ac_qtversion=qt5
 ])

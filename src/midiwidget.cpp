@@ -224,7 +224,7 @@ MidiWidget::MidiWidget(QWidget* parent, const char *name)
     int l1;
     QString qs;
 
-    vbox.setMargin(10);
+    vbox.setContentsMargins(10, 10, 10, 10);
     vbox.setSpacing(5);
 
     QSplitter *listViewBox = new QSplitter();
@@ -259,7 +259,7 @@ MidiWidget::MidiWidget(QWidget* parent, const char *name)
     controlFrame->addWidget(guiControlParent);
     guiControlParent->setFrameStyle(QFrame::Panel | QFrame::Sunken);
     currentGUIcontrol = new QVBoxLayout(guiControlParent);
-    currentGUIcontrol->setMargin(5);
+    currentGUIcontrol->setContentsMargins(5, 5, 5, 5);
     QHBoxLayout* floatHelperLayout = new QHBoxLayout();
     currentGUIcontrol->addLayout(floatHelperLayout);
 
@@ -289,7 +289,7 @@ MidiWidget::MidiWidget(QWidget* parent, const char *name)
     QHBoxLayout *checkbuttonBox = new QHBoxLayout();
     controlFrame->addLayout(checkbuttonBox);
     checkbuttonBox->setSpacing(10);
-    checkbuttonBox->setMargin(5);
+    checkbuttonBox->setContentsMargins(5, 5, 5, 5);
 
     QStringList channelNames;
     channelNames << tr("Omni");
@@ -325,7 +325,7 @@ MidiWidget::MidiWidget(QWidget* parent, const char *name)
     QHBoxLayout *buttonBox = new QHBoxLayout();
     controlFrame->addLayout(buttonBox);
     buttonBox->setSpacing(5);
-    buttonBox->setMargin(5);
+    buttonBox->setContentsMargins(5, 5, 5, 5);
     buttonBox->addStretch();
 
     enableNoteEventsCb = new QCheckBox(tr("&Enable note events"));

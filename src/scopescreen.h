@@ -12,7 +12,7 @@
 #include <qevent.h>
 #include <QResizeEvent>
 #include <QPaintEvent>
-#include <QtOpenGL/QGLWidget>
+#include <QOpenGLWidget>
 #include "mced.h"
 #include "synthdata.h"
 
@@ -25,8 +25,7 @@ enum modeType { MODE_NORMAL, MODE_SUM, MODE_DIFF };
 enum edgeType { EDGE_RISING, EDGE_FALLING };
 enum triggerModeType { TRIGGERMODE_CONTINUOUS, TRIGGERMODE_TRIGGERED, TRIGGERMODE_SINGLE, TRIGGERMODE_MIDI };
 
-class ScopeScreen : public QGLWidget, public MCedThing
-{
+class ScopeScreen : public QOpenGLWidget, public MCedThing {
   Q_OBJECT
 
   int ch1, ch2;
@@ -50,8 +49,8 @@ public:
   float *scopedata;
   int readofs, writeofs;
 
-protected:
-  virtual void paintEvent(QPaintEvent *);
+  protected:
+  virtual void paintGL();
 
   void calcY(int offset);
     
@@ -69,6 +68,6 @@ protected:
     void refreshScope();
     void singleShot();
 };
-  
+
 #endif
       

@@ -92,10 +92,7 @@ void Canvas::setZoom(float p_zoom)
     zoom = p_zoom;
 }
 
-void Canvas::setMatrix(QMatrix p_matrix)
-{
-    matrix = p_matrix;
-}
+void Canvas::setMatrix(QTransform p_matrix) { matrix = p_matrix; }
 
 void Canvas::setGrid(int p_border_l, int p_border_r, int p_border_b,
                      int p_border_t, int p_scale, int p_w, int p_h,

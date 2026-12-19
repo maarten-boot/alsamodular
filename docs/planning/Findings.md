@@ -58,7 +58,7 @@ Status: open / fixed (commit) / wontfix. Line numbers refer to baseline 3ad732a 
 | B1 | B | src/Makefile.am | out-of-tree build: `translations/` dir not created → lrelease fails | fixed 21384e1 |
 | B2 | B | src/Makefile.am `$(translations)` rule | `.ts` depend on all sources; any source edit runs `lupdate` → rewrites tracked `.ts` in-tree, fails out-of-tree (relative paths) | fixed 21384e1 |
 | B3 | B | configure.ac | stale `-march=i486/pentium/pentium4` options; `-ffast-math` default. User: drop -ffast-math + set FTZ/DAZ per audio thread; $host_cpu, no CPU flags (32-bit x86: -msse -mfpmath=sse) | fixed 174e849 |
-| B4 | B | configure.ac | Qt5 only (Qt4 option dead); no Qt6 path | open |
+| B4 | B | configure.ac | Qt5 only (Qt4 option dead); no Qt6 path. Step 1 (S34, branch qt6/prep-deprecated): Qt5 build free of API removed in Qt6 (setMargin, QRegExp, QMatrix, QGLWidget), Qt5OpenGL dropped. Step 2 open: Qt6 configure path + CI job, mouse/wheel event API | step 1 done, step 2 open |
 | B5 | M | src/m_vocoder.h | `<ccomplex>` deprecated in C++17 → `<complex>` | fixed c368de6 |
 
 ## Minor / cleanup

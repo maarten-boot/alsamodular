@@ -38,10 +38,10 @@ ConfigDialog::ConfigDialog(Module &module)
 {
   QVBoxLayout *vBox = new QVBoxLayout();
   setLayout(vBox);
-  vBox->setMargin(0);
+  vBox->setContentsMargins(0, 0, 0, 0);
   vBox->setSpacing(0);
   configBox = new QVBoxLayout();
-  configBox->setMargin(5);
+  configBox->setContentsMargins(5, 5, 5, 5);
   configBox->setSpacing(5);
   vBox->addLayout(configBox);
 
@@ -340,7 +340,8 @@ void ConfigDialog::insertWidget(QBoxLayout *layout, QWidget *widget,
 void ConfigDialog::removeButtonShow(bool show)
 {
   removeFrame->setEnabled(show);
-  removeFrame->setMargin(show ? 5 : 0);
+  const int m = show ? 5 : 0;
+  removeFrame->setContentsMargins(m, m, m, m);
   removeButton->setVisible(show);
 }
 

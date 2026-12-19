@@ -9,7 +9,7 @@
 #include <qsizepolicy.h>
 #include <qsize.h>
 #include <qpoint.h>
-#include <qmatrix.h>
+#include <QTransform>
 #include <QPolygon>
 #include <QResizeEvent>
 #include <QMouseEvent>

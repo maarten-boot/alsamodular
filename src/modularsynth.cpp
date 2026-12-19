@@ -16,6 +16,7 @@
 #include <QMouseEvent>
 #include <QMenu>
 #include <QPaintEvent>
+#include <QRegularExpression>
 #include <QStringList>
 #include <QTextBlock>
 #include <QTextEdit>
@@ -1720,6 +1721,9 @@ void ModularSynth::load(QTextStream& ts)
   Module *m;
   int currentProgram;
   QStringList tokens;
+  // quoted name in GUI tags: Tab "x", Frame "x" n, Parameter "x" ...,
+  // PresetName "x"
+  static const QRegularExpression quotedRx("\"([^\"]+)\"");
 
   followConfig = midiWidget->followConfig();
   midiWidget->setFollowConfig(false);
@@ -2371,59 +2375,62 @@ void ModularSynth::load(QTextStream& ts)
     // Instrument tags
     // Tab "TabName"
     else if (qs.startsWith("Tab", Qt::CaseInsensitive)) {
-        QRegExp rx("\"([^\"]+)\"");
-        int pos = rx.indexIn(qs);
-        if (pos != -1)
-            guiWidget->addTab(rx.cap(1));
-        else
-            qWarning("%s", QObject::tr("No title for tab '%1' found.")
-                    .arg(qs).toUtf8().constData());
+      const QRegularExpressionMatch qm = quotedRx.match(qs);
+      if (qm.hasMatch())
+        guiWidget->addTab(qm.captured(1));
+      else
+        qWarning("%s", QObject::tr("No title for tab '%1' found.")
+                           .arg(qs)
+                           .toUtf8()
+                           .constData());
     }
 
     // Frame <"FrameName"> <frame number>
     else if (qs.startsWith("Frame", Qt::CaseInsensitive)) {
-        QRegExp rx("\"([^\"]+)\"");
-        int pos = rx.indexIn(qs);
-        if (pos != -1) {
-            pos += rx.matchedLength();
-            QString number = qs.mid(pos);
-            number = number.trimmed();
-            if (!inRange(number.toInt(), 0, guiWidget->tabList.count() - 1,
-                        "tab index", qs))
-                continue;
-            guiWidget->setTab(number.toInt());
-            guiWidget->addFrame(rx.cap(1));
-        }
-        else
-            qWarning("%s", QObject::tr("No data for frame '%1' found.")
-                    .arg(qs).toUtf8().constData());
+      const QRegularExpressionMatch qm = quotedRx.match(qs);
+      if (qm.hasMatch()) {
+        int pos = qm.capturedEnd(0);
+        QString number = qs.mid(pos);
+        number = number.trimmed();
+        if (!inRange(number.toInt(), 0, guiWidget->tabList.count() - 1,
+                     "tab index", qs))
+          continue;
+        guiWidget->setTab(number.toInt());
+        guiWidget->addFrame(qm.captured(1));
+      } else
+        qWarning("%s", QObject::tr("No data for frame '%1' found.")
+                           .arg(qs)
+                           .toUtf8()
+                           .constData());
     }
 
     // Parameter <"ParamName"> <modid> <index>
     // Parameter <"ParamName"> <modid> <index> <s_min> <s_max> <islog>
     else if (qs.startsWith("Parameter", Qt::CaseInsensitive)) {
-        QRegExp rx("\"([^\"]+)\"");
-        int pos = rx.indexIn(qs);
-        if (pos != -1) {
-            pos += rx.matchedLength();
-            QString numbers = qs.mid(pos);
-            numbers = numbers.trimmed();
-            tokens = numbers.split(' ');
-            // split() never returns an empty list; need modid and index
-            if (tokens.count() < 2) {
-                qWarning("%s", QObject::tr("No parameter values found.").toUtf8().constData());
-                continue;
-            }
+      const QRegularExpressionMatch qm = quotedRx.match(qs);
+      if (qm.hasMatch()) {
+        int pos = qm.capturedEnd(0);
+        QString numbers = qs.mid(pos);
+        numbers = numbers.trimmed();
+        tokens = numbers.split(' ');
+        // split() never returns an empty list; need modid and index
+        if (tokens.count() < 2) {
+          qWarning(
+              "%s",
+              QObject::tr("No parameter values found.").toUtf8().constData());
+          continue;
+        }
 
-            qs = rx.cap(1);
-            moduleID = tokens[0].toInt();
-            index = tokens[1].toInt();
-        }
-        else {
-            qWarning("%s", QObject::tr("No parameter name '%1' found.")
-                    .arg(qs).toUtf8().constData());
-            continue;
-        }
+        qs = qm.captured(1);
+        moduleID = tokens[0].toInt();
+        index = tokens[1].toInt();
+      } else {
+        qWarning("%s", QObject::tr("No parameter name '%1' found.")
+                           .arg(qs)
+                           .toUtf8()
+                           .constData());
+        continue;
+      }
         m = getModuleWithId(moduleID);
         if (m != NULL) {
             MidiControllableBase* mcb = m->getMidiControlableBase(index);
@@ -2480,15 +2487,16 @@ void ModularSynth::load(QTextStream& ts)
     }
 
     else if (qs.startsWith("PresetName", Qt::CaseInsensitive)) {
-        QRegExp rx("\"([^\"]+)\"");
-        int pos = rx.indexIn(qs);
-        if (pos != -1)
-            qs = rx.cap(1);
-        else {
-            qWarning("%s", QObject::tr("No name for preset '%1' found.")
-                    .arg(qs).toUtf8().constData());
-            continue;
-        }
+      const QRegularExpressionMatch qm = quotedRx.match(qs);
+      if (qm.hasMatch())
+        qs = qm.captured(1);
+      else {
+        qWarning("%s", QObject::tr("No name for preset '%1' found.")
+                           .arg(qs)
+                           .toUtf8()
+                           .constData());
+        continue;
+      }
 
       qs2 = QString("%1%").arg(guiWidget->presetNameList.count(), 3);
       guiWidget->presetNameList.append(qs2+qs);
