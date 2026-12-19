@@ -34,7 +34,8 @@ M_vcpanning::M_vcpanning(QWidget* parent, int id)
     qs = QString("Out %1").arg(l1);
     port_out[l1] = new Port(qs, PORT_OUT, l1, this);
   }
-  q = 2.0 / ((double)synthdata->poly - 1.0);
+  // poly 1: q unused (one voice at pos 0); avoid 2 / 0 (F34)
+  q = synthdata->poly > 1 ? 2.0 / ((double)synthdata->poly - 1.0) : 0.0;
   for (l2 = 0; l2 < 2; l2++) {
     for (l1 = 0; l1 < synthdata->poly; l1++) {
       pan[l2][l1] = 0;
