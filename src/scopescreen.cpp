@@ -72,12 +72,13 @@ void ScopeScreen::calcY(int offset)
     }
 }
 
-void ScopeScreen::paintEvent(QPaintEvent *) {
-  //  std::cout << __PRETTY_FUNCTION__ << std::endl;
-  //  return;
+void ScopeScreen::paintGL()
+{
   int l1, thrs, vw, vh, vh_2;
 
   QPainter p(this);
+  // black as with the former QGLWidget (it ignored the palette)
+  p.fillRect(rect(), Qt::black);
 
   vw = width();
   vh = height();

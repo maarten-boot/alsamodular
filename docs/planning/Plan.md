@@ -56,8 +56,12 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 42. [done] UBSan sweep with MIDI notes (T69): F36 mono note list fixed (S33, T70); F35 Bit Grinder counter per voice (S32, T71) (PR #23)
 43. [done] Crosscheck Spec/Plan/code after PR #23 (docs/crosscheck-f36); PR #22/#23 CI ids in T68/T69
 
+## Qt6 port (B4; user 2026-12-19: step 1 now)
+44. [done] Step 1, branch qt6/prep-deprecated (S34, T72–T74): Qt5 build with QT_DISABLE_DEPRECATED_BEFORE=0x060000; setMargin → setContentsMargins, QRegExp → QRegularExpression, QMatrix → QTransform, QGLWidget → QOpenGLWidget; Qt5OpenGL dropped; Qt5 >= 5.4. PR #24 CI ids in T69
+45. [todo] Step 2: configure option --with-qt6 (Qt6Core/Gui/Widgets/OpenGLWidgets), Qt6 CI job (build + smoke), mouse/wheel events (position()/globalPosition()/angleDelta()), check old-style SIGNAL/SLOT strings at run time (warnings "No such signal"), Qt5 stays default until GUI tests pass. F37 review of mouse handlers here
+
 ## Next steps
-State 2026-12-19: PR #1–#23 merged (master 0af7058), CI green, no releases. Crosscheck after PR #23 on docs/crosscheck-f36 (PR next; its CI ids go into the next branch).
+State 2026-12-19: PR #1–#24 merged (master 7bf5145), CI green, no releases. Qt6 port step 1 on qt6/prep-deprecated (PR next; its CI ids go into the next branch).
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
@@ -67,9 +71,10 @@ Manual tests (user):
 - Listen: vocoder_1 (F25/F27, T30), example_function (F26, T31), v8 sequencer aux outs (F28, T32); sanitizer parts PASS
 - T36 reverb-tail CPU load (B3), needs LADSPA plugins
 - T65 GUI part: ./tmp/testing/ams with slider-range-test.ams (README there); optional LSlider case with a LADSPA int port
+- T73 GUI part: Scope module in a real session (trace, resize, trigger modes, CPU)
 
 Deferred (not started):
-- Qt6 port (B4), include F37 (GUI crash on mouse click); .ts translations for new strings
+- Qt6 port step 2 (item 45), include F37 (GUI crash on mouse click); .ts translations for new strings
 - M3, M4, M12 (decided 2026-12-17: not now). Done: M8 S24, M9 color files S25 (PR #14), M10 S26 (PR #16), M11 combo range S27 (PR #17), F31 int slider range S28 (PR #18), F32 float slider range S29, F33 Bit Grinder S30, F34 VC Panning S31, F35/F36 S32/S33. Rest of M9/M11 no effect
 - M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches

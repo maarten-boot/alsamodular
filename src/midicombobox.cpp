@@ -13,7 +13,7 @@ MidiComboBox::MidiComboBox(MidiControllableNames &mcAble)
 
   QVBoxLayout *comboFrame = new QVBoxLayout(this);
   comboFrame->setSpacing(5);
-  comboFrame->setMargin(5);
+  comboFrame->setContentsMargins(5, 5, 5, 5);
 
   comboFrame->addWidget(&nameLabel);
   //  nameLabel->setFixedHeight(nameLabel->sizeHint().height());

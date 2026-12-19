@@ -42,3 +42,7 @@ S30. Bit Grinder (F33): active bits = Bits + Bits VC modulation × Bits VC, kept
 S31. VC Panning (F34): the voice spacing is computed without division by zero at polyphony 1; voice positions unchanged for every polyphony.
 S32. Bit Grinder sample-and-hold (F35): each voice has its own sample counter; at most one sample per frame, the surplus above one frame is dropped. Poly 1 with rate factor ≤ 1: output unchanged.
 S33. Mono note list (F36, poly 1 last-note priority): note on/off in any order keeps a consistent list (last pressed note held = current note), never writes outside its arrays; note numbers outside 0..128 are ignored by the list.
+
+## Qt6 port, step 1 (branch qt6/prep-deprecated, B4)
+S34. Qt5 build without Qt API that Qt6 removes: configure adds `-DQT_DISABLE_DEPRECATED_BEFORE=0x060000` to the Qt5 flags and needs Qt5 >= 5.4. Replaced: QLayout::setMargin → setContentsMargins (same margins), QRegExp → QRegularExpression (quoted names in patch tags Tab/Frame/Parameter/PresetName, same parse), QMatrix → QTransform (Canvas), QGLWidget → QOpenGLWidget (scope screen, painted in paintGL, black background as before). Qt5OpenGL library no longer needed (configure, CI packages). No change in sound, patch format or look. Not in step 1: mouse/wheel event API (pos/globalPos still in Qt6), Qt6 configure path (step 2).
+

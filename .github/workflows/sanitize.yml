@@ -33,7 +33,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential autoconf automake libtool pkg-config \
-            qtbase5-dev qttools5-dev-tools libqt5opengl5-dev \
+            qtbase5-dev qttools5-dev-tools \
             libasound2-dev libjack-jackd2-dev jackd2 \
             libfftw3-dev libzita-alsa-pcmi-dev ladspa-sdk
 

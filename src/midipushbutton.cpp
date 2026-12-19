@@ -10,7 +10,7 @@ MidiPushButton::MidiPushButton(MidiControllableDoOnce &mcAble)
   componentType = GUIcomponentType_pushbutton;
 
   QHBoxLayout *buttonBox = new QHBoxLayout(this);
-  buttonBox->setMargin(5);
+  buttonBox->setContentsMargins(5, 5, 5, 5);
   buttonBox->addStretch(0);
   pushButton = new QPushButton(mcAble.getName());
   buttonBox->addWidget(pushButton);

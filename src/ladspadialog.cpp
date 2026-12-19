@@ -87,7 +87,7 @@ LadspaDialog::LadspaDialog()
   glob_t globbuf;
 
   setWindowTitle(tr("LADSPA Browser"));
-  vbox.setMargin(10);
+  vbox.setContentsMargins(10, 10, 10, 10);
   vbox.setSpacing(10);
   const char *_lp = getenv("LADSPA_PATH");
   if (!_lp) {
