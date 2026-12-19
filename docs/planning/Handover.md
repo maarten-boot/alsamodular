@@ -1,19 +1,20 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-19, branch docs/t62-result (from master 3cb2e03). Overwrite on each crosscheck.
-
-## Current state
-- master 3cb2e03 = PR #1–#14 merged (PR #14: M9 color file part, S25). CI green, no releases.
-- PR #14 merged without docs commit dfb7868 (T62 CI result; `git push` did not send it): cherry-picked onto docs/t62-result (local, not pushed). Docs only.
-- Remote: master + fix/color-files (merged, user deletes). User pushes and merges; Claude commits locally, gh read-only.
+Snapshot 2026-12-19, written for after merge of fix/m10-vcdelay (from master 51a14c7). Overwrite o## Current state
+- master 51a14c7 = PR #1–#15 merged; fix/m10-vcdelay (M10, S26, T63 PASS) is the next PR. CI green, no releases.
+- M10: src/m_vcdelay.cpp VCDELAY_MAX_TAP constant, no sound change.
+- Remote branches: user deletes merged ones. User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- No code work in progress.
+- No code work in progress after fix/m10-vcdelay merges.
+- CI run ids of the fix/m10-vcdelay PR (format, build, master after merge) are not yet recorded: put them in Tests.md T63 on the next branch.
 
 ## Next steps
-1. User deletes remote fix/color-files; pushes docs/t62-result, one PR, merge. Nothing is added to it after that.
+1. Record fix/m10-vcdelay CI ids in T63 on the next branch (with other work, or a final docs branch).
 2. Manual tests (user): T50, T55, T57 GUI, T15, T18, T19, T22, T39, listen T30–T32, T36 (Tests.md).
-3. Deferred, only on user request: Qt6 (B4), .ts translations (new strings in S24/S25), M3, M4, M10–M12 (M11 sized in Plan.md). Rest of M9 = debug fprintf/glob, no effect.
+3. Deferred, only on user request: Qt6 (B4), .ts translations (new strings in S24/S25), M3, M4, M11, M12 (M11 sized in Plan.md). Rest of M9 = debug fprintf/glob, no effect.
+
+f/glob, no effect.
 
 ## Open decisions (user)
 - Make `format` a required check in branch protection? (GitHub setting)
@@ -26,6 +27,7 @@ Snapshot 2026-12-19, branch docs/t62-result (from master 3cb2e03). Overwrite on 
 - Force ALSA desktop backend: `AMS_PWJACK=1 ams` or `ams -A`.
 - Older scratch: `/tmp/claude-1000/s/609666866767/scratchpad/{b,inst}` (gcc), older `/tmp/claude-1000/s/593574920676/scratchpad/{b-gcc,b-clang,inst}`, fake HW MIDI keyboard `.../scratchpad/tools/fakekbd <secs>` (plays notes on real speakers if ams is connected).
 - User-facing files go in repo `./tmp/` (excluded via .git/info/exclude): PR texts `tmp/pr/`, CI draft + logs `tmp/ci/`.
+- clang-tidy single file needs config.h: configure a build dir, add `-I<build>/src` (T63).
 - Color dialog test without GUI clicks: LD_PRELOAD shim (T62) replaces QFileDialog/QMessageBox statics and invokes the slots via Q_COREAPP_STARTUP_FUNCTION + QTimer.
 - Older tools (analyzer script, ASan build): `git show 9801524:docs/planning/Handover.md`.
 
@@ -42,5 +44,5 @@ Snapshot 2026-12-19, branch docs/t62-result (from master 3cb2e03). Overwrite on 
 
 ## Files to read first
 1. `docs/planning/Handover.md` (this)
-2. `docs/planning/Plan.md` (Next steps), `Tests.md` (T50 manual), `Findings.md` (F29 last, M9 row)
+2. `docs/planning/Plan.md` (Next steps), `Tests.md` (T50 manual), `Findings.md` (F29 last, M rows)
 3. `.clang-format`, `.github/workflows/format.yml`, `build.yml`, `sanitize.yml`; `src/m_vocoder.cpp` (allocFft/swapFft/rebuildFft)
