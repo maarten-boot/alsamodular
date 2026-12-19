@@ -221,6 +221,18 @@ class MidiControllableNames: public MidiControllable<int> {
                     itemNames.count() - 1)
             , itemNames(itemNames)
         {}
+
+        /* Values from patch files and presets are not checked: keep
+         * the index inside the item list, so switch (value) in the
+         * modules always finds a case. */
+        void setValRT(int val)
+        {
+          if (val > max)
+            val = max;
+          if (val < min)
+            val = min;
+          value = val;
+        }
 };
 
 #endif
