@@ -11,7 +11,7 @@ Snapshot 2026-12-19, branch docs/t62-result (from master 3cb2e03). Overwrite on 
 - No code work in progress.
 
 ## Next steps
-1. User deletes remote fix/color-files; pushes docs/t62-result (`git push -u origin docs/t62-result`), PR, merge. Check `git log origin/<branch>` shows the docs commit before merging (missed 4 times now: 26565d6, eb73696, bb46115, dfb7868).
+1. User deletes remote fix/color-files; pushes docs/t62-result, one PR, merge. Nothing is added to it after that.
 2. Manual tests (user): T50, T55, T57 GUI, T15, T18, T19, T22, T39, listen T30–T32, T36 (Tests.md).
 3. Deferred, only on user request: Qt6 (B4), .ts translations (new strings in S24/S25), M3, M4, M10–M12 (M11 sized in Plan.md). Rest of M9 = debug fprintf/glob, no effect.
 
@@ -30,6 +30,7 @@ Snapshot 2026-12-19, branch docs/t62-result (from master 3cb2e03). Overwrite on 
 - Older tools (analyzer script, ASan build): `git show 9801524:docs/planning/Handover.md`.
 
 ## Gotchas
+- Workflow rule (user, 2026-12-19): a branch is complete (code + all docs + Handover in post-merge form) BEFORE asking for push + PR. Then one push, one PR, one merge. No commits after the ask. CI run ids of a merged PR go into the docs of the next branch.
 - Code style: `git clang-format master` on changed lines only; never format whole files (S22). CI `format` checks the same with clang-format 21.1.8 (S23); a newer local clang-format may differ.
 - User cannot see Claude's /tmp: give paths under `./tmp/`, relative to repo root.
 - CI step shell is `bash -e`: catch expected non-zero exit codes (`|| rc=$?`).
