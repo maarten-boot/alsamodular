@@ -1,19 +1,19 @@
 # Handover — AMS static analysis, beginner auto-connect, CI
 
-Snapshot 2026-12-18, branch docs/t61-result (from master 73e99bd). Overwrite on each crosscheck.
+Snapshot 2026-12-19, branch fix/color-files (from master 8edb79f). Overwrite on each crosscheck.
 
 ## Current state
-- master 73e99bd = PR #1–#12 merged (… S23 format CI, PR #12: M8 CLI option range check S24 + open-items docs). CI green, no releases.
-- PR #12 merged before docs commit bb46115 (T61 CI pass) was pushed: cherry-picked onto docs/t61-result (local, not pushed). Docs only.
-- Remote: master + fix/cli-args (merged, user deletes). User pushes and merges; Claude commits locally, gh read-only.
+- master 8edb79f = PR #1–#13 merged. CI green, no releases.
+- Branch fix/color-files (local, not pushed): M9 color file part (S25, T62 PASS). Code: src/modularsynth.cpp Fscanf/readColor/loadColors/writeColor/saveColors. Test shim: docs/planning/testdata/color-shim.cpp. PR text: tmp/pr/fix-color-files.md.
+- Remote: master only. User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- No code work in progress. Open items listed in Plan.md "Next steps".
+- fix/color-files committed, waiting for push + PR + CI (format, build). Then record CI run ids in Tests.md T62 BEFORE merge.
 
 ## Next steps
-1. User deletes remote fix/cli-args; pushes docs/t61-result, PR, merge. Push docs commits BEFORE merging a PR (missed 3 times: 26565d6, eb73696, bb46115) — wait until the PR page shows the new commit.
+1. User pushes fix/color-files, opens PR (text tmp/pr/fix-color-files.md). Claude records CI result in T62, user pushes that commit, waits until PR page shows it, then merges.
 2. Manual tests (user): T50, T55, T57 GUI, T15, T18, T19, T22, T39, listen T30–T32, T36 (Tests.md).
-3. Deferred, only on user request: Qt6 (B4), .ts translations, M3, M4, M9–M12 (M11 sized in Plan.md).
+3. Deferred, only on user request: Qt6 (B4), .ts translations (new strings in S24/S25), M3, M4, M10–M12 (M11 sized in Plan.md). Rest of M9 = debug fprintf/glob, no effect.
 
 ## Open decisions (user)
 - Make `format` a required check in branch protection? (GitHub setting)
@@ -24,8 +24,10 @@ Snapshot 2026-12-18, branch docs/t61-result (from master 73e99bd). Overwrite on 
 - CI: runs on push to master and on PRs. Check with `gh run list`, `gh run view <id> --log`; failed smoke runs print the ams log + gdb backtrace. Pin any new action to a full SHA (`gh api repos/<o>/<a>/releases/latest`, `.../commits/<tag>`).
 - Local headless run: `HOME=<tmp> QT_QPA_PLATFORM=offscreen timeout -k 4 5 <inst>/bin/ams -v [--no-autoconnect] [patch]`; rc 124 = OK (use `timeout -k 4`: JACK close can take > 2 s → 137). Links: `pw-link -l`, `aconnect -l`.
 - Force ALSA desktop backend: `AMS_PWJACK=1 ams` or `ams -A`.
-- Scratch build (may vanish): `/tmp/claude-1000/s/064102100764/scratchpad/{b,inst}` (gcc, fix/cli-args). Older: `/tmp/claude-1000/s/609666866767/scratchpad/{b,inst}` (gcc), older `/tmp/claude-1000/s/593574920676/scratchpad/{b-gcc,b-clang,inst}`, fake HW MIDI keyboard `.../scratchpad/tools/fakekbd <secs>` (plays notes on real speakers if ams is connected).
+- Older scratch: `/tmp/claude-1000/s/609666866767/scratchpad/{b,inst}` (gcc), older `/tmp/claude-1000/s/593574920676/scratchpad/{b-gcc,b-clang,inst}`, fake HW MIDI keyboard `.../scratchpad/tools/fakekbd <secs>` (plays notes on real speakers if ams is connected).
 - User-facing files go in repo `./tmp/` (excluded via .git/info/exclude): PR texts `tmp/pr/`, CI draft + logs `tmp/ci/`.
+- Color dialog test without GUI clicks: LD_PRELOAD shim (T62) replaces QFileDialog/QMessageBox statics and invokes the slots via Q_COREAPP_STARTUP_FUNCTION + QTimer.
+- Scratch build (may vanish): `/tmp/claude-1000/s/853700966473/scratchpad/{b,inst,shim,master}` (master/ams = master modularsynth.cpp for comparison).
 - Older tools (analyzer script, ASan build): `git show 9801524:docs/planning/Handover.md`.
 
 ## Gotchas
@@ -40,5 +42,5 @@ Snapshot 2026-12-18, branch docs/t61-result (from master 73e99bd). Overwrite on 
 
 ## Files to read first
 1. `docs/planning/Handover.md` (this)
-2. `docs/planning/Plan.md` (Next steps), `Tests.md` (T50 manual), `Findings.md` (F29 last)
+2. `docs/planning/Plan.md` (Next steps), `Tests.md` (T50 manual), `Findings.md` (F29 last, M9 row)
 3. `.clang-format`, `.github/workflows/format.yml`, `build.yml`, `sanitize.yml`; `src/m_vocoder.cpp` (allocFft/swapFft/rebuildFft)

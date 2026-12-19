@@ -1539,17 +1539,24 @@ static int Fscanf(FILE *f, const char *format, ...)
 {
    va_list argList;
    va_start(argList, format);
+   int rc = vfscanf(f, format, argList);
+   va_end(argList);
 
-   return vfscanf(f, format, argList);
+   return rc;
 }
 
-static void setColor(FILE *f, QColor &c)
+/* Read "r g b" (each 0..255). On a short, malformed or out of range
+ * value return false and leave c unchanged. */
+static bool readColor(FILE *f, QColor &c)
 {
   int r, g, b;
-  Fscanf(f, "%d", &r);
-  Fscanf(f, "%d", &g);
-  Fscanf(f, "%d", &b);
+  if (Fscanf(f, "%d", &r) != 1 || Fscanf(f, "%d", &g) != 1 ||
+      Fscanf(f, "%d", &b) != 1)
+    return false;
+  if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255)
+    return false;
   c = QColor(r, g, b);
+  return true;
 }
 
 void ModularSynth::loadColors() {
@@ -1572,39 +1579,63 @@ void ModularSynth::loadColors() {
         /*remember last used directory for color files*/
         setColorPath(config_fn.left(config_fn.lastIndexOf('/')));
 
+        /*read into copies: a damaged file changes no color*/
+        QColor background = synthdata->colorBackground;
+        QColor moduleBackground = synthdata->colorModuleBackground;
+        QColor moduleBorder = synthdata->colorModuleBorder;
+        QColor moduleFont = synthdata->colorModuleFont;
+        QColor portFont = synthdata->colorPortFont;
+        QColor jack = synthdata->colorJack;
+        QColor cable = synthdata->colorCable;
         bool portFontSet = false;
-        while (Fscanf(f, "%s", sc) != EOF) {
-            qs = QString(sc);
-            if (qs.contains(CF_BACKGROUNDCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorBackground);
-            }
-            else if (qs.contains(CF_MODULEBACKGROUNDCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorModuleBackground);
-            }
-            else if (qs.contains(CF_MODULEBORDERCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorModuleBorder);
-            }
-            else if (qs.contains(CF_MODULEFONTCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorModuleFont);
-            }
-            else if (qs.contains(CF_PORTFONTCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorPortFont);
-                portFontSet = true;
-            }
-            else if (qs.contains(CF_JACKCOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorJack);
-            }
-            else if (qs.contains(CF_CABLECOLOR, Qt::CaseInsensitive)) {
-                setColor(f, synthdata->colorCable);
-            }
+        bool ok = true;
+        while (ok && Fscanf(f, "%2047s", sc) == 1) {
+          qs = QString(sc);
+          if (qs.contains(CF_BACKGROUNDCOLOR, Qt::CaseInsensitive)) {
+            ok = readColor(f, background);
+          } else if (qs.contains(CF_MODULEBACKGROUNDCOLOR,
+                                 Qt::CaseInsensitive)) {
+            ok = readColor(f, moduleBackground);
+          } else if (qs.contains(CF_MODULEBORDERCOLOR, Qt::CaseInsensitive)) {
+            ok = readColor(f, moduleBorder);
+          } else if (qs.contains(CF_MODULEFONTCOLOR, Qt::CaseInsensitive)) {
+            ok = readColor(f, moduleFont);
+          } else if (qs.contains(CF_PORTFONTCOLOR, Qt::CaseInsensitive)) {
+            ok = readColor(f, portFont);
+            portFontSet = true;
+          } else if (qs.contains(CF_JACKCOLOR, Qt::CaseInsensitive)) {
+            ok = readColor(f, jack);
+          } else if (qs.contains(CF_CABLECOLOR, Qt::CaseInsensitive)) {
+            ok = readColor(f, cable);
+          }
         }
+        if (ferror(f))
+          ok = false;
         fclose(f);
 
+        if (!ok) {
+          QMessageBox::warning(
+              this, "AlsaModularSynth",
+              tr("Color file is damaged, colors not changed:\n%1")
+                  .arg(config_fn));
+          return;
+        }
+
+        synthdata->colorBackground = background;
+        synthdata->colorModuleBackground = moduleBackground;
+        synthdata->colorModuleBorder = moduleBorder;
+        synthdata->colorModuleFont = moduleFont;
         /*old color files lack ColorPortFont: default to module font*/
-        if (!portFontSet)
-            synthdata->colorPortFont = synthdata->colorModuleFont;
+        synthdata->colorPortFont = portFontSet ? portFont : moduleFont;
+        synthdata->colorJack = jack;
+        synthdata->colorCable = cable;
         refreshColors();
     }
+}
+
+static void writeColor(FILE *f, const char *key, const QColor &c)
+{
+  fprintf(f, "%s %d %d %d\n", key, c.red(), c.green(), c.blue());
 }
 
 void ModularSynth::saveColors() {
@@ -1630,42 +1661,23 @@ void ModularSynth::saveColors() {
         /*remember last used directory for color files*/
         setColorPath(config_fn.left(config_fn.lastIndexOf('/')));
 
-        fprintf(f, "%s %d %d %d\n",
-                CF_BACKGROUNDCOLOR,
-                synthdata->colorBackground.red(),
-                synthdata->colorBackground.green(),
-                synthdata->colorBackground.blue());
-        fprintf(f, "%s %d %d %d\n",
-                CF_MODULEBACKGROUNDCOLOR,
-                synthdata->colorModuleBackground.red(),
-                synthdata->colorModuleBackground.green(),
-                synthdata->colorModuleBackground.blue());
-        fprintf(f, "%s %d %d %d\n",
-                CF_MODULEBORDERCOLOR,
-                synthdata->colorModuleBorder.red(),
-                synthdata->colorModuleBorder.green(),
-                synthdata->colorModuleBorder.blue());
-        fprintf(f, "%s %d %d %d\n",
-                CF_MODULEFONTCOLOR,
-                synthdata->colorModuleFont.red(),
-                synthdata->colorModuleFont.green(),
-                synthdata->colorModuleFont.blue());
-        fprintf(f, "%s %d %d %d\n",
-                CF_PORTFONTCOLOR,
-                synthdata->colorPortFont.red(),
-                synthdata->colorPortFont.green(),
-                synthdata->colorPortFont.blue());
-        fprintf(f, "%s %d %d %d\n",
-                CF_JACKCOLOR,
-                synthdata->colorJack.red(),
-                synthdata->colorJack.green(),
-                synthdata->colorJack.blue());
-        fprintf(f, "%s %d %d %d\n",
-                CF_CABLECOLOR,
-                synthdata->colorCable.red(),
-                synthdata->colorCable.green(),
-                synthdata->colorCable.blue());
-        fclose(f);
+        writeColor(f, CF_BACKGROUNDCOLOR, synthdata->colorBackground);
+        writeColor(f, CF_MODULEBACKGROUNDCOLOR,
+                   synthdata->colorModuleBackground);
+        writeColor(f, CF_MODULEBORDERCOLOR, synthdata->colorModuleBorder);
+        writeColor(f, CF_MODULEFONTCOLOR, synthdata->colorModuleFont);
+        writeColor(f, CF_PORTFONTCOLOR, synthdata->colorPortFont);
+        writeColor(f, CF_JACKCOLOR, synthdata->colorJack);
+        writeColor(f, CF_CABLECOLOR, synthdata->colorCable);
+        /*ferror catches failed writes, fclose a failed final flush*/
+        bool failed = ferror(f) != 0;
+        if (fclose(f) != 0)
+          failed = true;
+        if (failed)
+          QMessageBox::warning(
+              this, "AlsaModularSynth",
+              tr("Could not write color file (disk full?):\n%1")
+                  .arg(config_fn));
     }
 }
 
