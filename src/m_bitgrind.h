@@ -32,8 +32,8 @@ class M_bitgrind : public Module
 
       float sampleRate, sampleRateMod;
     float bits, bitsMod;
-    float samplecounter;
-    
+    float *samplecounter; // per voice (F35)
+
     Port *port_M_in, *port_M_sampleRate, *port_M_bits; 
     Port *port_out;
     

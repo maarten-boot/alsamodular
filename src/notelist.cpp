@@ -19,45 +19,39 @@ bool NoteList::hasNote(int note)
 
 void NoteList::pushNote(int note)
 {
-  if (!hasNote(note)) {
-    notesPressed[note] = true;
-    if (first == -1)
-      first = note;
-    if (last == -1)
-      last = note;
-    else {
-      next[last] = note;
-      prev[note] = last;
-      last = note;
-    }
-    nbNotesPressed++;
-  }
+  // ALSA note numbers are 0..255; the list holds 0..128 (F36)
+  if (note < 0 || note >= NB_MIDI_NOTES || notesPressed[note])
+    return;
+  notesPressed[note] = true;
+  prev[note] = last;
+  next[note] = -1;
+  if (last == -1)
+    first = note;
+  else
+    next[last] = note;
+  last = note;
+  nbNotesPressed++;
 }
 
+/* Unlink note from the doubly linked list. Was: deleting the first or
+ * the last note wrote next[-1] / prev[-1] (F36). */
 void NoteList::deleteNote(int note)
 {
-  if (hasNote(note)) {
-    notesPressed[note] = false;
-    if (note != last && note != first) {
-      prev[next[note]] = prev[note];
-      next[prev[note]] = next[note];
-      prev[note] = -1;
-      next[note] = -1;
-    } else if(note == first && note == last) {
-      first = -1;
-      last = -1;
-    } else if (note == last) {
-      last = prev[last];
-      prev[next[note]] = prev[note];
-      next[prev[note]] = next[note];
-      prev[note] = -1;
-    } else if (note == first) {
-      first = next[first];
-      prev[next[note]] = prev[note];
-      next[prev[note]] = next[note];
-      next[note] = -1;
-    }
-  }
+  if (!hasNote(note))
+    return;
+  notesPressed[note] = false;
+  int p = prev[note], n = next[note];
+  if (p != -1)
+    next[p] = n;
+  else
+    first = n;
+  if (n != -1)
+    prev[n] = p;
+  else
+    last = p;
+  prev[note] = -1;
+  next[note] = -1;
+  nbNotesPressed--;
 }
 
 void NoteList::reset()
