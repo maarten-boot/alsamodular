@@ -2,3 +2,4 @@
 
 - (started 2026-12-18 late) After /clear: PR #13 merged, CI on master running, no releases (artifacts API 404). User asked what M9 brings: real issue only in color files (unchecked fscanf → garbage colors, unchecked fprintf/fclose → silent bad save); rest debug prints.
 - User: fix color file part only. Branch fix/color-files: readColor (3 ints 0..255, all-or-nothing load into copies), va_end, %2047s, writeColor + ferror/fclose check, warnings. S25, T62 PASS (LD_PRELOAD shim drives loadColors/saveColors headless; master shows silent 0 0 0 / partial load / no disk-full warning).
+- Pushed, PR #14 open. CI green: format 50473390618, build 50473390638. T62 updated.

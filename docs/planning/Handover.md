@@ -4,11 +4,11 @@ Snapshot 2026-12-19, branch fix/color-files (from master 8edb79f). Overwrite on 
 
 ## Current state
 - master 8edb79f = PR #1–#13 merged. CI green, no releases.
-- Branch fix/color-files (local, not pushed): M9 color file part (S25, T62 PASS). Code: src/modularsynth.cpp Fscanf/readColor/loadColors/writeColor/saveColors. Test shim: docs/planning/testdata/color-shim.cpp. PR text: tmp/pr/fix-color-files.md.
+- Branch fix/color-files (pushed, PR #14): M9 color file part (S25, T62 PASS). Code: src/modularsynth.cpp Fscanf/readColor/loadColors/writeColor/saveColors. Test shim: docs/planning/testdata/color-shim.cpp. PR text: tmp/pr/fix-color-files.md.
 - Remote: master only. User pushes and merges; Claude commits locally, gh read-only.
 
 ## Where work stopped
-- fix/color-files committed, waiting for push + PR + CI (format, build). Then record CI run ids in Tests.md T62 BEFORE merge.
+- PR #14 (fix/color-files) open, CI green (format 50473390618, build 50473390638), recorded in T62. Waiting for user to push docs commit, then merge.
 
 ## Next steps
 1. User pushes fix/color-files, opens PR (text tmp/pr/fix-color-files.md). Claude records CI result in T62, user pushes that commit, waits until PR page shows it, then merges.
