@@ -73,6 +73,10 @@ M_vcdelay::~M_vcdelay() {
     free(buf);
 }
 
+/* Largest delay in frames (delay slider at 10). Integer constant:
+ * MAX_VCDELAY_FRAMES is even, so the division is exact. */
+static const int VCDELAY_MAX_TAP = MAX_VCDELAY_FRAMES / 2 - 3;
+
 void M_vcdelay::generateCycle() {
 
     int l1, ofs, delay_frames, vc_delay_frames;
@@ -81,7 +85,7 @@ void M_vcdelay::generateCycle() {
     inData = port_M_in->getinputdata();
     delayData = port_M_delay->getinputdata();
 
-    delay_frames = (int)((float)((MAX_VCDELAY_FRAMES/2) - 3) * delay / 10.0);
+    delay_frames = (int)((float)VCDELAY_MAX_TAP * delay / 10.0);
     for (l2 = 0; l2 < synthdata->cyclesize; l2++) {
         for (l1 = 0; l1 < synthdata->poly; l1++) {
             buf[l1][read_ofs] = inData[l1][l2];
