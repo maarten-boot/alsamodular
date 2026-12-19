@@ -52,11 +52,12 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 38. [done] Crosscheck Spec/Plan/code after PR #18 (docs/crosscheck-f31)
 39. [done] F32 float slider range, clamp in MidiControllableFloat::setValRT + setNewMin/Max (S29, T66, PR #20); PR #19 CI ids in T65
 40. [done] F33 Bit Grinder shift/overflow/uninit (S30, T67, PR #21); PR #20 CI ids in T66
-41. [done] UBSan sweep over all demos (T68): one finding, F34 VC Panning poly 1 division by zero (S31, test/ubsan-demos); PR #21 CI ids in T67
-42. [done] UBSan sweep with MIDI notes (T69): F36 mono note list fixed (S33, T70); F35 Bit Grinder counter per voice (S32, T71) (test/ubsan-notes)
+41. [done] UBSan sweep over all demos (T68): one finding, F34 VC Panning poly 1 division by zero (S31, PR #22); PR #21 CI ids in T67
+42. [done] UBSan sweep with MIDI notes (T69): F36 mono note list fixed (S33, T70); F35 Bit Grinder counter per voice (S32, T71) (PR #23)
+43. [done] Crosscheck Spec/Plan/code after PR #23 (docs/crosscheck-f36); PR #22/#23 CI ids in T68/T69
 
 ## Next steps
-State 2026-12-19: PR #1–#21 merged (master 0e2f45f), CI green, no releases. UBSan demo sweep + F34 on test/ubsan-demos (pushed, PR not yet open), then test/ubsan-notes on top of it (F35, F36, T69–T71). CI ids of both go into the next branch.
+State 2026-12-19: PR #1–#23 merged (master 0af7058), CI green, no releases. Crosscheck after PR #23 on docs/crosscheck-f36 (PR next; its CI ids go into the next branch).
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
@@ -73,7 +74,7 @@ Deferred (not started):
 - M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
 
-Open: F37 GUI crash on a wrong mouse click (user report, not reproducible): investigate with the Qt6 port (B4) or once a gdb backtrace / core dump exists.
+Open: F37 GUI crash on a wrong mouse click (user report, not reproducible): user runs ./tmp/ams-gdb.sh to catch a backtrace; else review with the Qt6 port (B4).
 
 User decision: make `format` a required check in branch protection (GitHub setting).
 
