@@ -45,7 +45,7 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 33. [done] M8: -p/-n/-r/-i/-o/-y/-e parsed with strtol/strtod + range check, error + exit 1 (main.cpp); man page notes limits. `-y 200` crashed before (rc 139). T61 PASS
 
 ## Next steps
-State 2026-12-19: PR #1–#13 merged (master 8edb79f), CI green, no releases. M8 done (PR #12). M9 color file part on fix/color-files (S25, T62 PASS), PR pending.
+State 2026-12-19: PR #1–#14 merged (master 3cb2e03), CI green, no releases. M8 done (PR #12). M9 color file part on fix/color-files (S25, T62 PASS), PR #14 merged (master 3cb2e03).
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
