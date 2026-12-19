@@ -61,8 +61,9 @@ M_bitgrind::M_bitgrind(QWidget* parent, int id)
   configDialog->addSlider(tr("Bits VC &modulation"), bitsMod, -1.0, 1.0);
 
   // allocate some static storage.
-  sval = (float *) malloc (synthdata->poly * sizeof (float));
-
+  // zeroed: read before the first sample is taken (F33)
+  sval = (float *)calloc(synthdata->poly, sizeof(float));
+  samplecounter = 0;
 }
 
 M_bitgrind::~M_bitgrind() {
@@ -96,8 +97,22 @@ void M_bitgrind::generateCycle() {
       // +/- 2volts will get 2 bits even when set to 1 bit.
       unsigned int temp;
       int activebits;
-      activebits = bits + (bitsMod * inBits[l1][l2]);
-      temp = (int ((sval[l1]) * 16777216.0 )) + 1073741824 ;   // * 2^24 + 2^30
+      // S30: 1..26 bits keeps the shifts below in 0..25 and the
+      // offset 1/activebits finite; clamp as float, so a large or
+      // NaN CV never reaches the int conversion
+      float ab = bits + (bitsMod * inBits[l1][l2]);
+      if (!(ab >= 1.0f))
+        ab = 1.0f;
+      else if (ab > 26.0f)
+        ab = 26.0f;
+      activebits = (int)ab;
+      // S30: +/-64 V keeps sval * 2^24 + 2^30 inside 0..INT_MAX
+      float sv = sval[l1];
+      if (!(sv >= -64.0f))
+        sv = -64.0f;
+      else if (sv > 63.999f)
+        sv = 63.999f;
+      temp = (int((sv) * 16777216.0)) + 1073741824; // * 2^24 + 2^30
       // Now we have 24 bit precision integer, biased up by 2^30
       // shift it down and back, to clear those low order bits.
       temp = temp >> (26 - (int(activebits)));

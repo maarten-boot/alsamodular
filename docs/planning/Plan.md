@@ -50,10 +50,11 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 36. [done] M11 combo box range (S27, T64, PR #17)
 37. [done] F31 int/LADSPA-int slider range, clamp in MidiControllable<t>::setValRT (S28, T65, PR #18)
 38. [done] Crosscheck Spec/Plan/code after PR #18 (docs/crosscheck-f31)
-39. [done] F32 float slider range, clamp in MidiControllableFloat::setValRT + setNewMin/Max (S29, T66, fix/fslider-range); PR #19 CI ids in T65
+39. [done] F32 float slider range, clamp in MidiControllableFloat::setValRT + setNewMin/Max (S29, T66, PR #20); PR #19 CI ids in T65
+40. [done] F33 Bit Grinder shift/overflow/uninit (S30, T67, fix/bitgrind-shift); PR #20 CI ids in T66
 
 ## Next steps
-State 2026-12-19: PR #1–#19 merged (master f7827ab), CI green, no releases. F32 float slider range on fix/fslider-range (PR next; its CI ids go into the next branch).
+State 2026-12-19: PR #1–#20 merged (master 5b595a8), CI green, no releases. F33 Bit Grinder on fix/bitgrind-shift (PR next; its CI ids go into the next branch).
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
@@ -66,11 +67,11 @@ Manual tests (user):
 
 Deferred (not started):
 - Qt6 port (B4); .ts translations for new strings
-- M3, M4, M12 (decided 2026-12-17: not now). Done: M8 S24, M9 color files S25 (PR #14), M10 S26 (PR #16), M11 combo range S27 (PR #17), F31 int slider range S28 (PR #18), F32 float slider range S29. Rest of M9/M11 no effect
+- M3, M4, M12 (decided 2026-12-17: not now). Done: M8 S24, M9 color files S25 (PR #14), M10 S26 (PR #16), M11 combo range S27 (PR #17), F31 int slider range S28 (PR #18), F32 float slider range S29, F33 Bit Grinder S30. Rest of M9/M11 no effect
 - M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
 
-Possible (ask user): CV inputs unchecked, e.g. bitgrind shift `26 - activebits` < 0 or ≥ 32 when |cv| > 2 (UB); found during F32 review.
+Possible (ask user): Bit Grinder samplecounter shared by all poly voices (F33, sound change with poly > 1). Other modules: CV inputs not audited for int conversion/shift/index UB (a UBSan run over the demos would find the reachable ones).
 
 User decision: make `format` a required check in branch protection (GitHub setting).
 
