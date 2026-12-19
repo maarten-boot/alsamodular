@@ -63,11 +63,12 @@ M_bitgrind::M_bitgrind(QWidget* parent, int id)
   // allocate some static storage.
   // zeroed: read before the first sample is taken (F33)
   sval = (float *)calloc(synthdata->poly, sizeof(float));
-  samplecounter = 0;
+  samplecounter = (float *)calloc(synthdata->poly, sizeof(float));
 }
 
 M_bitgrind::~M_bitgrind() {
   free (sval);
+  free(samplecounter);
 }
 
 void M_bitgrind::generateCycle() {
@@ -81,16 +82,23 @@ void M_bitgrind::generateCycle() {
 
   for (l2 = 0; l2 < synthdata->cyclesize; l2++) {
     for (l1 = 0; l1 < synthdata->poly; l1++) {
-      samplecounter += (sampleRate + (inSampleRate[l1][l2] * sampleRateMod))
-	* synthdata->rate;
+      // S32: one counter per voice; was shared, so with poly > 1
+      // each voice was sampled at the wrong rate
+      float &sc = samplecounter[l1];
+      sc += (sampleRate + (inSampleRate[l1][l2] * sampleRateMod)) *
+            synthdata->rate;
 
       //    Part 1: sample slower than the data rate, if desired.
-      if (samplecounter < 0) samplecounter = 0;
-      if ( samplecounter > synthdata->rate)
-	{
-	  samplecounter -= synthdata->rate;
-	  sval[l1] = inData[l1][l2];   // sval is a static
-	}
+      if (sc < 0)
+        sc = 0;
+      if (sc > synthdata->rate) {
+        sc -= synthdata->rate;
+        // at most one sample per frame: drop the surplus, so a rate
+        // above 1 does not keep sampling every frame after it drops
+        if (sc > synthdata->rate)
+          sc = synthdata->rate;
+        sval[l1] = inData[l1][l2]; // sval is a static
+      }
 
       // Part 2: decrease the bit resolution; assume a -1/+1 range
       // for our bit assignment (note that this means a signal of

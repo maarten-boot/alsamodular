@@ -53,9 +53,10 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 39. [done] F32 float slider range, clamp in MidiControllableFloat::setValRT + setNewMin/Max (S29, T66, PR #20); PR #19 CI ids in T65
 40. [done] F33 Bit Grinder shift/overflow/uninit (S30, T67, PR #21); PR #20 CI ids in T66
 41. [done] UBSan sweep over all demos (T68): one finding, F34 VC Panning poly 1 division by zero (S31, test/ubsan-demos); PR #21 CI ids in T67
+42. [done] UBSan sweep with MIDI notes (T69): F36 mono note list fixed (S33, T70); F35 Bit Grinder counter per voice (S32, T71) (test/ubsan-notes)
 
 ## Next steps
-State 2026-12-19: PR #1–#21 merged (master 0e2f45f), CI green, no releases. UBSan demo sweep + F34 on test/ubsan-demos (PR next; its CI ids go into the next branch).
+State 2026-12-19: PR #1–#21 merged (master 0e2f45f), CI green, no releases. UBSan demo sweep + F34 on test/ubsan-demos (pushed, PR not yet open), then test/ubsan-notes on top of it (F35, F36, T69–T71). CI ids of both go into the next branch.
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
@@ -67,12 +68,12 @@ Manual tests (user):
 - T65 GUI part: ./tmp/testing/ams with slider-range-test.ams (README there); optional LSlider case with a LADSPA int port
 
 Deferred (not started):
-- Qt6 port (B4); .ts translations for new strings
-- M3, M4, M12 (decided 2026-12-17: not now). Done: M8 S24, M9 color files S25 (PR #14), M10 S26 (PR #16), M11 combo range S27 (PR #17), F31 int slider range S28 (PR #18), F32 float slider range S29, F33 Bit Grinder S30, F34 VC Panning S31. Rest of M9/M11 no effect
+- Qt6 port (B4), include F37 (GUI crash on mouse click); .ts translations for new strings
+- M3, M4, M12 (decided 2026-12-17: not now). Done: M8 S24, M9 color files S25 (PR #14), M10 S26 (PR #16), M11 combo range S27 (PR #17), F31 int slider range S28 (PR #18), F32 float slider range S29, F33 Bit Grinder S30, F34 VC Panning S31, F35/F36 S32/S33. Rest of M9/M11 no effect
 - M11 size: 21 switch without default, 15 assignment-in-if, 16 pass-by-value params (clang-tidy counts); rand() 20 lines in m_lfo, m_vcf, m_noise, m_noise2 (audio noise: intended, swap would change sound); multilevel ptr→void* casts few
 - Full reformat only if ever wanted: one commit + .git-blame-ignore-revs, no open branches
 
-Possible (ask user): Bit Grinder samplecounter shared by all poly voices (F33, sound change with poly > 1). UBSan sweep with MIDI notes (e.g. aplaymidi into "ams in") for note-triggered paths, not done (T68 limit).
+Open: F37 GUI crash on a wrong mouse click (user report, not reproducible): investigate with the Qt6 port (B4) or once a gdb backtrace / core dump exists.
 
 User decision: make `format` a required check in branch protection (GitHub setting).
 
