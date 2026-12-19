@@ -2122,6 +2122,15 @@ void ModularSynth::load(QTextStream& ts)
                       dynamic_cast<MidiControllableFloat &> (ms->mcAble);
                   mcAbleF.setLog(isLog);
                   mcAbleF.setVal(value, NULL);
+                  // one slider step of slack: saved in-range values
+                  // can sit just past min/max by rounding (S29)
+                  float want = mcAbleF.toFloat(value);
+                  float got = mcAbleF.getValueF();
+                  if (qAbs(want - got) > (1 + qAbs(got)) / SLIDER_SCALE)
+                    qWarning("Patch: FSlider value %g out of range "
+                             "%g..%g, using %g: %s",
+                             want, mcAbleF.getMinF(), mcAbleF.getMaxF(), got,
+                             qs.toUtf8().constData());
                   mcAbleF.setNewMin(sliderMin);
                   mcAbleF.setNewMax(sliderMax);
                   mcAbleF.midiSign = midiSign;

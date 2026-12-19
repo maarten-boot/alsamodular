@@ -190,6 +190,11 @@ class MidiControllableFloat: public MidiControllable<float> {
     operator float() {return value;}
 
     int scale(float );
+    float toFloat(int);
+    float clamp(float);
+    float getMinF() { return min; }
+    float getMaxF() { return max; }
+    float getValueF() { return value; }
 
     bool getLog() {
         return isLog;

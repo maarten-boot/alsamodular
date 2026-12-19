@@ -134,15 +134,28 @@ int MidiControllableFloat::sliderStep()
     return 0;
 }
 
-void MidiControllableFloat::setValRT(int val)
+float MidiControllableFloat::toFloat(int val)
 {
     float v = (float)val / SLIDER_SCALE;
 
     if (isLog)
         v = expf(v);
 
-    value = v;
+    return v;
 }
+
+/* Keep v inside the module's range: patch files and presets are not
+ * checked (S29), and e.g. a delay past 10 reads before its buffer. */
+float MidiControllableFloat::clamp(float v)
+{
+  if (v > max)
+    v = max;
+  if (v < min)
+    v = min;
+  return v;
+}
+
+void MidiControllableFloat::setValRT(int val) { value = clamp(toFloat(val)); }
 
 void MidiControllableFloat::setVal(int val, MidiGUIcomponent *sender)
 {
@@ -161,22 +174,18 @@ void MidiControllableFloat::setLog(bool log)
 
 void MidiControllableFloat::setNewMin(int min)
 {
-    varMin = (float)min / SLIDER_SCALE;
-    if (isLog)
-        varMin = expf(varMin);
-    scaledMin = scale(varMin);
-    updateFloatMGCs();
-    updateMGCs(NULL);
+  varMin = clamp(toFloat(min));
+  scaledMin = scale(varMin);
+  updateFloatMGCs();
+  updateMGCs(NULL);
 }
 
 void MidiControllableFloat::setNewMax(int max)
 {
-    varMax = (float)max / SLIDER_SCALE;
-    if (isLog)
-        varMax = expf(varMax);
-    scaledMax = scale(varMax);
-    updateFloatMGCs();
-    updateMGCs(NULL);
+  varMax = clamp(toFloat(max));
+  scaledMax = scale(varMax);
+  updateFloatMGCs();
+  updateMGCs(NULL);
 }
 
 void MidiControllableFloat::setNewMin()
