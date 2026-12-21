@@ -14,6 +14,10 @@
 #include "msoptions.h"
 #include "prefwidget.h"
 
+class QAction;
+class QDockWidget;
+class KeyboardPanel;
+
 #ifdef NSM_SUPPORT
 #include "nsm.h"
 #endif
@@ -33,6 +37,10 @@ class MainWindow: public QMainWindow {
     bool hiderecentfiles;
     bool autoconnect;
     bool starterpatch;
+    bool showkeyboard = true; /* Spec S35a */
+    QAction *keyboardAction = nullptr;
+    QDockWidget *keyboardDock = nullptr;
+    KeyboardPanel *keyboardPanel = nullptr;
     int rcFd;
     QString fileName;
     QString untitledName;  /* title text while fileName is empty */
@@ -44,6 +52,7 @@ class MainWindow: public QMainWindow {
 
     bool saveFile();
     void loadStarterPatch();
+    void createKeyboard();
     void newFile();
 #ifndef NSM_SUPPORT
     void openFile(const QString&);
@@ -73,6 +82,8 @@ private slots:
     void applyPreferences();
     void displayPreferences();
     void viewFullscreen();
+    void showKeyboard(bool);
+    void keyboardVisibilityChanged(bool);
 
 #ifdef JACK_SESSION
 public slots:

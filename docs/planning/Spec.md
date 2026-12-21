@@ -46,3 +46,13 @@ S33. Mono note list (F36, poly 1 last-note priority): note on/off in any order k
 ## Qt6 port, step 1 (branch qt6/prep-deprecated, B4)
 S34. Qt5 build without Qt API that Qt6 removes: configure adds `-DQT_DISABLE_DEPRECATED_BEFORE=0x060000` to the Qt5 flags and needs Qt5 >= 5.4. Replaced: QLayout::setMargin → setContentsMargins (same margins), QRegExp → QRegularExpression (quoted names in patch tags Tab/Frame/Parameter/PresetName, same parse), QMatrix → QTransform (Canvas), QGLWidget → QOpenGLWidget (scope screen, painted in paintGL, black background as before). Qt5OpenGL library no longer needed (configure, CI packages). No change in sound, patch format or look. Not in step 1: mouse/wheel event API (pos/globalPos still in Qt6), Qt6 configure path (step 2).
 
+
+## Built-in keyboard (branch feature/builtin-keyboard, user 2026-12-21)
+S35. On-screen keyboard for testing without VMPK or a hardware keyboard.
+  a. Shown as a dock at the bottom of the main window (can be floated or closed). View → "&Keyboard" (checkable, Ctrl+K) shows/hides it; state saved in the preferences file as `ShowKeyboard 0/1`, default shown. Not created with --nogui.
+  b. Sends real MIDI through its own ALSA sequencer client "<name> Keyboard" (e.g. "ams_1 Keyboard"), output port "keyboard", connected to "<name> Midi:ams in" at start. So the notes take the same path as any MIDI source (channel filter, MIDI learn, poly/mono handling); no new code in the audio thread. The user may disconnect it or connect it elsewhere (aconnect, qpwgraph). No ALSA sequencer → keyboard disabled with a tooltip.
+  c. Mouse: press on a key = note on, release = note off; dragging over keys plays each key in turn (old note off, new note on).
+  d. Computer keyboard, only while the keyboard has focus (click it; a blue frame shows focus): QWERTY letter rows like trackers: Z S X D C V G B H N J M = base octave C..B, Q 2 W 3 E R 5 T 6 Y 7 U = next octave, I 9 O 0 P = C..E above. Key repeat ignored. Ctrl/Alt shortcuts keep working.
+  e. Controls: Octave (lowest C shown on the left, C-1..C8, default C3 = note 48; also Page Up/Page Down), Velocity 1..127 (default 100), Channel 1..16 (default 1), "All notes off" button (note off for held keys + CC 123 on the channel). The number of octaves shown follows the window width (key width ≥ 14 px), never beyond note 127.
+  f. No hanging notes: held notes are released when the keyboard loses focus, is hidden, the octave or channel changes, or ams closes.
+  g. Colours: white keys #FFFFFF, black keys #000000, black outlines; pressed white key #1F4E9C with white label, pressed black key #8AB4F8; C keys labelled (C3, C4 …) in black. All pairs ≥ 7:1 (AAA).
