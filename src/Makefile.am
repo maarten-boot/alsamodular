@@ -68,6 +68,7 @@ nodist_ams_SOURCES = \
 	midipushbutton_moc.cpp \
 	midisliderbase_moc.cpp \
 	midiwidget_moc.cpp \
+	pianokeyboard_moc.cpp \
 	modularsynth_moc.cpp \
 	module_moc.cpp \
 	multi_envelope_moc.cpp \
@@ -152,6 +153,7 @@ ams_SOURCES = \
 	midislider.cpp \
 	midisliderbase.cpp \
 	midiwidget.cpp \
+	pianokeyboard.cpp \
 	modularsynth.cpp \
 	module.cpp \
 	multi_envelope.cpp \
@@ -237,6 +239,7 @@ noinst_HEADERS = \
 	midisliderbase.h \
 	midislider.h \
 	midiwidget.h \
+	pianokeyboard.h \
 	modularsynth.h \
 	module.h \
 	msoptions.h \

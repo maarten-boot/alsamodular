@@ -60,8 +60,13 @@ Details per bug: `Findings.md`. Tests: `Tests.md`. Snapshot for new session: `Ha
 44. [done] Step 1, branch qt6/prep-deprecated (S34, T72–T74): Qt5 build with QT_DISABLE_DEPRECATED_BEFORE=0x060000; setMargin → setContentsMargins, QRegExp → QRegularExpression, QMatrix → QTransform, QGLWidget → QOpenGLWidget; Qt5OpenGL dropped; Qt5 >= 5.4. PR #24 CI ids in T69
 45. [todo] Step 2: configure option --with-qt6 (Qt6Core/Gui/Widgets/OpenGLWidgets), Qt6 CI job (build + smoke), mouse/wheel events (position()/globalPosition()/angleDelta()), check old-style SIGNAL/SLOT strings at run time (warnings "No such signal"), Qt5 stays default until GUI tests pass. F37 review of mouse handlers here
 
+
+## Built-in keyboard (user 2026-12-21; branch feature/builtin-keyboard, Spec S35)
+46. [done] Diagnosis of "no sound with VMPK" (./tmp/ams-diag.sh, user log 2026-12-21): ams audio fine (to the Bluetooth default sink), VMPK not connected to ams in (software source, S13) and playing its own built-in synth
+47. [done] On-screen keyboard dock (src/pianokeyboard.*, MainWindow::createKeyboard): own ALSA client "<name> Keyboard" connected to ams in; mouse, QWERTY keys, octave/velocity/channel, all notes off, View → Keyboard (Ctrl+K), ShowKeyboard pref. T75–T78 PASS, T79 manual; PR #25 CI ids in T74
+
 ## Next steps
-State 2026-12-19: PR #1–#24 merged (master 7bf5145), CI green, no releases. Qt6 port step 1 on qt6/prep-deprecated (PR next; its CI ids go into the next branch).
+State 2026-12-21: PR #1–#25 merged (master 1e5375e), CI green, no releases. Built-in keyboard on feature/builtin-keyboard (PR next; its CI ids go into the next branch).
 
 Manual tests (user):
 - T50 auto-connect on Ubuntu 24.04 (USB keyboard; VMPK needs manual connect) (S12–S16)
@@ -72,6 +77,7 @@ Manual tests (user):
 - T36 reverb-tail CPU load (B3), needs LADSPA plugins
 - T65 GUI part: ./tmp/testing/ams with slider-range-test.ams (README there); optional LSlider case with a LADSPA int port
 - T73 GUI part: Scope module in a real session (trace, resize, trigger modes, CPU)
+- T79 built-in keyboard in a real session (S35)
 
 Deferred (not started):
 - Qt6 port step 2 (item 45), include F37 (GUI crash on mouse click); .ts translations for new strings

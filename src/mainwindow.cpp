@@ -1,11 +1,13 @@
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QDockWidget>
 #include <QMenuBar>
 #include <QSettings>
 #include <QScrollArea>
 
 #include "aboutdialog.h"
 #include "mainwindow.h"
+#include "pianokeyboard.h"
 #include "synthdata.h"
 #include "resources.h"
 
@@ -21,6 +23,7 @@ static const char CF_RESTOREGEOMETRY[] = "RestoreGeometry";
 static const char CF_GEOMETRY[] = "Geometry";
 static const char CF_AUTOCONNECT[] = "AutoConnect";
 static const char CF_STARTERPATCH[] = "StarterPatch";
+static const char CF_SHOWKEYBOARD[] = "ShowKeyboard";
 
 /*patch loaded when ams starts without one (Spec S15); needs no LADSPA*/
 static const char STARTER_PATCH[] = "example_basic_vcf.ams";
@@ -320,6 +323,10 @@ MainWindow::MainWindow(const ModularSynthOptions& mso): QMainWindow(),
     viewMenu->addAction(tr("Pre&ferences..."), this,
             SLOT(displayPreferences()));
     viewMenu->addSeparator();
+    /*built-in keyboard (Spec S35a); the dock is made after go()*/
+    keyboardAction = viewMenu->addAction(tr("&Keyboard"));
+    keyboardAction->setCheckable(true);
+    keyboardAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+K")));
     viewMenu->addAction(tr("&Full screen"), this,
             SLOT(viewFullscreen()), Qt::Key_F11);
 
@@ -361,6 +368,8 @@ MainWindow::MainWindow(const ModularSynthOptions& mso): QMainWindow(),
     /*Spec S16: preference, unless --no-autoconnect for this session*/
     synthdata->autoConnect = autoconnect && !mso.noAutoConnect;
     modularSynth->go(mso.forceJack, mso.forceAlsa);
+    if (!mso.noGui)
+      createKeyboard();
 
 #ifdef NSM_SUPPORT
     const char *nsm_url = getenv("NSM_URL");
@@ -779,6 +788,40 @@ void MainWindow::helpAboutQt()
     QMessageBox::aboutQt(this, tr("About Qt"));
 }
 
+/*built-in keyboard dock at the bottom (Spec S35)*/
+void MainWindow::createKeyboard()
+{
+  keyboardPanel = new KeyboardPanel(synthdata->name + " Keyboard");
+  keyboardDock = new QDockWidget(tr("Keyboard"), this);
+  keyboardDock->setObjectName("KeyboardDock");
+  keyboardDock->setAllowedAreas(Qt::BottomDockWidgetArea |
+                                Qt::TopDockWidgetArea);
+  keyboardDock->setWidget(keyboardPanel);
+  addDockWidget(Qt::BottomDockWidgetArea, keyboardDock);
+  keyboardDock->setVisible(showkeyboard);
+  keyboardAction->setChecked(showkeyboard);
+  connect(keyboardAction, SIGNAL(toggled(bool)), this,
+          SLOT(showKeyboard(bool)));
+  /*closing the dock with its own button unticks the menu item*/
+  connect(keyboardDock, SIGNAL(visibilityChanged(bool)), this,
+          SLOT(keyboardVisibilityChanged(bool)));
+}
+
+void MainWindow::keyboardVisibilityChanged(bool visible)
+{
+  /*ignore the main window closing or being minimized: keep the setting*/
+  if (isVisible() && !isMinimized())
+    keyboardAction->setChecked(visible);
+}
+
+void MainWindow::showKeyboard(bool on)
+{
+  if (!keyboardDock)
+    return;
+  keyboardDock->setVisible(on);
+  showkeyboard = on;
+}
+
 void MainWindow::readConfig()
 {
     QString s;
@@ -805,6 +848,8 @@ void MainWindow::readConfig()
             autoconnect = s.section(' ', 1, 1).toInt();
         else if (s.startsWith(CF_STARTERPATCH))
             starterpatch = s.section(' ', 1, 1).toInt();
+        else if (s.startsWith(CF_SHOWKEYBOARD))
+          showkeyboard = s.section(' ', 1, 1).toInt();
         else if (s.startsWith(CF_GEOMETRY) && restoregeometry) {
             QStringList tokens = s.split(' ');
             if (tokens.count() < 5) {
@@ -853,6 +898,7 @@ void MainWindow::writeConfig()
     ts << CF_RESTOREGEOMETRY << ' ' << restoregeometry << QT_ENDL;
     ts << CF_AUTOCONNECT << ' ' << autoconnect << QT_ENDL;
     ts << CF_STARTERPATCH << ' ' << starterpatch << QT_ENDL;
+    ts << CF_SHOWKEYBOARD << ' ' << showkeyboard << QT_ENDL;
     if (!this->isFullScreen())
         ts << CF_GEOMETRY << ' '
             << this->geometry().x() << ' '
